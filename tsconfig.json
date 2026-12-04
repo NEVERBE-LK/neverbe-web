@@ -17,6 +17,6 @@
       "@/*": ["./*"]
     }
   },
-  "include": ["src", "app", "components", "actions", "config", "constants", "firebase", "hooks", "interfaces", "redux", "utils"],
+  "include": ["src", "app", "components", "actions", "config", "constants", "hooks", "interfaces", "redux", "utils"],
   "exclude": ["node_modules", "dist", "scripts", "tests"]
 }

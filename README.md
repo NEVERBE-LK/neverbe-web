@@ -7,7 +7,7 @@ E-commerce storefront built with **Vite 7**, **React 19**, **React Router v7**, 
 - **Build & Dev Server:** Vite 7 (`@vitejs/plugin-react`, `@tailwindcss/vite`)
 - **UI & Styling:** React 19, Tailwind CSS v4, Ant Design 6, Framer Motion, Lucide React
 - **State & Routing:** Redux Toolkit, React Router DOM v7
-- **Auth & Services:** Firebase Auth, Google reCAPTCHA v3, Axios
+- **Services & Security:** Guest-first checkout & order tracking, local wishlist & autofill, Axios
 
 ## Getting Started
 
@@ -33,5 +33,3 @@ The dev server starts on `http://localhost:3000`.
 Vite loads variables prefixed with `VITE_` (or `NEXT_PUBLIC_` via `envPrefix` compatibility):
 
 - `VITE_API_URL` — Base URL for the Go backend API
-- `VITE_FIREBASE_*` — Firebase client SDK configuration
-- `VITE_RECAPTCHA_SITE_KEY` — Google reCAPTCHA v3 site key

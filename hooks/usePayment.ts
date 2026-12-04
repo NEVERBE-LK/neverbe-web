@@ -1,7 +1,6 @@
 import { useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "@/src/compat/navigation";
-import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import toast from "react-hot-toast";
 
 import { AppDispatch, RootState } from "@/redux/store";
@@ -24,6 +23,7 @@ import {
   calculateTotalDiscount,
   calculateTransactionFeeCharge,
 } from "@/utils/bagCalculations";
+import { getGuestId } from "@/utils/guestSession";
 
 // Payment method IDs
 const PAYMENT_METHOD_IDS = {
@@ -136,7 +136,6 @@ const getDeviceSystem = (): string => {
 export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
   const dispatch: AppDispatch = useDispatch();
   const router = useRouter();
-  const { executeRecaptcha } = useGoogleReCaptcha();
 
   const couponDiscount = useSelector(
     (state: RootState) => state.bag.couponDiscount,
@@ -147,21 +146,6 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeOrderId, setActiveOrderId] = useState<string>("");
-
-  const getRecaptchaToken = useCallback(
-    async (action: string): Promise<string> => {
-      try {
-        if (typeof executeRecaptcha === "function") {
-          const token = await executeRecaptcha(action);
-          return token || "";
-        }
-      } catch (err) {
-        console.warn(`reCAPTCHA execution skipped or failed for action "${action}":`, err);
-      }
-      return "";
-    },
-    [executeRecaptcha],
-  );
 
   // OTP state for COD
   const [otpState, setOtpState] = useState<OTPState>({
@@ -230,7 +214,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
       return {
         orderId: finalOrderId,
         paymentId: "",
-        userId: userId || "anonymous-user",
+        userId: userId || getGuestId() || "guest",
         customer,
         items: bagItems as any,
         total: totals.total,
@@ -362,8 +346,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
    * Process COD Payment - initiates OTP flow with Server Order ID
    */
   const processCOD = async (order: Order, customer: Customer) => {
-    const token = await getRecaptchaToken("request_otp");
-    await requestOTP(customer.phone, token);
+    await requestOTP(customer.phone);
 
     setOtpState({
       showModal: true,
@@ -412,12 +395,10 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         }
 
         // 3. Handle PayHere / KOKO Gateways
-        const token = await getRecaptchaToken("new_order");
-
         switch (options.paymentMethodId?.toUpperCase()) {
           case PAYMENT_METHOD_IDS.KOKO: {
             const kokoResponse = await processKOKO(orderWithServerId, customer);
-            await addNewOrder(orderWithServerId, token);
+            await addNewOrder(orderWithServerId);
             dispatch(clearBag());
             submitExternalForm(
               kokoResponse.actionUrl,
@@ -428,7 +409,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
 
           case PAYMENT_METHOD_IDS.PAYHERE: {
             const payhereResponse = await processPayHere(orderWithServerId, customer);
-            await addNewOrder(orderWithServerId, token);
+            await addNewOrder(orderWithServerId);
             dispatch(clearBag());
             submitExternalForm(
               payhereResponse.actionUrl,
@@ -449,7 +430,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         setIsProcessing(false);
       }
     },
-    [executeRecaptcha, options.paymentMethodId, dispatch],
+    [options.paymentMethodId, dispatch],
   );
 
   /**
@@ -464,15 +445,14 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
       try {
         await verifyOTP(otpState.pendingOrder.customer.phone, otp);
 
-        const token = await getRecaptchaToken("finalize_cod");
         const isHighRisk = otpState.pendingOrder.riskStatus === "HIGH_RISK";
         const pendingOrderWithRisk: Order = {
           ...otpState.pendingOrder,
           deliveryFeePrepaid: false,
         };
 
-        await addNewOrder(pendingOrderWithRisk, token);
-        await sendCODOrderNotifications(pendingOrderWithRisk.orderId!, token);
+        await addNewOrder(pendingOrderWithRisk);
+        await sendCODOrderNotifications(pendingOrderWithRisk.orderId!);
 
         dispatch(clearBag());
 
@@ -497,7 +477,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         setOtpState((prev) => ({ ...prev, isVerifying: false }));
       }
     },
-    [otpState.pendingOrder, getRecaptchaToken, dispatch, router],
+    [otpState.pendingOrder, dispatch, router],
   );
 
   /**
@@ -508,8 +488,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
       setOtpState((prev) => ({ ...prev, isResending: true }));
 
       try {
-        const token = await getRecaptchaToken("request_otp");
-        await requestOTP(phoneNumber, token);
+        await requestOTP(phoneNumber);
         setOtpState((prev) => ({ ...prev, cooldown: 60 }));
 
         // Start cooldown timer
@@ -532,7 +511,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         setOtpState((prev) => ({ ...prev, isResending: false }));
       }
     },
-    [getRecaptchaToken],
+    [],
   );
 
   // Prepaid Fee state for High-Risk Decision Modal & Persistent Banner

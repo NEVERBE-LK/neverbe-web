@@ -53,50 +53,23 @@
     "color-white": "#ffffff",
     "color-black": "#000000",
     "color-ink": "#0a0a0a",
-    "color-on-image": "#ffffff",
-    "color-image-muted": "rgba(255, 255, 255, 0.9)",
-    "color-image-surface": "#171717",
     "color-image-surface-alt": "#262626",
     "color-image-contrast": "#0f0f0f",
     "color-highlight": "#ffffff",
     "color-dark-surface": "#141414",
-    "color-on-dark": "#ffffff",
-    "color-on-dark-muted": "#a3a3a3",
-    "color-on-image-hover": "#e5e5e5",
     "color-shadow": "#000000",
-    "color-auth-overlay-start": "rgba(0, 0, 0, 0.85)",
-    "color-auth-overlay-end": "rgba(0, 0, 0, 0.1)",
     "color-photo-ink": "#0a0a0a",
     "color-neutral-soft": "#f5f5f5",
     "color-neutral-mid": "#8e8e8e",
     "color-neutral-muted": "#a3a3a3",
-    "color-neutral-dim": "#737373",
-    "color-neutral-hover": "#e5e5e5"
+    "color-neutral-dim": "#737373"
   },
   "print": {
     "ink": "#0a0a0a",
     "secondary": "#525252",
     "muted": "#737373",
     "surface": "#f5f5f5",
-    "border": "#e5e5e5",
     "accent": "#0a0a0a",
-    "white": "#ffffff",
-    "error": "#dc2626",
-    "warning": "#d97706"
-  },
-  "social": {
-    "background": "#090a09",
-    "image": "#141714",
-    "frame": "#283328",
-    "corner": "#333b33",
-    "speed": "#151915",
-    "badge": "#141814",
-    "badgeBorder": "#384638",
-    "category": "#a4b8a4",
-    "muted": "#9eaba0",
-    "subtle": "#8e9a8e",
-    "discountBg": "#182218",
-    "discountBorder": "#3d573d",
-    "discountText": "#6ee7b7"
+    "error": "#dc2626"
   }
 }

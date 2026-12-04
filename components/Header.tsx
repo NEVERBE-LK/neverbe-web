@@ -7,7 +7,8 @@ import {
   Search,
   ShoppingBag,
   Menu,
-  UserRound,
+  PackageSearch,
+  Heart,
   ArrowUpRight,
 } from "lucide-react";
 import { showBag } from "@/redux/bagSlice/bagSlice";
@@ -80,11 +81,18 @@ export default function Header({
           </Link>
           <ThemeToggle className="sport-nav-theme" />
           <Link
-            href="/account"
+            href="/track-order"
             className="sport-icon sport-account"
-            aria-label="Your account"
+            aria-label="Track your order"
           >
-            <UserRound size={21} />
+            <PackageSearch size={21} />
+          </Link>
+          <Link
+            href="/wishlist"
+            className="sport-icon sport-account"
+            aria-label="Saved favourites"
+          >
+            <Heart size={21} />
           </Link>
           <button
             type="button"

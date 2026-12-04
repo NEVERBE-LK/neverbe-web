@@ -122,8 +122,11 @@ export default function Footer({
               <Link href="/contact" className="sport-footer-link">
                 Contact Us
               </Link>
-              <Link href="/account" className="sport-footer-link">
-                Member Account
+              <Link href="/track-order" className="sport-footer-link">
+                Track Your Order
+              </Link>
+              <Link href="/wishlist" className="sport-footer-link">
+                Saved Favourites
               </Link>
             </nav>
           </div>

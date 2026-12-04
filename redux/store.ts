@@ -1,7 +1,6 @@
 import { configureStore } from "@reduxjs/toolkit";
 import bagSlice from "@/redux/bagSlice/bagSlice";
 import productsSlice from "@/redux/productsSlice/productsSlice";
-import authSlice from "@/redux/authSlice/authSlice";
 import headerSlice from "@/redux/headerSlice/headerSlice";
 import categorySlice from "@/redux/categorySlice/categorySlice";
 import dealsSlice from "@/redux/dealsSlice/dealsSlice";
@@ -12,7 +11,6 @@ export const makeStore = () => {
     reducer: {
       bag: bagSlice,
       productsSlice,
-      authSlice,
       headerSlice,
       categorySlice,
       dealsSlice,

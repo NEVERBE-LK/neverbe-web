@@ -1,6 +1,7 @@
-import React, { Suspense } from "react";
+import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 import "@/app/globals.css";
 import "@/app/sportswear.css";
 import "@/app/commerce.css";
@@ -8,10 +9,7 @@ import { themeCss } from "@/config/theme";
 import { BusinessInfo } from "@/config/BusinessInfo";
 import { serializeJsonLd } from "@/utils/seo";
 import StoreProvider from "@/app/(site)/components/StoreProvider";
-import AuthProvider from "@/components/AuthProvider";
 import CommerceThemeProvider from "@/components/CommerceThemeProvider";
-import { WebVitals } from "@/components/WebVitals";
-import AnalyticsTracker from "@/app/(site)/components/AnalyticsTracker";
 import App from "./App";
 
 // Inject design-token CSS variables once
@@ -101,17 +99,12 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
       <StoreProvider>
-        <AuthProvider>
-          <CommerceThemeProvider>
-            <div className="flex-1 flex flex-col w-full">
-              <App />
-            </div>
-            <WebVitals />
-            <Suspense fallback={null}>
-              <AnalyticsTracker />
-            </Suspense>
-          </CommerceThemeProvider>
-        </AuthProvider>
+        <CommerceThemeProvider>
+          <Toaster position="top-right" />
+          <div className="flex-1 flex flex-col w-full">
+            <App />
+          </div>
+        </CommerceThemeProvider>
       </StoreProvider>
     </BrowserRouter>
   </React.StrictMode>,

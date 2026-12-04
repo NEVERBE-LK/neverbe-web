@@ -25,8 +25,12 @@ import CheckoutLoader from "@/components/CheckoutLoader";
 import toast from "react-hot-toast";
 import { Customer, PaymentMethod } from "@/interfaces";
 import { BagItem } from "@/interfaces/BagItem";
-import { auth } from "@/firebase/firebaseClient";
-import { signInAnonymously } from "firebase/auth";
+import {
+  clearCheckoutProfile,
+  getGuestId,
+  getSavedCheckoutProfile,
+  saveCheckoutProfile,
+} from "@/utils/guestSession";
 import { usePayment } from "@/hooks/usePayment";
 import usePromotions from "@/hooks/usePromotions";
 import axiosInstance from "@/actions/axiosInstance";
@@ -128,7 +132,7 @@ const CheckoutForm = () => {
   const promotionIds = useSelector(
     (state: RootState) => state.bag.promotionIds,
   );
-  const user = auth?.currentUser;
+  const savedProfile = useMemo(() => getSavedCheckoutProfile(), []);
 
   const [paymentOptions, setPaymentOptions] = useState<PaymentMethod[]>(FALLBACK_PAYMENT_METHODS);
   const [isPaymentLoading, setIsPaymentLoading] = useState(true);
@@ -139,7 +143,6 @@ const CheckoutForm = () => {
 
   const [shippingSameAsBilling, setShippingSameAsBilling] = useState(true);
   const [saveAddress, setSaveAddress] = useState(true);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [showMobileSummary, setShowMobileSummary] = useState(false);
 
   // Fraud Risk Check State
@@ -239,30 +242,14 @@ const CheckoutForm = () => {
     }
   };
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        if (!auth.currentUser) {
-          await signInAnonymously(auth);
-        }
-      } catch (error) {
-        console.error("[CheckoutAuth] Anonymous sign-in failed:", error);
-        toast.error("Authentication failed. Please refresh the page.");
-      } finally {
-        setIsCheckingAuth(false);
-      }
-    };
-    checkAuth();
-  }, []);
-
   const initialCustomerState: Customer = {
-    id: user?.uid || "",
-    name: user?.displayName || "",
-    email: user?.email || "",
-    phone: user?.phoneNumber || "",
-    address: "",
-    city: "",
-    zip: "",
+    id: getGuestId(),
+    name: [savedProfile?.first_name, savedProfile?.last_name].filter(Boolean).join(" "),
+    email: savedProfile?.email || "",
+    phone: savedProfile?.phone || "",
+    address: savedProfile?.address || "",
+    city: savedProfile?.city || "",
+    zip: savedProfile?.zip || "",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -320,37 +307,6 @@ const CheckoutForm = () => {
   });
 
   const [otp, setOtp] = useState("");
-
-  useEffect(() => {
-    const fetchAutofill = async () => {
-      if (user && !user.isAnonymous) {
-        try {
-          const token = await auth.currentUser?.getIdToken();
-          const res = await axiosInstance.get("/web/customers/autofill", {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-
-          if (res.data?.billing) {
-            const { billing } = res.data;
-            setBillingCustomer((prev) => ({
-              ...prev,
-              address: billing.address || "",
-              city: billing.city || "",
-              phone: billing.phone || "",
-            }));
-            form.setFieldsValue({
-              address: billing.address || "",
-              city: billing.city || "",
-              phone: billing.phone || "",
-            });
-          }
-        } catch (e) {
-          console.warn("Autofill fetch error", e);
-        }
-      }
-    };
-    fetchAutofill();
-  }, [user, form]);
 
   // Group items by bundle
   const { bundles, regularItems } = useMemo(() => {
@@ -422,7 +378,21 @@ const CheckoutForm = () => {
       }
 
       const newBilling = createCustomerFromForm(values);
-      const userId = user?.uid || null;
+      const userId = getGuestId() || null;
+
+      if (saveAddress) {
+        saveCheckoutProfile({
+          first_name: values.first_name,
+          last_name: values.last_name,
+          email: values.email,
+          phone: values.phone,
+          address: values.address,
+          city: values.city,
+          zip: values.zip,
+        });
+      } else {
+        clearCheckoutProfile();
+      }
 
       const orderCustomer: Customer = {
         ...newBilling,
@@ -486,10 +456,6 @@ const CheckoutForm = () => {
       }
     }
   };
-
-  if (isCheckingAuth || !user) {
-    return <CheckoutLoader />;
-  }
 
   if (bagItems.length === 0) {
     return (
@@ -687,13 +653,13 @@ const CheckoutForm = () => {
         onFinish={handlePaymentSubmit}
         requiredMark={false}
         initialValues={{
-          first_name: billingCustomer?.name?.split(" ")[0] || "",
-          last_name: billingCustomer?.name?.split(" ").slice(1).join(" ") || "",
-          address: billingCustomer?.address || "",
-          city: billingCustomer?.city || "",
-          zip: billingCustomer?.zip || "",
-          email: billingCustomer?.email || "",
-          phone: billingCustomer?.phone || "",
+          first_name: savedProfile?.first_name || "",
+          last_name: savedProfile?.last_name || "",
+          address: savedProfile?.address || "",
+          city: savedProfile?.city || "",
+          zip: savedProfile?.zip || "",
+          email: savedProfile?.email || "",
+          phone: savedProfile?.phone || "",
           country: "Sri Lanka",
         }}
         className="w-full"
@@ -723,15 +689,6 @@ const CheckoutForm = () => {
                     Contact Details
                   </h2>
                 </div>
-                {(!user || user.isAnonymous) && (
-                  <Link
-                    href="/account/login?redirect=/checkout"
-                    className="text-xs font-bold text-accent hover:underline flex items-center gap-1 shrink-0"
-                  >
-                    <span>Log in</span>
-                    <FiArrowRight size={12} />
-                  </Link>
-                )}
               </div>
 
               <Row gutter={[16, 16]}>

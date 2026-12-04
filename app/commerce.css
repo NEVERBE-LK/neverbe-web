@@ -1106,17 +1106,6 @@ button.commerce-primary:disabled {
   object-fit: cover;
   z-index: -2;
 }
-.commerce-auth-visual::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    0deg,
-    var(--color-auth-overlay-start),
-    var(--color-auth-overlay-end)
-  );
-  z-index: -1;
-}
 .commerce-auth-visual > div {
   position: sticky;
   top: 55vh;

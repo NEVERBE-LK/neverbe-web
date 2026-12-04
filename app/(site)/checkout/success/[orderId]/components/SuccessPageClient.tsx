@@ -8,6 +8,7 @@ import PrepaidFeeDecisionModal from "@/app/(site)/checkout/components/PrepaidFee
 import { submitExternalForm, processDeliveryFeePrepayment } from "@/actions/orderAction";
 import toast from "react-hot-toast";
 import axiosInstance from "@/actions/axiosInstance";
+import { addRecentOrderId } from "@/utils/guestSession";
 
 const emptySubscribe = () => () => {};
 
@@ -21,6 +22,12 @@ export default function SuccessPageClient({ order }: { order: Order }) {
   const [isDismissed, setIsDismissed] = useState<boolean>(false);
   const pollCountRef = useRef(0);
   const isMounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+
+  useEffect(() => {
+    if (order?.orderId) {
+      addRecentOrderId(order.orderId);
+    }
+  }, [order?.orderId]);
 
   useEffect(() => {
     if (isHighRiskPending) {
@@ -127,10 +134,10 @@ export default function SuccessPageClient({ order }: { order: Order }) {
             </Link>
 
             <Link
-              href="/account"
+              href={`/track-order?orderId=${encodeURIComponent(order.orderId || "")}`}
               className="flex-1 py-3.5 px-6 bg-glass border border-glass-border text-primary font-black uppercase tracking-widest text-xs rounded-full flex items-center justify-center gap-2 hover:border-accent transition-all"
             >
-              Go to Account
+              Track Order
             </Link>
           </div>
 
