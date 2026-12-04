@@ -261,6 +261,7 @@ const CheckoutForm = () => {
   const [shippingRetry, setShippingRetry] = useState(0);
   const shippingCost = currentShippingCost(shippingQuote, shippingKey);
   const shippingError = shippingQuote.key === shippingKey && shippingQuote.status === "error";
+  const isQuotePending = shippingCost === null && !shippingError;
   const shippingLabel = shippingCost === null
     ? shippingError ? "Unavailable" : "Calculating…"
     : shippingCost === 0 ? "FREE" : `LKR ${shippingCost.toLocaleString("en-LK")}`;
@@ -272,7 +273,7 @@ const CheckoutForm = () => {
         const formData = new FormData();
         formData.append("data", shippingKey);
         const res = await axiosInstance.post("/web/shipping/calculate", formData, { signal: controller.signal, timeout: 10000 });
-        const cost = parseShippingCost(res.data?.cost);
+        const cost = parseShippingCost(res.data?.cost ?? res.data?.shippingCost);
         if (cost === null) throw new Error("Invalid shipping quote");
         if (!controller.signal.aborted) setShippingQuote({ key: shippingKey, status: "ready", cost });
       } catch (error) {
@@ -521,7 +522,7 @@ const CheckoutForm = () => {
           onClick={() => setShowMobileSummary(!showMobileSummary)}
           className="w-full py-3.5 px-4 sm:py-4 sm:px-5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-primary cursor-pointer hover:bg-surface-2 transition-colors"
         >
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <FiShoppingBag size={17} className="text-secondary shrink-0" />
             <span className="text-primary font-black truncate">
               {showMobileSummary ? "Hide order summary" : `Order summary (${totalQuantity})`}
@@ -533,7 +534,13 @@ const CheckoutForm = () => {
               }`}
             />
           </div>
-          <span className="font-black text-sm text-primary shrink-0 pl-2">
+          <span
+            className={
+              shippingCost === null
+                ? `text-[11px] font-bold normal-case tracking-normal text-secondary shrink-0 pl-2 ${isQuotePending ? "animate-pulse" : ""}`
+                : "font-black text-sm text-primary shrink-0 pl-2"
+            }
+          >
             {totalLabel}
           </span>
         </button>
@@ -626,7 +633,7 @@ const CheckoutForm = () => {
               )}
               <div className="flex justify-between text-secondary">
                 <span>Shipping</span>
-                <span className="font-bold text-primary">
+                <span className={`font-bold text-primary ${isQuotePending ? "animate-pulse" : ""}`}>
                   {shippingLabel}
                 </span>
               </div>
@@ -638,7 +645,15 @@ const CheckoutForm = () => {
               )}
               <div className="pt-3 border-t border-glass-border flex justify-between items-baseline">
                 <span className="text-xs font-black uppercase tracking-wider text-primary">Total</span>
-                <span className="text-xl font-black text-primary">{totalLabel}</span>
+                <span
+                  className={
+                    shippingCost === null
+                      ? `text-xs font-bold text-secondary ${isQuotePending ? "animate-pulse" : ""}`
+                      : "text-xl font-black text-primary"
+                  }
+                >
+                  {totalLabel}
+                </span>
               </div>
             </div>
           </div>
@@ -1062,7 +1077,13 @@ const CheckoutForm = () => {
                   <FiLock size={15} />
                   <span>{isProcessing ? "Processing Order..." : "Complete Order"}</span>
                 </span>
-                <span className="text-xs sm:text-sm font-black tracking-tight">
+                <span
+                  className={
+                    shippingCost === null
+                      ? `text-[11px] font-bold normal-case tracking-normal opacity-90 ${isQuotePending ? "animate-pulse" : ""}`
+                      : "text-xs sm:text-sm font-black tracking-tight"
+                  }
+                >
                   {totalLabel}
                 </span>
               </button>
@@ -1231,7 +1252,7 @@ const CheckoutForm = () => {
 
                 <div className="flex justify-between text-secondary">
                   <span>Shipping</span>
-                  <span className="font-bold text-primary">
+                  <span className={`font-bold text-primary ${isQuotePending ? "animate-pulse" : ""}`}>
                     {shippingLabel}
                   </span>
                 </div>
@@ -1251,7 +1272,13 @@ const CheckoutForm = () => {
                     </span>
                     <span className="text-[10px] text-muted">Including taxes &amp; delivery</span>
                   </div>
-                  <span className="text-2xl font-black text-primary tracking-tight">
+                  <span
+                    className={
+                      shippingCost === null
+                        ? `text-sm font-bold text-secondary text-right ${isQuotePending ? "animate-pulse" : ""}`
+                        : "text-2xl font-black text-primary tracking-tight"
+                    }
+                  >
                     {totalLabel}
                   </span>
                 </div>
