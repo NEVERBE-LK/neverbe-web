@@ -22,7 +22,7 @@ function ProductReviewCard({ review }: { review: Review }) {
     <div className="p-6 v2-glass rounded-3xl border border-glass-border hover:border-accent/30 transition-all group flex flex-col justify-between min-h-[220px] h-full">
       <div>
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 rounded-full bg-accent text-inverse dark:text-accent-text font-black uppercase flex items-center justify-center text-xs shrink-0">
+          <div className="w-10 h-10 rounded-full bg-accent text-accent-text font-black uppercase flex items-center justify-center text-xs shrink-0">
             {review.userName?.[0] || "U"}
           </div>
           <div>

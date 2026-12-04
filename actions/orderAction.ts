@@ -2,18 +2,6 @@ import { Order } from "@/interfaces/Order";
 import { getGuestId } from "@/utils/guestSession";
 import axiosInstance from "./axiosInstance";
 
-export interface TrackingEvent {
-  date: string;
-  status: string;
-}
-
-export interface OrderTrackingResponse {
-  trackingNumber: string | null;
-  courier?: string;
-  history: TrackingEvent[];
-  error?: string;
-}
-
 const guestHeaders = () => {
   const id = getGuestId();
   return id ? { "X-Guest-Id": id } : undefined;
@@ -156,21 +144,6 @@ export const getOrderById = async (orderId: string) => {
   );
   const data = res.data;
   return data.data || data;
-};
-
-export const getOrderTracking = async (
-  orderId: string,
-): Promise<OrderTrackingResponse> => {
-  const res = await axiosInstance.get(
-    `/web/orders/${encodeURIComponent(orderId.trim())}/tracking`,
-  );
-  const payload = res.data?.data ?? res.data;
-  return {
-    trackingNumber: payload?.trackingNumber ?? null,
-    courier: payload?.courier,
-    history: Array.isArray(payload?.history) ? payload.history : [],
-    error: payload?.error,
-  };
 };
 
 /**

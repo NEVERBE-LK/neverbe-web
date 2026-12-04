@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en-LK">
+<html lang="en-LK" data-theme="light" class="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Neverbe — Shoes &amp; Clothing Sri Lanka | Sneakers, Apparel &amp; Fashion Online</title>
     <meta
       name="description"
-      content="Neverbe is an online store in Sri Lanka for shoes, clothing &amp; apparel. Shop sneakers, t-shirts, activewear, sportswear &amp; fashion accessories. Island-wide delivery &amp; Cash on Delivery."
+      content="Neverbe is an online store in Sri Lanka for shoes, clothing &amp; accessories. Shop sneakers, casual &amp; formal shoes, slides, t-shirts, hoodies &amp; everyday fashion. Island-wide delivery &amp; Cash on Delivery."
     />
     <meta name="application-name" content="Neverbe" />
     <meta name="author" content="Neverbe" />
@@ -14,7 +14,7 @@
     <meta property="og:title" content="Neverbe — Shoes &amp; Clothing in Sri Lanka | Online Fashion Store" />
     <meta
       property="og:description"
-      content="Shop online in Sri Lanka for shoes, clothing &amp; fashion. Sneakers, t-shirts, activewear, gym wear &amp; more with island-wide delivery."
+      content="Shop online in Sri Lanka for shoes, clothing &amp; fashion. Sneakers, casual &amp; formal shoes, slides, t-shirts, hoodies &amp; more with island-wide delivery."
     />
     <meta property="og:site_name" content="Neverbe" />
     <meta property="og:url" content="https://neverbe.lk" />
@@ -25,7 +25,7 @@
     <meta name="twitter:title" content="Neverbe — Shoes &amp; Clothing Sri Lanka | Fashion Online" />
     <meta
       name="twitter:description"
-      content="Shop shoes, clothing &amp; apparel in Sri Lanka. Sneakers, activewear, t-shirts &amp; more with Cash on Delivery island-wide."
+      content="Shop shoes, clothing &amp; accessories in Sri Lanka. Sneakers, casual shoes, t-shirts, hoodies &amp; more with Cash on Delivery island-wide."
     />
     <meta name="twitter:image" content="https://neverbe.lk/main-og.png" />
     <meta name="twitter:creator" content="@neverbe_lk" />
@@ -33,22 +33,6 @@
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/site.webmanifest" />
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem("neverbe_theme");
-          if (t !== "light" && t !== "dark") {
-            t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-          }
-          document.documentElement.dataset.theme = t;
-          document.documentElement.classList.add(t);
-        } catch (e) {
-          document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light";
-        }
-      })();
-    </script>
     <script>
       if (typeof window !== "undefined" && window.location.hostname.includes("dev.neverbe")) {
         var meta = document.createElement("meta");

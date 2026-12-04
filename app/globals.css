@@ -329,15 +329,8 @@ h5.ant-typography {
    NEVERBE Custom Scrollbar System (Custom Owned Design Across All Views)
    ========================================================================== */
 
-/* Theme-adaptive Scrollbar Design Tokens */
-:root,
-html.light,
-[data-theme="light"] {
-  --color-scroll-track: transparent;
-}
-
-html.dark,
-[data-theme="dark"] {
+/* Light Scrollbar Design Tokens */
+:root {
   --color-scroll-track: transparent;
 }
 

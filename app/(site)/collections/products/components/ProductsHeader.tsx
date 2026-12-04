@@ -6,10 +6,10 @@ export default function ProductsHeader() {
     <section className="sport-section sport-catalog-heading">
       <div className="sport-section-heading">
         <div>
-          <p className="sport-eyebrow">FIND YOUR NEXT ROTATION</p>
+          <p className="sport-eyebrow">THE COMPLETE COLLECTION</p>
           <h1>Shoes, clothing & everyday essentials.</h1>
           <p>
-            Good gear for wherever you’re headed. Shop the NEVERBE collection.
+            Footwear and apparel for every day. Browse the NEVERBE collection.
           </p>
         </div>
         <Link href="/collections/combos" className="sport-text-link">

@@ -23,9 +23,9 @@ export default function ProductsPage() {
   const query = catalogQuery(catalogSearchParams(searchParams));
 
   useDocumentHead({
-    title: "Buy Shoes Online Sri Lanka — Sizes & Prices | NEVERBE",
+    title: "Buy Shoes & Clothing Online Sri Lanka — Sizes & Prices | NEVERBE",
     description:
-      "Shop shoes online in Sri Lanka. Compare sneakers, running shoes, slides and accessories by size and price in LKR. Cash on delivery available at NEVERBE.",
+      "Shop shoes and clothing online in Sri Lanka. Compare sneakers, casual & formal shoes, slides, everyday clothing and accessories by size and price in LKR. Cash on delivery available at NEVERBE.",
   });
 
   const [initialData, setInitialData] = useState<CatalogPageData>(emptyCatalog);
@@ -54,9 +54,9 @@ export default function ProductsPage() {
 
   const productList = initialData.products;
   const productListingSchema = collectionStructuredData({
-    name: "Shop shoes online in Sri Lanka",
+    name: "Shop shoes and clothing online in Sri Lanka",
     description:
-      "Browse sneakers, running shoes, slides and accessories. Compare styles, sizes and prices in LKR.",
+      "Browse sneakers, casual and formal shoes, slides, everyday clothing and accessories. Compare styles, sizes and prices in LKR.",
     path: "/collections/products",
     query,
     items: productList,
@@ -84,13 +84,13 @@ export default function ProductsPage() {
             <span className="text-primary">All Products</span>
           </nav>
 
-          <span className="v2-section-label mb-2">Exclusive Lineup</span>
+          <span className="v2-section-label mb-2">Shop Online</span>
           <h1 className="v2-section-title text-[clamp(2.5rem,6vw,4.5rem)] font-black uppercase tracking-tight text-primary mb-3">
-            Shoes &amp; Accessories
+            Shoes &amp; Clothing
           </h1>
           <p className="text-[15px] font-medium text-secondary max-w-xl">
-            Sneakers, running shoes, slides, accessories &amp; everyday footwear
-            delivered island-wide.
+            Sneakers, casual and formal shoes, slides, everyday clothing &amp;
+            accessories delivered island-wide.
           </p>
         </div>
       </div>

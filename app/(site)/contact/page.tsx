@@ -48,7 +48,7 @@ const ContactPage = () => {
           Contact Us
         </h1>
         <p className="text-xs sm:text-sm font-medium text-secondary mt-4 m-0">
-          Whether you have a question about sizing, order tracking, or feedback
+          Whether you have a question about sizing, delivery, or feedback
           — we&apos;re ready to assist.
         </p>
       </header>
