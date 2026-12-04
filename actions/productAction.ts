@@ -1,6 +1,7 @@
 import axiosInstance from "./axiosInstance";
 import { getCategoryBySlug, categoryLabelToSlug } from "@/utils/categorySlug";
 import { catalogSitemapEntries } from "@/utils/catalogSitemap";
+import { SITE_URL } from "@/utils/seo";
 
 export const getProducts = async (params: any = {}) => {
   try {
@@ -81,16 +82,13 @@ export const getBrandForSitemap = async () => {
   try {
     const res = await axiosInstance.get("/web/brands/dropdown");
     const brands = res.data;
-    const baseUrl =
-      (typeof import.meta !== "undefined" && (import.meta as any).env?.NEXT_PUBLIC_BASE_URL) ||
-      "https://neverbe.lk";
     return brands
       .filter(
         (b: any) =>
           b.label && b.label !== "undefined" && String(b.label).trim() !== "",
       )
       .map((b: any) => ({
-        url: `${baseUrl}/collections/products?brand=${encodeURIComponent(b.label)}`,
+        url: `${SITE_URL}/collections/products?brand=${encodeURIComponent(b.label)}`,
         priority: 0.6,
         lastModified: new Date(),
         changeFrequency: "weekly",
@@ -105,9 +103,6 @@ export const getCategoriesForSitemap = async () => {
   try {
     const res = await axiosInstance.get("/web/categories/dropdown");
     const categories = res.data;
-    const baseUrl =
-      (typeof import.meta !== "undefined" && (import.meta as any).env?.NEXT_PUBLIC_BASE_URL) ||
-      "https://neverbe.lk";
     return categories
       .filter(
         (c: any) =>
@@ -117,7 +112,7 @@ export const getCategoriesForSitemap = async () => {
           !!getCategoryBySlug(categoryLabelToSlug(c.label)),
       )
       .map((c: any) => ({
-        url: `${baseUrl}/collections/${categoryLabelToSlug(c.label)}`,
+        url: `${SITE_URL}/collections/${categoryLabelToSlug(c.label)}`,
         priority: 0.7,
         changeFrequency: "weekly",
       }));

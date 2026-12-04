@@ -28,8 +28,8 @@ The dev server starts on `http://localhost:3000`.
 - `npm test` — Run unit tests (`tests/*.test.cjs`) and theme color centralization check
 - `npm run check:theme` — Verify no hardcoded hex/rgb color literals exist in source files
 
-## Environment Variables
+## API Configuration
 
-Vite loads variables prefixed with `VITE_` (or `NEXT_PUBLIC_` via `envPrefix` compatibility):
-
-- `VITE_API_URL` — Base URL for the Go backend API
+The storefront uses `https://api.neverbe.lk/api/v1` in production and
+`http://localhost:8080/api/v1` during local development. No storefront env file
+is required.

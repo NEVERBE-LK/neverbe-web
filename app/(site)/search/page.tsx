@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
-import { serializeJsonLd } from "@/utils/seo";
+import { serializeJsonLd, SITE_URL } from "@/utils/seo";
 import axiosInstance from "@/actions/axiosInstance";
 import SearchPageClient from "./SearchPageClient";
 import { Product } from "@/interfaces/Product";
 import { useSearchParams } from "@/src/compat/navigation";
 import { useDocumentHead } from "@/src/compat/seo";
-import { getEnvVar } from "@/src/compat/env";
-
-const WEB_BASE_URL = getEnvVar("NEXT_PUBLIC_WEB_BASE_URL", "https://neverbe.lk");
 
 export default function SearchPage() {
   const searchParams = useSearchParams();
@@ -51,7 +48,7 @@ export default function SearchPage() {
     itemListElement: products.map((product, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      url: `${WEB_BASE_URL}/collections/products/${product.id}`,
+      url: `${SITE_URL}/collections/products/${product.id}`,
       name: product.name,
       image: product.thumbnail?.url,
     })),

@@ -1,8 +1,7 @@
-import { formatVariantName } from "@/utils/formatting";
+import { formatVariantName, getWhatsAppUrl } from "@/utils/formatting";
 
 import React, { useState, useEffect, useMemo } from "react";
 import Image from "@/src/compat/Image";
-import { getEnvVar } from "@/src/compat/env";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "@/src/compat/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -76,7 +75,6 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
   const dispatch: AppDispatch = useDispatch();
   const router = useRouter();
   const bagItems = useSelector((state: RootState) => state.bag.bag);
-  const WHATSAPP_NUMBER = getEnvVar("NEXT_PUBLIC_WHATSAPP_NUMBER");
 
   const getBagQty = (productId: string, variantId: string, size: string) => {
     return (
@@ -754,7 +752,7 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
 
             <div className="flex justify-center pt-2">
               <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=Help with ${combo.name}`}
+                href={getWhatsAppUrl(`Help with ${combo.name}`)}
                 target="_blank"
                 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted hover:text-success transition-colors"
               >
