@@ -1,4 +1,4 @@
-import { Timestamp } from "@firebase/firestore";
+import type { Timestamp } from "./Promotion";
 
 export interface PaymentMethod {
   paymentId: string;

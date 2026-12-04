@@ -1,7 +1,5 @@
-"use client";
-
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { ArrowUpRight } from "lucide-react";
 import ItemCard from "@/components/ItemCard";
 import type { Product } from "@/interfaces/Product";

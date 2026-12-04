@@ -1,4 +1,3 @@
-"use client";
 import { Drawer } from "antd";
 import { X } from "lucide-react";
 import FilterPanel, { type FilterPanelProps } from "./FilterPanel";

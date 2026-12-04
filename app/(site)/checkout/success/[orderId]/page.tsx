@@ -1,35 +1,65 @@
-// app/checkout/success/page.tsx
-import React from "react";
-import { redirect, notFound } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
 import SuccessPageClient from "./components/SuccessPageClient";
-import { Metadata } from "next";
 import { getOrderById } from "@/actions/orderAction";
+import { useParams } from "@/src/compat/navigation";
+import { useDocumentHead } from "@/src/compat/seo";
+import ComponentLoader from "@/components/ComponentLoader";
+import type { Order } from "@/interfaces/Order";
 
-export const metadata: Metadata = {
-  title: "Order Success",
-};
+export default function CheckoutSuccessPage() {
+  const { orderId = "" } = useParams<{ orderId: string }>();
+  const [order, setOrder] = useState<Order | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
 
-export default async function Page(context: {
-  params: Promise<{ orderId: string }>;
-}) {
-  const params = await context.params;
-  const orderId = params.orderId;
-  console.log("orderId", orderId);
+  useDocumentHead({ title: "Order Success | NEVERBE", noindex: true });
 
-  if (!orderId) return notFound();
-
-  try {
-    const order = await getOrderById(orderId);
-    if (!order) return redirect("/checkout/fail");
-    
-    // Prevent showing success page if order was cancelled by admin
-    if (order.status?.toUpperCase() === "CANCELLED" || order.status?.toUpperCase() === "CANCELED") {
-      return redirect("/checkout/fail");
+  useEffect(() => {
+    if (!orderId) {
+      setFailed(true);
+      setLoading(false);
+      return;
     }
 
-    return <SuccessPageClient order={order} />;
-  } catch (error) {
-    console.error("Error fetching order:", error);
-    return redirect("/checkout/fail");
+    let active = true;
+    getOrderById(orderId)
+      .then((res) => {
+        if (!active) return;
+        if (
+          !res ||
+          res.status?.toUpperCase() === "CANCELLED" ||
+          res.status?.toUpperCase() === "CANCELED"
+        ) {
+          setFailed(true);
+        } else {
+          setOrder(res);
+        }
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error("Error fetching order:", error);
+        if (!active) return;
+        setFailed(true);
+        setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [orderId]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-void">
+        <ComponentLoader />
+      </div>
+    );
   }
+
+  if (failed || !order) {
+    return <Navigate to="/checkout/fail" replace />;
+  }
+
+  return <SuccessPageClient order={order} />;
 }

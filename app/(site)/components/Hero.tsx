@@ -1,8 +1,6 @@
-"use client";
-
 import { useState, useEffect, useMemo } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/src/compat/Image";
+import Link from "@/src/compat/Link";
 import { ArrowUpRight, ArrowDown } from "lucide-react";
 import type { Slide } from "@/interfaces/Slide";
 

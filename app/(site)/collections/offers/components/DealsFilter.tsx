@@ -1,4 +1,3 @@
-"use client";
 import FilterPanel from "@/components/FilterPanel";
 
 interface DealsFilterProps {

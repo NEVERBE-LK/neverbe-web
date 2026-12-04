@@ -1,44 +1,29 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
+# Dependencies
 /node_modules
 /.pnp
 .pnp.js
 .yarn/install-state.gz
 
-# testing
+# Testing
 /coverage
 
-# next.js
-/.next/
-/out/
-/output/
-
-# production
+# Production
+/dist
 /build
 
-# misc
+# Misc
 .DS_Store
 *.pem
-util/.env.production
-util/.env.development
-neverbe-18307-firebase-adminsdk-s3hrz-19f83c5111.json
+*.tsbuildinfo
 
-# debug
+# Debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# local env files
-../Never-Panel/.env.production
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
+# Local environment files
+.env
+.env.local
+.env.*.local
 .env.development
 .env.production
-.env

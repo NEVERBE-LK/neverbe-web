@@ -1,20 +1,12 @@
+import { useEffect, useState } from "react";
 import { absoluteUrl, plainDescription, serializeJsonLd } from "@/utils/seo";
-import { cache } from "react";
-import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { useParams } from "@/src/compat/navigation";
 import { getComboById } from "@/actions/promotionAction";
 import ComboHero from "./components/ComboHero";
 import Breadcrumbs from "@/components/Breadcrumbs";
-
-// Cache the fetch to dedupe requests
-const getCombo = cache(async (id: string) => {
-  try {
-    return await getComboById(id);
-  } catch (e) {
-    console.error(e);
-    return null;
-  }
-});
+import ComponentLoader from "@/components/ComponentLoader";
+import NotFound from "@/app/not-found";
+import { useDocumentHead } from "@/src/compat/seo";
 
 const getAbsoluteUrl = (url?: string) => {
   if (!url) return "https://neverbe.lk/offers-og.png";
@@ -22,72 +14,46 @@ const getAbsoluteUrl = (url?: string) => {
   return `https://neverbe.lk${url.startsWith("/") ? "" : "/"}${url}`;
 };
 
-// Dynamic Metadata
-export async function generateMetadata(context: {
-  params: Promise<{ comboId: string }>;
-}): Promise<Metadata> {
-  const params = await context.params;
-  const combo = await getCombo(params.comboId);
+export default function ComboDetailPage() {
+  const { comboId = "" } = useParams<{ comboId: string }>();
+  const [combo, setCombo] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
-  if (!combo) {
-    return {
-      title: "Deal Not Found | neverbe.",
-      description: "The requested combo deal could not be found.",
-      robots: { index: false, follow: true },
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    getComboById(comboId)
+      .then((res) => {
+        if (!active) return;
+        setCombo(res);
+        setLoading(false);
+      })
+      .catch((e) => {
+        console.error(e);
+        if (!active) return;
+        setCombo(null);
+        setLoading(false);
+      });
+    return () => {
+      active = false;
     };
+  }, [comboId]);
+
+  useDocumentHead({
+    title: combo ? `${combo.name} | neverbe.` : "Bundle Deal | neverbe.",
+    description: combo ? plainDescription(combo.description || combo.name) : undefined,
+  });
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-void">
+        <ComponentLoader />
+      </div>
+    );
   }
 
-  const savings = combo.originalPrice - combo.comboPrice;
-  const ogImg = getAbsoluteUrl(combo.thumbnail?.url || "/offers-og.png");
+  if (!combo) return <NotFound />;
 
-  return {
-    metadataBase: new URL("https://neverbe.lk"),
-    alternates: {
-      canonical: absoluteUrl(
-        `/collections/combos/${encodeURIComponent(combo.id)}`,
-      ),
-    },
-    title: `${combo.name} - Save Rs. ${savings} | neverbe.`,
-    description:
-      combo.description ||
-      `Get ${combo.name} bundle and save Rs. ${savings}. Limited time combo deal at neverbe.lk!`,
-    openGraph: {
-      title: `${combo.name} | neverbe.`,
-      description: `Save Rs. ${savings} with this exclusive combo deal.`,
-      url: `https://neverbe.lk/collections/combos/${combo.id}`,
-      siteName: "neverbe.",
-      images: [
-        {
-          url: ogImg,
-          secureUrl: ogImg,
-          width: 1200,
-          height: 630,
-          alt: combo.name,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${combo.name} | neverbe.`,
-      description: `Save Rs. ${savings} with this exclusive combo deal.`,
-      images: [ogImg],
-    },
-    other: {
-      image_src: ogImg,
-      "og:image:secure_url": ogImg,
-    },
-  };
-}
-
-const ComboDetailPage = async (context: {
-  params: Promise<{ comboId: string }>;
-}) => {
-  const params = await context.params;
-  const combo = await getCombo(params.comboId);
-
-  if (!combo) return notFound();
-
-  // JSON-LD Structured Data for SEO
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -101,15 +67,12 @@ const ComboDetailPage = async (context: {
             "@type": "Offer",
             price: combo.comboPrice,
             priceCurrency: "LKR",
-            url: absoluteUrl(
-              `/collections/combos/${encodeURIComponent(combo.id)}`,
-            ),
+            url: absoluteUrl(`/collections/combos/${encodeURIComponent(combo.id)}`),
           },
         }
       : {}),
   };
 
-  // Build breadcrumb items
   const breadcrumbItems = [
     { label: "Combos", href: "/collections/combos" },
     { label: combo.name },
@@ -122,9 +85,7 @@ const ComboDetailPage = async (context: {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
 
-      {/* Container with Nike-style spacing */}
       <div className="max-w-text mx-auto pt-[100px] md:pt-[140px] px-6 md:px-12 pb-20">
-        {/* Breadcrumbs Navigation */}
         <div className="pb-4">
           <Breadcrumbs items={breadcrumbItems} />
         </div>
@@ -132,6 +93,4 @@ const ComboDetailPage = async (context: {
       </div>
     </main>
   );
-};
-
-export default ComboDetailPage;
+}

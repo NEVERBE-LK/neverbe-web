@@ -1,6 +1,5 @@
-"use client";
 import { formatVariantName } from "@/utils/formatting";
-import Image from "next/image";
+import Image from "@/src/compat/Image";
 import { useDispatch } from "react-redux";
 import { Trash2 } from "lucide-react";
 import type { BagItem } from "@/interfaces/BagItem";

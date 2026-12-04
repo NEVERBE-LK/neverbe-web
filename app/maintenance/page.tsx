@@ -1,4 +1,3 @@
-"use client";
 import "@/app/globals.css";
 import { FaArrowRightLong } from "react-icons/fa6";
 import { motion } from "framer-motion";

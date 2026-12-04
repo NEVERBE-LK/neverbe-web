@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { useSearchParams, usePathname, useRouter } from "next/navigation";
+import { useSearchParams, usePathname, useRouter } from "@/src/compat/navigation";
 import { Product } from "@/interfaces/Product";
 import { sortProductsByPrice } from "@/utils/formatting";
 import { catalogQuery, catalogSearchParams } from "@/utils/catalogQuery";

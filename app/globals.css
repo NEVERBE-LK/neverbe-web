@@ -325,11 +325,6 @@ h5.ant-typography {
   height: 0 !important;
 }
 
-/* Hide reCAPTCHA badge */
-.grecaptcha-badge {
-  visibility: hidden;
-}
-
 /* ==========================================================================
    NEVERBE Custom Scrollbar System (Custom Owned Design Across All Views)
    ========================================================================== */

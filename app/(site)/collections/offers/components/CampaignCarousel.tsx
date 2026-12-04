@@ -1,14 +1,12 @@
-"use client";
-
 import React, { useRef } from "react";
-import Image from "next/image";
+import Image from "@/src/compat/Image";
 import { Button, Typography, Flex } from "antd";
 import {
   ArrowRightOutlined,
   LeftOutlined,
   RightOutlined,
 } from "@ant-design/icons";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import "swiper/css";

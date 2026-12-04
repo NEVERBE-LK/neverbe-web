@@ -1,5 +1,3 @@
-"use client";
-
 import TermsContent from "./TermsContent";
 
 const TermsClient = () => {

@@ -1,4 +1,11 @@
-import type { MetadataRoute } from "next";
+export namespace MetadataRoute {
+  export type Sitemap = Array<{
+    url: string;
+    lastModified?: string | Date;
+    changeFrequency?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
+    priority?: number;
+  }>;
+}
 import type { Product } from "@/interfaces/Product";
 import { categoryLabelToSlug, getCategoryBySlug } from "@/utils/categorySlug";
 import { absoluteUrl } from "@/utils/seo";

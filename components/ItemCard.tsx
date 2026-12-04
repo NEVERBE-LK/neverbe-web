@@ -1,9 +1,8 @@
-"use client";
 import { formatVariantName } from "@/utils/formatting";
 
 import { useState, memo } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/src/compat/Image";
+import Link from "@/src/compat/Link";
 import { Plus } from "lucide-react";
 import type { Product } from "@/interfaces/Product";
 import { usePromotionsContext } from "./PromotionsProvider";

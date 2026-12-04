@@ -51,17 +51,14 @@ export function sortProductsByPrice<T extends { sellingPrice: number }>(
   return sorted;
 }
 
+const WHATSAPP_URL = "https://wa.me/94729249999";
+
 /**
  * Get WhatsApp URL with optional message
  * Consolidates duplicate WhatsApp link generation
  */
 export function getWhatsAppUrl(message?: string): string {
-  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
-  if (!number) return "#";
-
-  if (message) {
-    return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
-  }
-
-  return `https://wa.me/${number}`;
+  return message
+    ? `${WHATSAPP_URL}?text=${encodeURIComponent(message)}`
+    : WHATSAPP_URL;
 }

@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { Order } from "@/interfaces";
 import { FiAlertTriangle, FiCreditCard } from "react-icons/fi";

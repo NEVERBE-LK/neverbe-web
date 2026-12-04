@@ -1,4 +1,3 @@
-"use client";
 import React, { useEffect } from "react";
 import useCoupon from "@/hooks/useCoupon";
 import Spinner from "./Spinner";

@@ -1,21 +1,19 @@
-"use client";
 import { ReactNode, useEffect } from "react";
 import { AppDispatch, RootState } from "@/redux/store";
 import { useDispatch, useSelector } from "react-redux";
 import { initializeBag } from "@/redux/bagSlice/bagSlice";
 import { AnimatePresence } from "framer-motion";
-import dynamic from "next/dynamic";
-const Bag = dynamic(() => import("@/components/Bag"), { ssr: false });
+import dynamic from "@/src/compat/dynamic";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-const Menu = dynamic(() => import("@/components/Menu"), { ssr: false });
 import MobileCheckoutBar from "@/components/MobileCheckoutBar";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { NavigationItem, SocialMediaItem } from "@/actions/websiteAction";
 import { PromotionsProvider } from "@/components/PromotionsProvider";
 import QuickViewProvider from "@/components/QuickViewProvider";
 import RecentlyViewedProvider from "@/components/RecentlyViewedProvider";
+
+const Bag = dynamic(() => import("@/components/Bag"), { ssr: false });
+const Menu = dynamic(() => import("@/components/Menu"), { ssr: false });
 
 interface GlobalProviderProps {
   children: ReactNode;
@@ -61,8 +59,6 @@ const GlobalProvider = ({
               {showMenu && <Menu mainNav={mainNav} />}
             </AnimatePresence>
             <MobileCheckoutBar />
-            <Analytics />
-            <SpeedInsights />
           </QuickViewProvider>
         </RecentlyViewedProvider>
       </PromotionsProvider>

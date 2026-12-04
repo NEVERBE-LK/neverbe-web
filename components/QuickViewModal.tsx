@@ -1,7 +1,5 @@
-"use client";
-
 import { Drawer } from "antd";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { X, ArrowRight } from "lucide-react";
 import type { Product } from "@/interfaces/Product";
 import ProductHero from "@/app/(site)/collections/products/[itemId]/components/ProductHero";

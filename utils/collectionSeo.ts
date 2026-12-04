@@ -1,4 +1,12 @@
-import type { Metadata } from "next";
+export interface Metadata {
+  title?: string | { absolute?: string; default?: string; template?: string };
+  description?: string;
+  alternates?: { canonical?: string };
+  openGraph?: Record<string, unknown>;
+  twitter?: Record<string, unknown>;
+  robots?: { index?: boolean; follow?: boolean };
+  metadataBase?: URL;
+}
 import { absoluteUrl, SITE_URL } from "@/utils/seo";
 import { catalogPageHref, type CatalogQuery } from "@/utils/catalogQuery";
 

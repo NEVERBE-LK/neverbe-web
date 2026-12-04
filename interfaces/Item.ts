@@ -1,4 +1,4 @@
-import { Timestamp } from "@firebase/firestore";
+import type { Timestamp } from "./Promotion";
 import { Variant } from "./Variant";
 
 /**

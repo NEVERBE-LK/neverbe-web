@@ -1,75 +1,35 @@
-# NEVERBE ✨
+# NEVERBE Web Storefront
 
-A premium, high-performance Full-Stack E-Commerce web application built to deliver a seamless shopping experience for footwear and apparel. 
+E-commerce storefront built with **Vite 7**, **React 19**, **React Router v7**, **Tailwind CSS v4**, **Redux Toolkit**, and **Ant Design**, backed by the **NEVERBE Go + Gin API** (`../server`).
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)
-![React](https://img.shields.io/badge/React-19-blue?style=for-the-badge&logo=react)
-![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![Redux Toolkit](https://img.shields.io/badge/Redux-593D88?style=for-the-badge&logo=redux&logoColor=white)
+## Tech Stack
 
-## 🚀 Features
+- **Build & Dev Server:** Vite 7 (`@vitejs/plugin-react`, `@tailwindcss/vite`)
+- **UI & Styling:** React 19, Tailwind CSS v4, Ant Design 6, Framer Motion, Lucide React
+- **State & Routing:** Redux Toolkit, React Router DOM v7
+- **Services & Security:** Guest-first checkout & order tracking, local wishlist & autofill, Axios
 
-- **Modern UI/UX**: Premium, clean design utilizing Tailwind CSS v4 and Ant Design, with smooth micro-interactions powered by Framer Motion.
-- **E-Commerce Essentials**: Wishlist, dynamic shopping cart, product offers, curated combos, and new arrivals tracking.
-- **Secure Authentication**: Seamless user registration and login flows managed reliably through Firebase Authentication.
-- **Full Checkout Flow**: Integrated with PayHere and Koko for localized, secure payment processing.
-- **Real-time Backend**: Firebase Cloud Firestore utilized for storing products, user data, and order history securely.
-- **Order Management**: Comprehensive user dashboard to track order history, payment status, and delivery.
-- **Responsive Design**: Flawless, app-like experience across desktop, tablet, and mobile devices.
+## Getting Started
 
-## 🛠️ Tech Stack
+```bash
+npm install
+npm run dev
+```
 
-- **Framework**: [Next.js 16](https://nextjs.org/) (App Router & Turbopack)
-- **Library**: [React 19](https://react.dev/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) & [Ant Design v6](https://ant.design/)
-- **State Management**: [Redux Toolkit](https://redux-toolkit.js.org/)
-- **Backend Infrastructure**: [Firebase](https://firebase.google.com/) (Auth, Firestore, Cloud Storage, App Hosting)
-- **Animations**: [Framer Motion](https://www.framer.com/motion/)
-- **Forms & Client Logic**: React Hook Form, Axios, Date-fns
+The dev server starts on `http://localhost:3000`.
 
-## ⚙️ Getting Started
+## Scripts
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) (v20 or newer recommended)
-- npm, yarn, or pnpm
-- A [Firebase Project](https://console.firebase.google.com/)
+- `npm run dev` — Start Vite development server on port 3000
+- `npm run build` — Build production bundle to `dist/`
+- `npm run preview` — Preview the production build locally
+- `npm run typecheck` — Run TypeScript type checking (`tsc --noEmit`)
+- `npm run lint` — Run ESLint
+- `npm test` — Run unit tests (`tests/*.test.cjs`) and theme color centralization check
+- `npm run check:theme` — Verify no hardcoded hex/rgb color literals exist in source files
 
-### Installation
+## API Configuration
 
-1. Clone the repository
-   ```bash
-   git clone https://github.com/HewageNKM/neverbe-web.git
-   cd neverbe-web
-   ```
-
-2. Install dependencies
-   ```bash
-   npm install
-   ```
-
-3. Set up Environment Variables
-   ```env
-   NEXT_PUBLIC_FIREBASE_API_KEY="your_api_key"
-   NEXT_PUBLIC_FIREBASE_APP_ID="your_app_id"
-   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="your_auth_domain"
-   NEXT_PUBLIC_FIREBASE_PROJECT_ID="your_project_id"
-   NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET="your_storage_bucket"
-   NEXT_PUBLIC_BASE_URL="http://localhost:3000"
-   # Add your payment gateway keys and other required config
-   ```
-
-4. Run the development server
-   ```bash
-   npm run dev
-   ```
-
-5. Open [http://localhost:3000](http://localhost:3000) with your browser to see the application.
-
-## ☁️ Deployment
-
-This project is fully configured for deployment using **Firebase App Hosting**. 
-The included `apphosting.yaml` seamlessly handles the Node.js run configuration (min/max instances, memory, CPUs) and environment variable injection for production deployment on Google Cloud Run.
-
----
-© 2025 NEVERBE, INC. All rights reserved.
+The storefront uses `https://api.neverbe.lk/api/v1` in production and
+`http://localhost:8080/api/v1` during local development. No storefront env file
+is required.

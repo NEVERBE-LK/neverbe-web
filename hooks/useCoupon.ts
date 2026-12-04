@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { applyCoupon, removeCoupon } from "@/redux/bagSlice/bagSlice";
@@ -10,6 +8,7 @@ import {
   calculateTotal,
   calculateTotalDiscount,
 } from "@/utils/bagCalculations";
+import { getGuestId, getSavedCheckoutProfile } from "@/utils/guestSession";
 
 interface CouponValidationResult {
   valid: boolean;
@@ -91,7 +90,6 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
   const savedDiscount = useSelector(
     (state: RootState) => state.bag.couponDiscount,
   );
-  const user = useSelector((state: RootState) => state.authSlice.user);
 
   const [couponState, setCouponState] = useState<CouponState>(() => ({
     code: savedCouponCode || "",
@@ -203,11 +201,12 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
     }));
 
     try {
+      const savedProfile = getSavedCheckoutProfile();
       const requestData = {
         code,
-        userId: user?.uid,
-        email: user?.email,
-        phone: user?.phoneNumber,
+        userId: getGuestId() || undefined,
+        email: savedProfile?.email,
+        phone: savedProfile?.phone,
         cartTotal: getCartTotal(),
         cartItems: bagItems.map((item) => ({
           itemId: item.itemId,
@@ -279,7 +278,6 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
   }, [
     couponState.code,
     couponState.isApplied,
-    user,
     bagItems,
     getCartTotal,
     savedCouponCode,

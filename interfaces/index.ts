@@ -28,8 +28,7 @@ export * from "./PaymentMethod";
 export * from "./FraudRisk";
 export * from "./SpammerRecord";
 
-// User & Auth
-export * from "./SerializableUser";
+// Feedback & Messages
 export * from "./Message";
 export * from "./Review";
 

@@ -1,4 +1,3 @@
-"use client";
 import Spinner from "@/components/Spinner";
 
 import React, { useEffect, useState, useMemo } from "react";
@@ -19,7 +18,7 @@ import {
 import { PaymentMethod } from "@/interfaces";
 import { BagItem } from "@/interfaces/BagItem";
 import PaymentOptions from "./PaymentOptions";
-import Image from "next/image";
+import Image from "@/src/compat/Image";
 import axiosInstance from "@/actions/axiosInstance";
 
 interface PaymentDetailsProps {

@@ -1,15 +1,12 @@
-"use client";
 import React from "react";
 import { FaFacebookF, FaInstagram, FaTiktok, FaWhatsapp } from "react-icons/fa";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { socialMedia } from "@/constants";
 import { Row, Col } from "antd";
+import { getWhatsAppUrl } from "@/utils/formatting";
 
 const SocialMediaSection = () => {
-  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
-  const message = encodeURIComponent(
-    "Hello Neverbe, I’d like to get in touch.",
-  );
+  const message = "Hello Neverbe, I’d like to get in touch.";
 
   const getIcon = (url: string) => {
     if (url.includes("facebook")) return <FaFacebookF size={18} />;
@@ -28,7 +25,7 @@ const SocialMediaSection = () => {
         {/* WhatsApp */}
         <Col span={24}>
           <Link
-            href={`https://wa.me/${whatsappNumber}?text=${message}`}
+            href={getWhatsAppUrl(message)}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center justify-center gap-3 bg-accent text-accent-text px-6 py-4 rounded-full font-black uppercase text-xs tracking-widest hover:opacity-90 transition-all shadow-lg"

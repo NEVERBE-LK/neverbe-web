@@ -1,6 +1,5 @@
-"use client";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/src/compat/Image";
+import Link from "@/src/compat/Link";
 import type { Product } from "@/interfaces/Product";
 import { calculateFinalPrice, getDiscountType, getDiscountColorClass } from "@/utils/pricing";
 import { usePromotionsContext } from "./PromotionsProvider";

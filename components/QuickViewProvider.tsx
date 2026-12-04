@@ -1,8 +1,6 @@
-"use client";
-
 import React, { createContext, useContext, useState, useCallback } from "react";
 import { Product } from "@/interfaces/Product";
-import dynamic from "next/dynamic";
+import dynamic from "@/src/compat/dynamic";
 const QuickViewModal = dynamic(() => import("@/components/QuickViewModal"), {
   ssr: false,
 });

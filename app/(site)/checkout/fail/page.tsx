@@ -1,27 +1,20 @@
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { IoHelpCircleOutline, IoRefresh } from "react-icons/io5";
 import FailAnimationComponent from "@/app/(site)/checkout/fail/components/FailAnimationComponent";
-import { Metadata } from "next";
+import { useSearchParams } from "@/src/compat/navigation";
+import { useDocumentHead } from "@/src/compat/seo";
 
-export const metadata: Metadata = {
-  title: "Transaction Failed | Neverbe",
-};
+export default function CheckoutFailPage() {
+  const searchParams = useSearchParams();
+  const errorMsg = searchParams.get("error") || "Transaction declined";
 
-const Page = async ({
-  searchParams,
-}: {
-  searchParams: Promise<{ orderId?: string; error?: string }>;
-}) => {
-  const params = await searchParams;
-  const errorMsg = params.error || "Transaction declined";
+  useDocumentHead({ title: "Transaction Failed | Neverbe", noindex: true });
 
   return (
     <main className="commerce-legacy w-full min-h-screen bg-surface text-primary pt-28 pb-20 px-4 md:px-8 flex flex-col items-center justify-center text-center">
       <div className="w-full max-w-xl animate-fadeIn v2-glass p-8 sm:p-12 rounded-3xl border border-glass-border">
-        {/* Animation */}
         <FailAnimationComponent />
 
-        {/* Heading */}
         <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none mb-3 text-error m-0">
           Order Failed
         </h1>
@@ -30,14 +23,12 @@ const Page = async ({
           We couldn&apos;t process your transaction. This might be due to a network issue or a payment gateway decline.
         </p>
 
-        {/* Error Code */}
         <div className="inline-block px-4 py-1.5 bg-error/10 border border-error/30 rounded-full mb-8">
           <p className="text-[10px] font-black uppercase tracking-widest text-error m-0">
             Error: {errorMsg}
           </p>
         </div>
 
-        {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-3 justify-center w-full">
           <Link
             href="/checkout"
@@ -56,7 +47,6 @@ const Page = async ({
           </Link>
         </div>
 
-        {/* Footer Link */}
         <div className="mt-8">
           <Link
             href="/"
@@ -68,6 +58,4 @@ const Page = async ({
       </div>
     </main>
   );
-};
-
-export default Page;
+}

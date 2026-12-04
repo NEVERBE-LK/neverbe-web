@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useEffect } from "react";
 import { Product } from "@/interfaces/Product";
 import { useRecentlyViewed } from "@/components/RecentlyViewedProvider";

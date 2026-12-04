@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { ActivePromotion } from "@/components/PromotionsProvider";
 import { motion } from "framer-motion";

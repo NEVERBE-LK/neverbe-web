@@ -1,77 +1,46 @@
-import { serializeJsonLd } from "@/utils/seo";
-import React from "react";
-import { Metadata } from "next";
+import { useEffect, useState } from "react";
+import { serializeJsonLd, SITE_URL } from "@/utils/seo";
 import axiosInstance from "@/actions/axiosInstance";
 import SearchPageClient from "./SearchPageClient";
 import { Product } from "@/interfaces/Product";
-import Script from "next/script";
+import { useSearchParams } from "@/src/compat/navigation";
+import { useDocumentHead } from "@/src/compat/seo";
 
-interface SearchPageProps {
-  searchParams: Promise<{ q?: string }>;
-}
+export default function SearchPage() {
+  const searchParams = useSearchParams();
+  const query = searchParams.get("q") || "";
+  const [products, setProducts] = useState<Product[]>([]);
 
-const WEB_BASE_URL =
-  process.env.NEXT_PUBLIC_WEB_BASE_URL || "https://neverbe.lk";
+  useDocumentHead({
+    title: query ? `Search results for "${query}" | Neverbe` : "Search | Neverbe",
+    noindex: true,
+  });
 
-export async function generateMetadata(
-  props: SearchPageProps,
-): Promise<Metadata> {
-  const searchParams = await props.searchParams;
-  const query = searchParams.q || "";
-  const canonicalUrl = `${WEB_BASE_URL}/search?q=${encodeURIComponent(query)}`;
-
-  return {
-    title: query
-      ? `Search results for "${query}" | Neverbe`
-      : "Search | Neverbe",
-    description: query
-      ? `Browse search results for "${query}" at Neverbe. Discover our curated collection of premium apparel including linen shirts, trousers, and more.`
-      : "Search for premium apparel and accessories at Neverbe. Find high-quality linen shirts, casual wear, and luxury gear.",
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title: query ? `Shop "${query}" at Neverbe` : "Search Products | Neverbe",
-      description: `Find the best ${query || "premium apparel"} at Neverbe. Order online for islandwide delivery in Sri Lanka.`,
-      url: canonicalUrl,
-      type: "website",
-      images: [
-        {
-          url: "/collections-og.png",
-          width: 1200,
-          height: 630,
-          alt: "Neverbe Search",
-        },
-      ],
-    },
-    robots: {
-      index: false,
-      follow: true,
-    },
-  };
-}
-
-export default async function SearchPage(props: SearchPageProps) {
-  const searchParams = await props.searchParams;
-  const query = searchParams.q || "";
-
-  let products: Product[] = [];
-
-  if (query.trim().length >= 2) {
-    try {
-      const response = await axiosInstance.get("/web/products/search", {
-        params: {
-          q: query.trim(),
-          hitsPerPage: 12,
-        },
-      });
-      products = response.data.hits || [];
-    } catch (error) {
-      console.error("[SearchPage] Backend Search failed:", error);
+  useEffect(() => {
+    let active = true;
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setProducts([]);
+      return;
     }
-  }
 
-  // Generate JSON-LD for Search Results (ItemList)
+    axiosInstance
+      .get("/web/products/search", {
+        params: { q: trimmed, hitsPerPage: 12 },
+      })
+      .then((res) => {
+        if (!active) return;
+        setProducts(res.data.hits || []);
+      })
+      .catch((error) => {
+        console.error("[SearchPage] Backend Search failed:", error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [query]);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -79,7 +48,7 @@ export default async function SearchPage(props: SearchPageProps) {
     itemListElement: products.map((product, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      url: `${WEB_BASE_URL}/collections/products/${product.id}`,
+      url: `${SITE_URL}/collections/products/${product.id}`,
       name: product.name,
       image: product.thumbnail?.url,
     })),
@@ -87,7 +56,7 @@ export default async function SearchPage(props: SearchPageProps) {
 
   return (
     <>
-      <Script
+      <script
         id="search-json-ld"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}

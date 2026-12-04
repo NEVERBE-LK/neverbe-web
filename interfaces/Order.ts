@@ -1,4 +1,3 @@
-// import { Timestamp } from "@firebase/firestore";
 import { Customer } from "./Customer";
 import { OrderItem } from "./BaseItem";
 

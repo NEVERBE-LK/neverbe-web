@@ -1,11 +1,10 @@
-"use client";
 import { formatVariantName } from "@/utils/formatting";
 
 import React, { useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import Image from "next/image";
+import { useRouter } from "@/src/compat/navigation";
+import Link from "@/src/compat/Link";
+import Image from "@/src/compat/Image";
 import { AppDispatch, RootState } from "@/redux/store";
 import { Form, Input, Checkbox, Modal, Flex, Row, Col } from "antd";
 import {
@@ -21,13 +20,17 @@ import {
   FiRefreshCw,
 } from "react-icons/fi";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { evaluateCustomerFraudRisk, CompositeRiskResult } from "@/actions/thirdPartyRiskAction";
+import type { CompositeRiskResult } from "@/actions/thirdPartyRiskAction";
 import CheckoutLoader from "@/components/CheckoutLoader";
 import toast from "react-hot-toast";
 import { Customer, PaymentMethod } from "@/interfaces";
 import { BagItem } from "@/interfaces/BagItem";
-import { auth } from "@/firebase/firebaseClient";
-import { signInAnonymously } from "firebase/auth";
+import {
+  clearCheckoutProfile,
+  getGuestId,
+  getSavedCheckoutProfile,
+  saveCheckoutProfile,
+} from "@/utils/guestSession";
 import { usePayment } from "@/hooks/usePayment";
 import usePromotions from "@/hooks/usePromotions";
 import axiosInstance from "@/actions/axiosInstance";
@@ -129,7 +132,7 @@ const CheckoutForm = () => {
   const promotionIds = useSelector(
     (state: RootState) => state.bag.promotionIds,
   );
-  const user = auth?.currentUser;
+  const savedProfile = useMemo(() => getSavedCheckoutProfile(), []);
 
   const [paymentOptions, setPaymentOptions] = useState<PaymentMethod[]>(FALLBACK_PAYMENT_METHODS);
   const [isPaymentLoading, setIsPaymentLoading] = useState(true);
@@ -140,7 +143,6 @@ const CheckoutForm = () => {
 
   const [shippingSameAsBilling, setShippingSameAsBilling] = useState(true);
   const [saveAddress, setSaveAddress] = useState(true);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [showMobileSummary, setShowMobileSummary] = useState(false);
 
   // Fraud Risk Check State
@@ -225,17 +227,9 @@ const CheckoutForm = () => {
       };
 
       let resData: CompositeRiskResult | null = null;
-      try {
-        const apiRes = await axiosInstance.post("/web/fraud-check", payload);
-        if (apiRes.data?.success && apiRes.data?.data) {
-          resData = apiRes.data.data;
-        }
-      } catch (apiErr) {
-        console.warn("[CheckoutForm] Web API /web/fraud-check fallback to server action:", apiErr);
-      }
-
-      if (!resData) {
-        resData = await evaluateCustomerFraudRisk(payload);
+      const apiRes = await axiosInstance.post("/web/fraud-check", payload);
+      if (apiRes.data?.success && apiRes.data?.data) {
+        resData = apiRes.data.data;
       }
 
       setRiskResult(resData);
@@ -248,30 +242,14 @@ const CheckoutForm = () => {
     }
   };
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        if (!auth.currentUser) {
-          await signInAnonymously(auth);
-        }
-      } catch (error) {
-        console.error("[CheckoutAuth] Anonymous sign-in failed:", error);
-        toast.error("Authentication failed. Please refresh the page.");
-      } finally {
-        setIsCheckingAuth(false);
-      }
-    };
-    checkAuth();
-  }, []);
-
   const initialCustomerState: Customer = {
-    id: user?.uid || "",
-    name: user?.displayName || "",
-    email: user?.email || "",
-    phone: user?.phoneNumber || "",
-    address: "",
-    city: "",
-    zip: "",
+    id: getGuestId(),
+    name: [savedProfile?.first_name, savedProfile?.last_name].filter(Boolean).join(" "),
+    email: savedProfile?.email || "",
+    phone: savedProfile?.phone || "",
+    address: savedProfile?.address || "",
+    city: savedProfile?.city || "",
+    zip: savedProfile?.zip || "",
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -283,6 +261,7 @@ const CheckoutForm = () => {
   const [shippingRetry, setShippingRetry] = useState(0);
   const shippingCost = currentShippingCost(shippingQuote, shippingKey);
   const shippingError = shippingQuote.key === shippingKey && shippingQuote.status === "error";
+  const isQuotePending = shippingCost === null && !shippingError;
   const shippingLabel = shippingCost === null
     ? shippingError ? "Unavailable" : "Calculating…"
     : shippingCost === 0 ? "FREE" : `LKR ${shippingCost.toLocaleString("en-LK")}`;
@@ -294,7 +273,7 @@ const CheckoutForm = () => {
         const formData = new FormData();
         formData.append("data", shippingKey);
         const res = await axiosInstance.post("/web/shipping/calculate", formData, { signal: controller.signal, timeout: 10000 });
-        const cost = parseShippingCost(res.data?.cost);
+        const cost = parseShippingCost(res.data?.cost ?? res.data?.shippingCost);
         if (cost === null) throw new Error("Invalid shipping quote");
         if (!controller.signal.aborted) setShippingQuote({ key: shippingKey, status: "ready", cost });
       } catch (error) {
@@ -329,37 +308,6 @@ const CheckoutForm = () => {
   });
 
   const [otp, setOtp] = useState("");
-
-  useEffect(() => {
-    const fetchAutofill = async () => {
-      if (user && !user.isAnonymous) {
-        try {
-          const token = await auth.currentUser?.getIdToken();
-          const res = await axiosInstance.get("/web/customers/autofill", {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-
-          if (res.data?.billing) {
-            const { billing } = res.data;
-            setBillingCustomer((prev) => ({
-              ...prev,
-              address: billing.address || "",
-              city: billing.city || "",
-              phone: billing.phone || "",
-            }));
-            form.setFieldsValue({
-              address: billing.address || "",
-              city: billing.city || "",
-              phone: billing.phone || "",
-            });
-          }
-        } catch (e) {
-          console.warn("Autofill fetch error", e);
-        }
-      }
-    };
-    fetchAutofill();
-  }, [user, form]);
 
   // Group items by bundle
   const { bundles, regularItems } = useMemo(() => {
@@ -431,7 +379,21 @@ const CheckoutForm = () => {
       }
 
       const newBilling = createCustomerFromForm(values);
-      const userId = user?.uid || null;
+      const userId = getGuestId() || null;
+
+      if (saveAddress) {
+        saveCheckoutProfile({
+          first_name: values.first_name,
+          last_name: values.last_name,
+          email: values.email,
+          phone: values.phone,
+          address: values.address,
+          city: values.city,
+          zip: values.zip,
+        });
+      } else {
+        clearCheckoutProfile();
+      }
 
       const orderCustomer: Customer = {
         ...newBilling,
@@ -495,10 +457,6 @@ const CheckoutForm = () => {
       }
     }
   };
-
-  if (isCheckingAuth || !user) {
-    return <CheckoutLoader />;
-  }
 
   if (bagItems.length === 0) {
     return (
@@ -564,7 +522,7 @@ const CheckoutForm = () => {
           onClick={() => setShowMobileSummary(!showMobileSummary)}
           className="w-full py-3.5 px-4 sm:py-4 sm:px-5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-primary cursor-pointer hover:bg-surface-2 transition-colors"
         >
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <FiShoppingBag size={17} className="text-secondary shrink-0" />
             <span className="text-primary font-black truncate">
               {showMobileSummary ? "Hide order summary" : `Order summary (${totalQuantity})`}
@@ -576,7 +534,13 @@ const CheckoutForm = () => {
               }`}
             />
           </div>
-          <span className="font-black text-sm text-primary shrink-0 pl-2">
+          <span
+            className={
+              shippingCost === null
+                ? `text-[11px] font-bold normal-case tracking-normal text-secondary shrink-0 pl-2 ${isQuotePending ? "animate-pulse" : ""}`
+                : "font-black text-sm text-primary shrink-0 pl-2"
+            }
+          >
             {totalLabel}
           </span>
         </button>
@@ -669,7 +633,7 @@ const CheckoutForm = () => {
               )}
               <div className="flex justify-between text-secondary">
                 <span>Shipping</span>
-                <span className="font-bold text-primary">
+                <span className={`font-bold text-primary ${isQuotePending ? "animate-pulse" : ""}`}>
                   {shippingLabel}
                 </span>
               </div>
@@ -681,7 +645,15 @@ const CheckoutForm = () => {
               )}
               <div className="pt-3 border-t border-glass-border flex justify-between items-baseline">
                 <span className="text-xs font-black uppercase tracking-wider text-primary">Total</span>
-                <span className="text-xl font-black text-primary">{totalLabel}</span>
+                <span
+                  className={
+                    shippingCost === null
+                      ? `text-xs font-bold text-secondary ${isQuotePending ? "animate-pulse" : ""}`
+                      : "text-xl font-black text-primary"
+                  }
+                >
+                  {totalLabel}
+                </span>
               </div>
             </div>
           </div>
@@ -696,13 +668,13 @@ const CheckoutForm = () => {
         onFinish={handlePaymentSubmit}
         requiredMark={false}
         initialValues={{
-          first_name: billingCustomer?.name?.split(" ")[0] || "",
-          last_name: billingCustomer?.name?.split(" ").slice(1).join(" ") || "",
-          address: billingCustomer?.address || "",
-          city: billingCustomer?.city || "",
-          zip: billingCustomer?.zip || "",
-          email: billingCustomer?.email || "",
-          phone: billingCustomer?.phone || "",
+          first_name: savedProfile?.first_name || "",
+          last_name: savedProfile?.last_name || "",
+          address: savedProfile?.address || "",
+          city: savedProfile?.city || "",
+          zip: savedProfile?.zip || "",
+          email: savedProfile?.email || "",
+          phone: savedProfile?.phone || "",
           country: "Sri Lanka",
         }}
         className="w-full"
@@ -732,15 +704,6 @@ const CheckoutForm = () => {
                     Contact Details
                   </h2>
                 </div>
-                {(!user || user.isAnonymous) && (
-                  <Link
-                    href="/account/login?redirect=/checkout"
-                    className="text-xs font-bold text-accent hover:underline flex items-center gap-1 shrink-0"
-                  >
-                    <span>Log in</span>
-                    <FiArrowRight size={12} />
-                  </Link>
-                )}
               </div>
 
               <Row gutter={[16, 16]}>
@@ -1114,7 +1077,13 @@ const CheckoutForm = () => {
                   <FiLock size={15} />
                   <span>{isProcessing ? "Processing Order..." : "Complete Order"}</span>
                 </span>
-                <span className="text-xs sm:text-sm font-black tracking-tight">
+                <span
+                  className={
+                    shippingCost === null
+                      ? `text-[11px] font-bold normal-case tracking-normal opacity-90 ${isQuotePending ? "animate-pulse" : ""}`
+                      : "text-xs sm:text-sm font-black tracking-tight"
+                  }
+                >
                   {totalLabel}
                 </span>
               </button>
@@ -1283,7 +1252,7 @@ const CheckoutForm = () => {
 
                 <div className="flex justify-between text-secondary">
                   <span>Shipping</span>
-                  <span className="font-bold text-primary">
+                  <span className={`font-bold text-primary ${isQuotePending ? "animate-pulse" : ""}`}>
                     {shippingLabel}
                   </span>
                 </div>
@@ -1303,7 +1272,13 @@ const CheckoutForm = () => {
                     </span>
                     <span className="text-[10px] text-muted">Including taxes &amp; delivery</span>
                   </div>
-                  <span className="text-2xl font-black text-primary tracking-tight">
+                  <span
+                    className={
+                      shippingCost === null
+                        ? `text-sm font-bold text-secondary text-right ${isQuotePending ? "animate-pulse" : ""}`
+                        : "text-2xl font-black text-primary tracking-tight"
+                    }
+                  >
                     {totalLabel}
                   </span>
                 </div>

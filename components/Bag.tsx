@@ -1,4 +1,3 @@
-"use client";
 import { Drawer } from "antd";
 import { X } from "lucide-react";
 import { useDispatch,useSelector } from "react-redux";

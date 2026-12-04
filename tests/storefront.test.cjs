@@ -4,13 +4,23 @@ const fs = require("node:fs");
 const path = require("node:path");
 const ts = require("typescript");
 const root = path.resolve(__dirname, "..");
+function resolveTsPath(basePath) {
+  for (const candidate of [basePath, `${basePath}.ts`, `${basePath}.tsx`]) {
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;
+  }
+  return basePath;
+}
 function loadTs(relative, mocks = {}) {
-  const filename = path.resolve(root, relative);
-  const compiled = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
+  const filename = resolveTsPath(path.resolve(root, relative));
+  const rawSource = fs
+    .readFileSync(filename, "utf8")
+    .replace(/\bimport\.meta\.env\b/g, "process.env")
+    .replace(/\bimport\.meta\b/g, "({ env: process.env })");
+  const compiled = ts.transpileModule(rawSource, {
     fileName: filename,
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2020,
+      target: ts.ScriptTarget.ES2022,
       jsx: ts.JsxEmit.ReactJSX,
       esModuleInterop: true,
     },
@@ -20,7 +30,7 @@ function loadTs(relative, mocks = {}) {
     Object.hasOwn(mocks, name)
       ? mocks[name]
       : name.startsWith("@/")
-        ? loadTs(name.slice(2) + ".ts")
+        ? loadTs(name.slice(2), mocks)
         : name.endsWith(".json")
           ? JSON.parse(
               fs.readFileSync(
@@ -199,13 +209,7 @@ test("bundle sitemap includes every page, preserves real dates and rejects reque
   });
   assert.deepEqual(await empty.getCombosForSitemap(), []);
 });
-test("sitemap generation rejects catalog failure rather than returning a static-only success", async () => {
-  const sitemap = loadTs("app/sitemap.ts", {
-    "@/actions/productAction": { getCatalogForSitemap: async () => { throw new Error("Catalog unavailable"); } },
-    "@/actions/promotionAction": { getCombosForSitemap: async () => [] },
-  }).default;
-  await assert.rejects(sitemap(), /Catalog unavailable/);
-});
+// Sitemap generation moved to Go API server.
 test("light and dark theme roles stay complete and use one source", () => {
   const { designTokens, themeCss } = loadTs("config/theme.ts");
   assert.deepEqual(
@@ -393,14 +397,19 @@ test("collection schema describes this page's actual links without invented offe
 test("large catalogs have bounded navigation with real crawlable links", () => {
   const React = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");
+  const { MemoryRouter } = require("react-router-dom");
   const Pagination = loadTs("components/CatalogPagination.tsx").default;
   const query = catalog.catalogQuery({ page: "5000", brand: "example" });
   const html = renderToStaticMarkup(
-    React.createElement(Pagination, {
-      path: "/collections/products",
-      query,
-      total: 1200000,
-    }),
+    React.createElement(
+      MemoryRouter,
+      null,
+      React.createElement(Pagination, {
+        path: "/collections/products",
+        query,
+        total: 1200000,
+      }),
+    ),
   );
   assert.ok(
     html.includes('href="/collections/products?page=5001&amp;brand=example"'),
@@ -409,21 +418,29 @@ test("large catalogs have bounded navigation with real crawlable links", () => {
   assert.equal(html.includes("<button"), false);
   assert.ok((html.match(/<a /g) || []).length <= 9);
   const first = renderToStaticMarkup(
-    React.createElement(Pagination, {
-      path: "/collections/products",
-      query: catalog.catalogQuery({}),
-      total: 25,
-    }),
+    React.createElement(
+      MemoryRouter,
+      null,
+      React.createElement(Pagination, {
+        path: "/collections/products",
+        query: catalog.catalogQuery({}),
+        total: 25,
+      }),
+    ),
   );
   assert.equal(first.includes("Previous"), false);
   assert.ok(first.includes('href="/collections/products?page=2"'));
   assert.equal(
     renderToStaticMarkup(
-      React.createElement(Pagination, {
-        path: "/collections/products",
-        query: catalog.catalogQuery({}),
-        total: 12,
-      }),
+      React.createElement(
+        MemoryRouter,
+        null,
+        React.createElement(Pagination, {
+          path: "/collections/products",
+          query: catalog.catalogQuery({}),
+          total: 12,
+        }),
+      ),
     ),
     "",
   );
@@ -449,7 +466,7 @@ test("server-rendered listings expose the selected page immediately without a lo
   const { renderToStaticMarkup } = require("react-dom/server");
   const search = new URLSearchParams("page=2&gender=men");
   const { useProductListing } = loadTs("hooks/useProductListing.ts", {
-    "next/navigation": {
+    "@/src/compat/navigation": {
       useSearchParams: () => search,
       usePathname: () => "/collections/products",
       useRouter: () => ({ push() {} }),

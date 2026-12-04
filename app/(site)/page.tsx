@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import Image from "@/src/compat/Image";
+import Link from "@/src/compat/Link";
 import { ArrowUpRight, Truck, CreditCard, MapPin } from "lucide-react";
 import Hero from "./components/Hero";
 import ProductShowcase from "./components/ProductShowcase";
@@ -8,31 +8,10 @@ import SEOContent from "./components/SEOContent";
 import ShopByCategory from "@/components/ShopByCategory";
 import { getRecentItems, getHotProducts } from "@/actions/productAction";
 import { getSliders } from "@/actions/slideAction";
+import { useDocumentHead } from "@/src/compat/seo";
+import type { Product } from "@/interfaces/Product";
+import type { Slide } from "@/interfaces/Slide";
 
-export const metadata: Metadata = {
-  title: { absolute: "NEVERBE | Shoes, Sneakers & Slides Online Sri Lanka" },
-  description:
-    "Shop sneakers, running shoes, slides and everyday footwear online at NEVERBE Sri Lanka. Compare sizes and prices in LKR, with island-wide cash on delivery.",
-  alternates: { canonical: "https://neverbe.lk" },
-  openGraph: {
-    title: "NEVERBE — Never stand still",
-    description:
-      "Sneakers, running shoes, slides and everyday footwear. Compare sizes and prices with delivery across Sri Lanka.",
-    url: "https://neverbe.lk",
-    siteName: "Neverbe",
-    locale: "en_LK",
-    type: "website",
-    images: [
-      {
-        url: "/main-og.png",
-        width: 1200,
-        height: 630,
-        alt: "NEVERBE Sri Lanka — footwear and apparel",
-      },
-    ],
-  },
-};
-export const revalidate = 3600;
 const categories = [
   {
     name: "The everyday rotation.",
@@ -62,12 +41,36 @@ const categories = [
     className: "sport-category-style",
   },
 ];
-export default async function Home() {
-  const [arrivals, hotItems, sliders] = await Promise.all([
-    getRecentItems(8),
-    getHotProducts(),
-    getSliders(),
-  ]);
+
+export default function Home() {
+  useDocumentHead({
+    title: "NEVERBE | Shoes, Sneakers & Slides Online Sri Lanka",
+    description:
+      "Shop sneakers, running shoes, slides and everyday footwear online at NEVERBE Sri Lanka. Compare sizes and prices in LKR, with island-wide cash on delivery.",
+    canonical: "https://neverbe.lk",
+  });
+
+  const [arrivals, setArrivals] = useState<Product[]>([]);
+  const [hotItems, setHotItems] = useState<Product[]>([]);
+  const [sliders, setSliders] = useState<Slide[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      getRecentItems(8).catch(() => []),
+      getHotProducts().catch(() => []),
+      getSliders().catch(() => []),
+    ]).then(([a, h, s]) => {
+      if (!active) return;
+      setArrivals(a);
+      setHotItems(h);
+      setSliders(s);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="sport-home">
       <Hero slides={sliders} />

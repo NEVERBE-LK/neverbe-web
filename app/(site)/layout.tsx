@@ -1,32 +1,50 @@
-import "@/app/globals.css";
+import { ReactNode, useEffect, useState } from "react";
+import { Outlet } from "react-router-dom";
 import GlobalProvider from "@/app/(site)/components/GlobalProvider";
 import { getSeason } from "@/utils/getSeason";
-import { getNavigationConfig } from "@/actions/websiteAction";
+import {
+  getNavigationConfig,
+  type NavigationItem,
+  type SocialMediaItem,
+} from "@/actions/websiteAction";
 
-
-
-export default async function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function SiteLayout({ children }: { children?: ReactNode }) {
   const season = getSeason();
-
-  // Fetch navigation config server-side
-  const navConfig = await getNavigationConfig().catch(() => ({
+  const [navConfig, setNavConfig] = useState<{
+    mainNav: NavigationItem[];
+    footerNav: NavigationItem[];
+    socialLinks: SocialMediaItem[];
+  }>({
     mainNav: [],
     footerNav: [],
     socialLinks: [],
-  }));
+  });
+
+  useEffect(() => {
+    let active = true;
+    getNavigationConfig()
+      .then((res) => {
+        if (!active || !res) return;
+        setNavConfig({
+          mainNav: res.mainNav || [],
+          footerNav: res.footerNav || [],
+          socialLinks: res.socialLinks || [],
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <GlobalProvider
       season={season}
       mainNav={navConfig.mainNav}
       footerNav={navConfig.footerNav}
-      socialLinks={navConfig.socialLinks || []}
+      socialLinks={navConfig.socialLinks}
     >
-      {children}
+      {children ?? <Outlet />}
     </GlobalProvider>
   );
 }

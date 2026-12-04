@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { ChevronRight } from "lucide-react";
 
 export default function Breadcrumbs({

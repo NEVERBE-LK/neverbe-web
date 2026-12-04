@@ -1,16 +1,11 @@
-"use client";
 import React, { useCallback, useEffect, useState } from "react";
 import { Rate } from "antd";
 import ComponentLoader from "@/components/ComponentLoader";
 import axiosInstance from "@/actions/axiosInstance";
-import { useSelector } from "react-redux";
-import { RootState } from "@/redux/store";
-import toast from "react-hot-toast";
 import { formatDistanceToNow } from "date-fns";
 import { FcGoogle } from "react-icons/fc";
 import { IoCreateOutline, IoChevronDown, IoChevronUp } from "react-icons/io5";
-import dynamic from "next/dynamic";
-import ReCaptchaProviderWrapper from "@/app/(site)/components/ReCaptchaProvider";
+import dynamic from "@/src/compat/dynamic";
 const ReviewForm = dynamic(() => import("@/components/ReviewForm"));
 import { Product } from "@/interfaces/Product";
 import { normalizeProductReviews, displayedReviewAverage, type ProductReview as Review } from "@/utils/productReviews";
@@ -84,7 +79,6 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { user } = useSelector((state: RootState) => state.authSlice);
 
   const fetchReviews = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
@@ -114,11 +108,6 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
   const average = displayedReviewAverage(reviews);
 
   const handleWriteReview = () => {
-    if (!user) {
-      toast.error("Please login to write a review");
-      window.location.href = "/account/login";
-      return;
-    }
     setIsModalOpen(true);
   };
 
@@ -182,17 +171,15 @@ const ProductReviews = ({ product }: ProductReviewsProps) => {
       </div>
 
       {isModalOpen && (
-        <ReCaptchaProviderWrapper>
-          <ReviewForm
-            open={isModalOpen}
-            productId={product.id}
-            onCancel={() => setIsModalOpen(false)}
-            onSuccess={() => {
-              setIsModalOpen(false);
-              fetchReviews();
-            }}
-          />
-        </ReCaptchaProviderWrapper>
+        <ReviewForm
+          open={isModalOpen}
+          productId={product.id}
+          onCancel={() => setIsModalOpen(false)}
+          onSuccess={() => {
+            setIsModalOpen(false);
+            fetchReviews();
+          }}
+        />
       )}
     </div>
   );

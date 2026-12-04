@@ -1,12 +1,4 @@
-import "@/app/globals.css";
-import Link from "next/link";
-import { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "404 - Page Not Found | Neverbe",
-  description: "The page you are looking for does not exist on Neverbe.",
-};
-
+import Link from "@/src/compat/Link";
 const NotFound = () => {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-surface text-primary px-4 sm:px-6 relative overflow-hidden">
