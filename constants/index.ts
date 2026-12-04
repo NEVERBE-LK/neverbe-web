@@ -23,20 +23,20 @@ export const seoKeywords: string[] = [
 
   // 2. Category Specific
   "sneakers",
-  "running shoes",
-  "performance footwear",
+  "casual shoes",
+  "everyday footwear",
   "lifestyle sneakers sri lanka",
   "casual luxury shoes",
-  "athleisure clothing colombo",
+  "streetwear clothing colombo",
   "formal footwear",
   "premium boots",
   "designer slides",
   "luxury loafers",
   "bespoke sandals",
-  "performance training shoes",
+  "t-shirts and hoodies sri lanka",
   "high-top sneakers",
   "low-top sneakers",
-  "basketball shoes colombo",
+  "mens and womens clothing colombo",
 
   // 3. Gender & Purpose
   "mens premium shoes",
@@ -51,7 +51,7 @@ export const seoKeywords: string[] = [
   "masterpiece quality sneakers",
   "authentic-look designer shoes",
   "high-end custom sneakers",
-  "performance footwear colombo",
+  "mens and womens clothing sri lanka",
   "imported luxury shoes sri lanka",
 
   // 5. Sri Lankan Locations & Intent
@@ -61,7 +61,7 @@ export const seoKeywords: string[] = [
   "branded apparel galle",
   "islandwide delivery Sri Lanka",
   "cash on delivery sneakers",
-  "COD premium gear SL",
+  "COD shoes and clothing SL",
   "secure checkout shopping sri lanka",
 
   // 6. Value & Expertise Keywords
@@ -69,13 +69,13 @@ export const seoKeywords: string[] = [
   "exclusive clothing deals",
   "best price for premium sneakers",
   "limited edition footwear colombo",
-  "high-performance activewear SL",
+  "everyday fashion sri lanka",
 
   // 7. Occasion-Based Keywords
   "wedding luxury shoes",
   "party designer wear",
   "executive office footwear",
-  "professional sports gear",
+  "smart casual wear",
   "premium casual wear",
   "exclusive event fashion",
 
@@ -83,7 +83,7 @@ export const seoKeywords: string[] = [
   "full grain leather shoes",
   "premium mesh sneakers",
   "sustainable high-end fashion",
-  "breathable performance gear",
+  "cotton hoodies and t-shirts",
   "cushioned luxury sneakers",
 
   // 9. Global Influence

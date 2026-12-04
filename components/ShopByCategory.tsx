@@ -4,7 +4,7 @@ import { FEATURED_COLLECTION_SLUGS, getCategoryBySlug } from "@/utils/categorySl
 /** Server-rendered links remain available without opening a menu or filter. */
 export default function ShopByCategory() {
   return (
-    <nav className="shop-category-links" aria-label="Shop by footwear category">
+    <nav className="shop-category-links" aria-label="Shop by category">
       {FEATURED_COLLECTION_SLUGS.map((slug) => (
         <Link key={slug} href={`/collections/${slug}`}>
           {getCategoryBySlug(slug)!.h1}

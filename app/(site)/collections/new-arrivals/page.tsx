@@ -24,7 +24,7 @@ export default function NewArrivalsPage() {
   useDocumentHead({
     title: "New Arrivals | Latest Shoes, Clothing & Apparel | Neverbe Sri Lanka",
     description:
-      "Shop the latest shoe drops, clothing & fresh apparel at Neverbe. Explore new sneakers, t-shirts, activewear & sportswear.",
+      "Shop the latest shoes, clothing & everyday fashion at Neverbe. Explore new sneakers, casual wear, t-shirts, hoodies & accessories.",
   });
 
   const [initialData, setInitialData] = useState<CatalogPageData>(emptyCatalog);

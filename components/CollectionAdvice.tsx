@@ -33,7 +33,7 @@ const guides: Record<string, { title: string; body: string; questions?: { title:
   },
   "mens-clothing": {
     title: "Build your everyday wardrobe",
-    body: "Choose clothing around how you plan to wear it: a relaxed everyday outfit, layering or training. Check the listed fit and available sizes. If garment measurements or fabric information aren't provided, contact us before ordering.",
+    body: "Choose clothing around how you plan to wear it: casual daily outfits, smart-casual layering, or relaxed weekend wear. Check the listed fit and available sizes. If garment measurements or fabric information aren't provided, contact us before ordering.",
   },
   activewear: {
     title: "Choose clothing for your training",

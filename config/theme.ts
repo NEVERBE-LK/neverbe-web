@@ -40,4 +40,4 @@ const aliases: Record<string, string> = {
 };
 const declarations = (tokens: Record<string, string>) =>
   Object.entries(tokens).map(([name, value]) => `--${name}:${value}`).join(";");
-export const themeCss = `:root{${declarations({ ...designTokens.fixed, ...aliases })}}:root,html.light,[data-theme="light"]{color-scheme:light;${declarations(designTokens.light)}}html.dark,[data-theme="dark"]{color-scheme:dark;${declarations(designTokens.dark)}}`;
+export const themeCss = `:root{color-scheme:light;${declarations({ ...designTokens.fixed, ...aliases, ...designTokens.light })}}`;

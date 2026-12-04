@@ -19,7 +19,6 @@ import NotFoundPage from "@/app/not-found";
 const AboutUsPage = lazy(() => import("@/app/(site)/aboutUs/page"));
 const ContactPage = lazy(() => import("@/app/(site)/contact/page"));
 const WishlistPage = lazy(() => import("@/app/(site)/wishlist/page"));
-const TrackOrderPage = lazy(() => import("@/app/(site)/track-order/page"));
 const CheckoutPage = lazy(() => import("@/app/(site)/checkout/page"));
 const CheckoutFailPage = lazy(() => import("@/app/(site)/checkout/fail/page"));
 const CheckoutSuccessPage = lazy(
@@ -56,7 +55,6 @@ export default function App() {
           <Route path="/cart" element={<CartPage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/wishlist" element={<WishlistPage />} />
-          <Route path="/track-order" element={<TrackOrderPage />} />
           <Route
             path="/account/wishlist"
             element={<Navigate to="/wishlist" replace />}
@@ -103,14 +101,14 @@ export default function App() {
           <Route path="/policies/terms-conditions" element={<TermsConditionsPage />} />
         </Route>
 
-        <Route path="/account" element={<Navigate to="/track-order" replace />} />
+        <Route path="/account" element={<Navigate to="/" replace />} />
         <Route
           path="/account/login"
-          element={<Navigate to="/track-order" replace />}
+          element={<Navigate to="/" replace />}
         />
         <Route
           path="/account/register"
-          element={<Navigate to="/track-order" replace />}
+          element={<Navigate to="/" replace />}
         />
         <Route path="/ebill/:orderId" element={<EBillPage />} />
         <Route path="/maintenance" element={<MaintenancePage />} />

@@ -86,19 +86,19 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
   {
     slug: "mens-clothing",
     label: "Clothing",
-    title: "Men's Clothing in Sri Lanka | T-Shirts, Hoodies & More",
+    title: "Clothing in Sri Lanka | T-Shirts, Hoodies & Casual Wear | NEVERBE",
     description:
-      "Shop men's clothing in Sri Lanka at Neverbe. T-shirts, hoodies, joggers & casual wear. Premium quality with Cash on Delivery island-wide.",
+      "Shop everyday clothing in Sri Lanka at Neverbe. T-shirts, hoodies, shirts, joggers & casual wear. Quality styles with Cash on Delivery island-wide.",
     keywords: [
+      "clothing sri lanka",
       "mens clothing sri lanka",
-      "mens t-shirts sri lanka",
+      "t-shirts sri lanka",
       "hoodies sri lanka",
-      "joggers sri lanka",
       "casual wear colombo",
       "buy clothing online sri lanka",
     ],
-    h1: "Men's Clothing",
-    subtitle: "Premium t-shirts, hoodies, joggers & casual wear.",
+    h1: "Clothing",
+    subtitle: "T-shirts, hoodies, casual wear & everyday wardrobe essentials.",
   },
   {
     slug: "activewear",
@@ -226,9 +226,9 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
   },
 ];
 
-/** Main shopping paths: established footwear collections, not faceted search URLs. */
+/** Main shopping paths: established footwear and clothing collections, not faceted search URLs. */
 export const FEATURED_COLLECTION_SLUGS = [
-  "running-shoes", "sneakers", "casual-shoes", "slides-sandals", "sports-shoes", "chunky-shoes",
+  "sneakers", "casual-shoes", "mens-clothing", "slides-sandals", "formal-shoes", "boots",
 ] as const;
 
 /**

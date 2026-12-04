@@ -9,17 +9,17 @@ export default function SEOContent() {
       <div>
         <p className="sport-eyebrow">YOUR LOCAL DESTINATION</p>
         <h2 id="local-heading">
-          Shoes, sneakers & slides.
+          Shoes, clothing &amp; accessories.
           <br />
           Delivered across Sri Lanka.
         </h2>
       </div>
       <div>
         <p>
-          Discover sneakers, running shoes, slides and everyday footwear at
-          NEVERBE. Shop online from Colombo, Kandy, Galle, Jaffna and across the
-          island, with prices in Sri Lankan rupees and cash on delivery
-          available.
+          Discover sneakers, casual shoes, formal pairs, slides and everyday
+          clothing at NEVERBE. Shop online from Colombo, Kandy, Galle, Jaffna
+          and across the island, with prices in Sri Lankan rupees and cash on
+          delivery available.
         </p>
         <p>
           Explore the latest arrivals, find your fit, and check our delivery and
@@ -28,9 +28,10 @@ export default function SEOContent() {
         </p>
         <div className="sport-local-links">
           <Link href="/collections/new-arrivals">New arrivals</Link>
-          <Link href="/collections/running-shoes">Running shoes</Link>
+          <Link href="/collections/sneakers">Sneakers</Link>
+          <Link href="/collections/mens-clothing">Clothing</Link>
           <Link href="/collections/slides-sandals">Slides &amp; sandals</Link>
-          <Link href="/collections/products">All footwear &amp; accessories</Link>
+          <Link href="/collections/products">All shoes &amp; clothing</Link>
           <Link href="/policies/shipping-return-policy">
             Delivery & returns
           </Link>

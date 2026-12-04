@@ -7,7 +7,6 @@ import {
   Search,
   ShoppingBag,
   Menu,
-  PackageSearch,
   Heart,
   ArrowUpRight,
 } from "lucide-react";
@@ -15,7 +14,6 @@ import { showBag } from "@/redux/bagSlice/bagSlice";
 import { toggleMenu } from "@/redux/headerSlice/headerSlice";
 import type { AppDispatch, RootState } from "@/redux/store";
 import type { NavigationItem } from "@/actions/websiteAction";
-import ThemeToggle from "@/components/ThemeToggle";
 
 const defaults: NavigationItem[] = [
   { title: "New arrivals", link: "/collections/new-arrivals" },
@@ -41,14 +39,14 @@ export default function Header({
   return (
     <header className="sport-header">
       <div className="sport-announcement">
-        <span>Made for your every move.</span>
+        <span>Shoes, clothing &amp; everyday essentials.</span>
         <Link href="/policies/shipping-return-policy">
           Island-wide delivery · Sri Lanka <ArrowUpRight size={12} />
         </Link>
       </div>
       <div className="sport-nav">
         <Link href="/" className="sport-wordmark" aria-label="Neverbe home">
-          <BrandLogo />
+          <BrandLogo variant="short" />
         </Link>
         <nav className="sport-desktop-nav" aria-label="Main navigation">
           {links.map((item) => (
@@ -68,7 +66,7 @@ export default function Header({
               type="search"
               name="q"
               aria-label="Search products"
-              placeholder="Find your next move"
+              placeholder="Search shoes, clothing &amp; more"
               required
             />
           </form>
@@ -78,14 +76,6 @@ export default function Header({
             aria-label="Search products"
           >
             <Search size={21} />
-          </Link>
-          <ThemeToggle className="sport-nav-theme" />
-          <Link
-            href="/track-order"
-            className="sport-icon sport-account"
-            aria-label="Track your order"
-          >
-            <PackageSearch size={21} />
           </Link>
           <Link
             href="/wishlist"

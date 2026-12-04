@@ -210,15 +210,13 @@ test("bundle sitemap includes every page, preserves real dates and rejects reque
   assert.deepEqual(await empty.getCombosForSitemap(), []);
 });
 // Sitemap generation moved to Go API server.
-test("light and dark theme roles stay complete and use one source", () => {
+test("light-only theme roles stay complete and exclude dark mode", () => {
   const { designTokens, themeCss } = loadTs("config/theme.ts");
-  assert.deepEqual(
-    Object.keys(designTokens.light).sort(),
-    Object.keys(designTokens.dark).sort(),
-  );
-  for (const mode of ["light", "dark"])
-    for (const [role, value] of Object.entries(designTokens[mode]))
-      assert.ok(themeCss.includes(`--${role}:${value}`));
+  assert.equal(themeCss.includes('data-theme="dark"'), false);
+  assert.equal(themeCss.includes("color-scheme:dark"), false);
+  assert.ok(themeCss.includes("color-scheme:light"));
+  for (const [role, value] of Object.entries(designTokens.light))
+    assert.ok(themeCss.includes(`--${role}:${value}`));
 });
 const bag = loadTs("redux/bagSlice/bagSlice.ts");
 function stateWith(items) {

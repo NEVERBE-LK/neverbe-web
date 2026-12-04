@@ -83,7 +83,7 @@ const AboutUsClient = () => {
               },
               {
                 title: "Dedicated Support",
-                desc: "Our team is here to help with sizing, styling, and order tracking via WhatsApp and Email.",
+                desc: "Our team is here to help with sizing, styling, and delivery updates via WhatsApp and Email.",
               },
             ].map((item, i) => (
               <Col xs={24} sm={12} lg={6} key={i}>

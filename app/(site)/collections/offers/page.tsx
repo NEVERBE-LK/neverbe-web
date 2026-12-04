@@ -88,8 +88,8 @@ export default function OffersPage() {
             Offers &amp; Promotions
           </h1>
           <p className="text-[15px] font-medium text-secondary m-0 max-w-xl">
-            Exclusive discounts, active coupons &amp; markdown deals on sneakers
-            and apparel.
+            Exclusive discounts, active coupons &amp; markdown deals on shoes,
+            clothing and accessories.
           </p>
         </div>
       </div>

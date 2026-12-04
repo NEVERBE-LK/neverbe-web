@@ -23,8 +23,8 @@ export default function ProductShowcase({
     >
       <div className="sport-section-heading">
         <div>
-          <p className="sport-eyebrow">GOOD GEAR. GREAT ENERGY.</p>
-          <h2 id="products-heading">Your next rotation.</h2>
+          <p className="sport-eyebrow">SHOES &amp; CLOTHING</p>
+          <h2 id="products-heading">Featured pieces.</h2>
         </div>
         <Link className="sport-text-link" href="/collections/products">
           Shop all <ArrowUpRight size={18} />

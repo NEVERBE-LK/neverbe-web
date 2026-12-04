@@ -50,7 +50,7 @@ function ItemCard({
   return (
     <article className="commerce-item-card">
       <div className="commerce-item-image">
-        <Link href={`/collections/products/${item.id}`}>
+        <Link href={`/collections/products/${encodeURIComponent(item.id)}`}>
           <Image
             src={image}
             alt={item.name}
@@ -76,7 +76,7 @@ function ItemCard({
           type="button"
           className="commerce-item-quick"
           aria-label={`Quick view ${item.name}`}
-          onClick={() => openQuickView(item)}
+          onClick={() => openQuickView(item, variant?.variantId)}
         >
           <Plus size={17} />
           <span>Quick view</span>
@@ -86,7 +86,7 @@ function ItemCard({
       <div className="commerce-item-copy">
         <p>{item.brand || item.category?.replaceAll("-", " ") || "NEVERBE"}</p>
         <Link
-          href={`/collections/products/${item.id}`}
+          href={`/collections/products/${encodeURIComponent(item.id)}`}
           className="text-primary hover:text-secondary transition-colors"
         >
           <h3 className="text-primary group-hover:text-secondary transition-colors">{item.name}</h3>

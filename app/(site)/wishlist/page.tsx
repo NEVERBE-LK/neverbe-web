@@ -94,7 +94,7 @@ const WishlistPage = () => {
                       {/* Details */}
                       <div className="px-1 mb-4">
                         <span className="text-[9px] font-black uppercase tracking-wider text-muted block mb-1">
-                          {"Saved for your next move"}
+                          {"Saved item"}
                         </span>
                         <Link href={`/collections/products/${item.productId}`}>
                           <h3 className="text-xs font-black text-primary uppercase tracking-tight line-clamp-2 hover:text-accent transition-colors m-0 mb-2">

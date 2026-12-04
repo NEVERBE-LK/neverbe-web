@@ -18,35 +18,35 @@ const categories = [
     label: "SNEAKERS & FOOTWEAR",
     href: "/collections/sneakers",
     image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
-    alt: "Red sports sneaker on a bold red background",
+      "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?auto=format&fit=crop&w=900&q=80",
+    alt: "White leather high-top sneakers on dark stone",
     className: "sport-category-shoes",
   },
   {
-    name: "Made to move.",
-    label: "RUNNING SHOES",
-    href: "/collections/running-shoes",
+    name: "Wardrobe staples.",
+    label: "CLOTHING & APPAREL",
+    href: "/collections/mens-clothing",
     image:
-      "https://images.unsplash.com/photo-1518310383802-640c2de311b2?auto=format&fit=crop&w=900&q=80",
-    alt: "Athlete stretching outdoors in activewear",
+      "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80",
+    alt: "T-shirts and everyday clothing on hangers",
     className: "sport-category-active",
   },
   {
     name: "Off-duty. On point.",
-    label: "EVERYDAY STYLE",
+    label: "CASUAL SHOES",
     href: "/collections/casual-shoes",
     image:
-      "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=900&q=80",
-    alt: "Sneakers styled for everyday wear",
+      "https://images.unsplash.com/photo-1616406432452-07bc5938759d?auto=format&fit=crop&w=900&q=80",
+    alt: "Classic brown leather loafers arranged on dark suede",
     className: "sport-category-style",
   },
 ];
 
 export default function Home() {
   useDocumentHead({
-    title: "NEVERBE | Shoes, Sneakers & Slides Online Sri Lanka",
+    title: "NEVERBE | Shoes & Clothing Online Sri Lanka",
     description:
-      "Shop sneakers, running shoes, slides and everyday footwear online at NEVERBE Sri Lanka. Compare sizes and prices in LKR, with island-wide cash on delivery.",
+      "Shop shoes and clothing online in Sri Lanka at NEVERBE. Browse sneakers, casual and formal shoes, slides, t-shirts, hoodies and everyday essentials with island-wide cash on delivery.",
     canonical: "https://neverbe.lk",
   });
 
@@ -93,11 +93,11 @@ export default function Home() {
       >
         <div className="sport-section-heading">
           <div>
-            <p className="sport-eyebrow">FIND YOUR EVERYDAY EXTRA</p>
-            <h2 id="discover-heading">Different ways to move.</h2>
+            <p className="sport-eyebrow">SHOES &amp; CLOTHING</p>
+            <h2 id="discover-heading">Styled for your day.</h2>
           </div>
           <span className="sport-section-note">
-            One destination. Endless possibilities.
+            Footwear &amp; clothing for every occasion.
           </span>
         </div>
         <div className="sport-categories">
@@ -129,32 +129,33 @@ export default function Home() {
       <section className="sport-editorial" aria-labelledby="editorial-heading">
         <div className="sport-editorial-image">
           <Image
-            src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=1200&q=80"
-            alt="Runners finding their pace on an outdoor trail"
+            src="https://images.unsplash.com/photo-1488161628813-04466f872be2?auto=format&fit=crop&w=1200&q=80"
+            alt="Model styled in a dark jacket, chinos and white casual sneakers"
             fill
             sizes="(max-width: 760px) 100vw, 50vw"
           />
-          <span>THE WORLD IS YOUR TRACK.</span>
+          <span>FOOTWEAR &amp; APPAREL.</span>
         </div>
         <div className="sport-editorial-copy">
-          <p className="sport-eyebrow">A LITTLE FURTHER. A LITTLE FREER.</p>
+          <p className="sport-eyebrow">WEEKDAY TO WEEKEND</p>
           <h2 id="editorial-heading">
-            IT’S NOT
+            IT’S MORE
             <br />
-            JUST A<br />
-            <em>MOVE.</em>
+            THAN AN
+            <br />
+            <em>OUTFIT.</em>
             <br />
             IT’S YOU.
           </h2>
           <p>
-            Morning miles to late-night plans. Show up as yourself, wherever the
-            day takes you.
+            From workdays and city errands to late-night plans. Clean shoes,
+            versatile clothing, and everyday essentials across Sri Lanka.
           </p>
           <Link
             className="sport-button sport-button-ink text-accent-text"
             href="/collections/products"
           >
-            Find your fit{" "}
+            Shop collection{" "}
             <ArrowUpRight size={19} className="shrink-0 stroke-current text-current" />
           </Link>
         </div>
@@ -167,7 +168,7 @@ export default function Home() {
           ISLAND ROOTS.
         </h2>
         <p>
-          Sneakers, sportswear, and everyday essentials.
+          Shoes, clothing, and everyday wardrobe essentials.
           <br />A fresh perspective from Sri Lanka.
         </p>
         <Link href="/aboutUs" className="sport-text-link">

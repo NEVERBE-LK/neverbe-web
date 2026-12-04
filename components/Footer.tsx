@@ -60,7 +60,7 @@ export default function Footer({
   return (
     <footer className="sport-footer" id="footer">
       <div className="sport-footer-inner">
-        {/* Main Multi-Column Grid (Nike / Adidas Sportswear Standard) */}
+        {/* Main Multi-Column Grid */}
         <div className="sport-footer-grid">
           {/* Column 1: Featured & Resources (Bold Uppercase) */}
           <div className="sport-footer-col sport-footer-featured">
@@ -68,7 +68,7 @@ export default function Footer({
               <BrandLogo />
             </Link>
             <p className="sport-footer-motto">
-              Good gear. Different energy. High-performance footwear &amp; apparel engineered for everyday movement.
+              Shoes, clothing, and everyday wardrobe essentials curated for style, comfort, and daily wear.
             </p>
             <nav className="sport-footer-nav-bold" aria-label="Featured Links">
               <Link href="/contact" className="sport-footer-bold-link">
@@ -78,7 +78,7 @@ export default function Footer({
                 NEW ARRIVALS
               </Link>
               <Link href="/collections/products" className="sport-footer-bold-link">
-                SHOP ALL GEAR
+                SHOP ALL PRODUCTS
               </Link>
               <Link href="/collections/combos" className="sport-footer-bold-link">
                 COMBOS &amp; BUNDLES
@@ -121,9 +121,6 @@ export default function Footer({
               </Link>
               <Link href="/contact" className="sport-footer-link">
                 Contact Us
-              </Link>
-              <Link href="/track-order" className="sport-footer-link">
-                Track Your Order
               </Link>
               <Link href="/wishlist" className="sport-footer-link">
                 Saved Favourites

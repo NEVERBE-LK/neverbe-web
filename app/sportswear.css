@@ -853,10 +853,6 @@ a.sport-button-ink svg {
   .sport-mobile-menu {
     display: inline-flex;
   }
-  .sport-nav-theme,
-  .sport-nav .sport-theme-toggle {
-    display: none !important;
-  }
   .sport-nav {
     height: 72px;
   }
@@ -1198,17 +1194,8 @@ a.sport-button-ink svg {
     gap: 5px;
   }
 }
-.sport-theme-sun {
-  display: none;
-}
-[data-theme="dark"] .sport-theme-sun {
-  display: block;
-}
-[data-theme="dark"] .sport-theme-moon {
-  display: none;
-}
 
-/* Outlined apparel identity; inherits ink/white from its surrounding theme. */
+/* Outlined apparel identity; inherits ink/white from its surrounding surface. */
 .neverbe-brand-logo {
   display: block;
   height: 26px;

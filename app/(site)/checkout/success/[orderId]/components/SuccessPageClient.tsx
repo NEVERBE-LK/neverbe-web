@@ -124,20 +124,13 @@ export default function SuccessPageClient({ order }: { order: Order }) {
           )}
 
           {/* Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 justify-center w-full">
+          <div className="flex justify-center w-full">
             <Link
               href="/collections/products"
-              className="flex-1 py-3.5 px-6 bg-accent text-inverse font-black uppercase tracking-widest text-xs rounded-full flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-lg"
+              className="w-full max-w-xs py-3.5 px-6 bg-accent text-inverse font-black uppercase tracking-widest text-xs rounded-full flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-lg"
             >
               <span>Continue Shopping</span>
               <IoArrowForward size={16} />
-            </Link>
-
-            <Link
-              href={`/track-order?orderId=${encodeURIComponent(order.orderId || "")}`}
-              className="flex-1 py-3.5 px-6 bg-glass border border-glass-border text-primary font-black uppercase tracking-widest text-xs rounded-full flex items-center justify-center gap-2 hover:border-accent transition-all"
-            >
-              Track Order
             </Link>
           </div>
 
