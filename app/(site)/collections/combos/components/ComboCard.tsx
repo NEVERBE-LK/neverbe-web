@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import Image from "@/src/compat/Image";
 import Link from "@/src/compat/Link";

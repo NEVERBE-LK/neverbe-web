@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState } from "react";
 import EmptyState from "@/components/EmptyState";
 import { useRouter } from "@/src/compat/navigation";

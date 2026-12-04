@@ -1,4 +1,3 @@
-"use client";
 import { printPalette } from "@/config/theme";
 
 import React from "react";

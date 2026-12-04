@@ -1,16 +1,11 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
+import ComponentLoader from "@/components/ComponentLoader";
 import SiteLayout from "@/app/(site)/layout";
 import HomePage from "@/app/(site)/page";
-import AboutUsPage from "@/app/(site)/aboutUs/page";
-import ContactPage from "@/app/(site)/contact/page";
 import CartPage from "@/app/(site)/cart/page";
 import SearchPage from "@/app/(site)/search/page";
-import WishlistPage from "@/app/(site)/account/wishlist/page";
 import CheckoutLayout from "@/app/(site)/checkout/layout";
-import CheckoutPage from "@/app/(site)/checkout/page";
-import CheckoutFailPage from "@/app/(site)/checkout/fail/page";
-import CheckoutSuccessPage from "@/app/(site)/checkout/success/[orderId]/page";
 import ProductsLayout from "@/app/(site)/collections/products/layout";
 import ProductsPage from "@/app/(site)/collections/products/page";
 import ProductDetailPage from "@/app/(site)/collections/products/[itemId]/page";
@@ -19,15 +14,28 @@ import CombosPage from "@/app/(site)/collections/combos/page";
 import ComboDetailPage from "@/app/(site)/collections/combos/[comboId]/page";
 import NewArrivalsPage from "@/app/(site)/collections/new-arrivals/page";
 import OffersPage from "@/app/(site)/collections/offers/page";
-import PrivacyPolicyPage from "@/app/(site)/policies/privacy-policy/page";
-import ShippingReturnPolicyPage from "@/app/(site)/policies/shipping-return-policy/page";
-import TermsConditionsPage from "@/app/(site)/policies/terms-conditions/page";
-import AccountPage from "@/app/account/page";
-import LoginPage from "@/app/account/login/page";
-import RegisterPage from "@/app/account/register/page";
-import EBillPage from "@/app/ebill/[orderId]/page";
-import MaintenancePage from "@/app/maintenance/page";
 import NotFoundPage from "@/app/not-found";
+
+const AboutUsPage = lazy(() => import("@/app/(site)/aboutUs/page"));
+const ContactPage = lazy(() => import("@/app/(site)/contact/page"));
+const WishlistPage = lazy(() => import("@/app/(site)/account/wishlist/page"));
+const CheckoutPage = lazy(() => import("@/app/(site)/checkout/page"));
+const CheckoutFailPage = lazy(() => import("@/app/(site)/checkout/fail/page"));
+const CheckoutSuccessPage = lazy(
+  () => import("@/app/(site)/checkout/success/[orderId]/page")
+);
+const PrivacyPolicyPage = lazy(() => import("@/app/(site)/policies/privacy-policy/page"));
+const ShippingReturnPolicyPage = lazy(
+  () => import("@/app/(site)/policies/shipping-return-policy/page")
+);
+const TermsConditionsPage = lazy(
+  () => import("@/app/(site)/policies/terms-conditions/page")
+);
+const AccountPage = lazy(() => import("@/app/account/page"));
+const LoginPage = lazy(() => import("@/app/account/login/page"));
+const RegisterPage = lazy(() => import("@/app/account/register/page"));
+const EBillPage = lazy(() => import("@/app/ebill/[orderId]/page"));
+const MaintenancePage = lazy(() => import("@/app/maintenance/page"));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -41,7 +49,8 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
-      <Routes>
+      <Suspense fallback={<ComponentLoader />}>
+        <Routes>
         <Route element={<SiteLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/aboutUs" element={<AboutUsPage />} />
@@ -96,8 +105,9 @@ export default function App() {
         <Route path="/account/register" element={<RegisterPage />} />
         <Route path="/ebill/:orderId" element={<EBillPage />} />
         <Route path="/maintenance" element={<MaintenancePage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
     </>
   );
 }

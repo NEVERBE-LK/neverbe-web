@@ -1,4 +1,3 @@
-"use client";
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "@/src/compat/navigation";
 import { getFirebaseAnalytics } from "@/firebase/firebaseClient";

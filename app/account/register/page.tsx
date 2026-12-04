@@ -1,4 +1,3 @@
-"use client";
 import Spinner from "@/components/Spinner";
 import { Suspense,useState,type FormEvent } from "react";
 import Link from "@/src/compat/Link";

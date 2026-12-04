@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { applyCoupon, removeCoupon } from "@/redux/bagSlice/bagSlice";

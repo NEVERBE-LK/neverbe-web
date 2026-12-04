@@ -1,4 +1,3 @@
-"use client";
 import Link from "@/src/compat/Link";
 import { Drawer } from "antd";
 import { ArrowUpRight, X, UserRound, Heart, MapPin } from "lucide-react";

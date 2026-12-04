@@ -1,4 +1,3 @@
-"use client";
 import React, { useRef } from "react";
 import ItemCard from "@/components/ItemCard";
 import { Swiper, SwiperSlide } from "swiper/react";

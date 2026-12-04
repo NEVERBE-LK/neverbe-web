@@ -1,4 +1,3 @@
-"use client";
 import React from "react";
 import { Customer } from "@/interfaces";
 import { Form, Input, Checkbox, Row, Col } from "antd";

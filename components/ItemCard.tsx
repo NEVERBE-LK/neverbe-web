@@ -1,4 +1,3 @@
-"use client";
 import { formatVariantName } from "@/utils/formatting";
 
 import { useState, memo } from "react";

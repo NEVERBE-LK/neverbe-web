@@ -1,4 +1,3 @@
-"use client";
 import { useState } from "react";
 import { Modal } from "antd";
 import Link from "@/src/compat/Link";

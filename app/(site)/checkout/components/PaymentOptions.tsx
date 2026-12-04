@@ -1,4 +1,3 @@
-"use client";
 import React from "react";
 import { PaymentMethod } from "@/interfaces";
 import { IoCheckmark } from "react-icons/io5";

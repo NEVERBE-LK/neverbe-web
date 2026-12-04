@@ -1,4 +1,3 @@
-"use client";
 import { Link as LinkIcon,Share2 } from "lucide-react";
 import toast from "react-hot-toast";
 export default function ShareButtons({title,url,className=""}:{title:string;url:string;image?:string;className?:string}){

@@ -1,4 +1,3 @@
-"use client";
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { collection, getFirestore, getDocs } from "firebase/firestore";
 

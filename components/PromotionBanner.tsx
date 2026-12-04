@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import Link from "@/src/compat/Link";
 import { motion, AnimatePresence } from "framer-motion";

@@ -1,4 +1,3 @@
-"use client";
 import Spinner from "@/components/Spinner";
 import { useState } from "react";
 import { usePathname, useSearchParams } from "@/src/compat/navigation";

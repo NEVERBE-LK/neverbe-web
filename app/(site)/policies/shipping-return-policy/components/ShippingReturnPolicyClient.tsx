@@ -1,5 +1,3 @@
-"use client";
-
 import ShippingReturnPolicyContent from "./ShippingReturnPolicyContent";
 
 const ShippingReturnPolicyClient = () => {

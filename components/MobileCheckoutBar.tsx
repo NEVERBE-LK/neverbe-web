@@ -1,4 +1,3 @@
-"use client";
 import Link from "@/src/compat/Link";
 import { ShoppingBag, ArrowRight } from "lucide-react";
 import { useSelector,useDispatch } from "react-redux";

@@ -1,4 +1,3 @@
-"use client";
 import React from "react";
 import { FaFacebookF, FaInstagram, FaTiktok, FaWhatsapp } from "react-icons/fa";
 import Link from "@/src/compat/Link";

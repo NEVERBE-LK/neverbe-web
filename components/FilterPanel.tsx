@@ -1,5 +1,3 @@
-"use client";
-
 import { useMemo } from "react";
 import Spinner from "@/components/Spinner";
 import { useFilterData, sortSizes } from "@/hooks/useFilterData";

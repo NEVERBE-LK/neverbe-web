@@ -1,5 +1,3 @@
-"use client";
-
 import BrandLogo from "@/components/BrandLogo";
 
 import Link from "@/src/compat/Link";

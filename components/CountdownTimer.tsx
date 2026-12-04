@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState, useEffect } from "react";
 import { intervalToDuration, Duration } from "date-fns";
 

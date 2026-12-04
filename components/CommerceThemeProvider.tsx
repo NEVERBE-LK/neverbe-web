@@ -1,4 +1,3 @@
-"use client";
 import { useSyncExternalStore,type ReactNode } from "react";
 import { ConfigProvider,theme } from "antd";
 import Spinner from "./Spinner";

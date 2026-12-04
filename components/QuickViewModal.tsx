@@ -1,5 +1,3 @@
-"use client";
-
 import { Drawer } from "antd";
 import Link from "@/src/compat/Link";
 import { X, ArrowRight } from "lucide-react";

@@ -1,4 +1,3 @@
-"use client";
 import React from "react";
 import ItemCard from "@/components/ItemCard";
 import EmptyState from "@/components/EmptyState";

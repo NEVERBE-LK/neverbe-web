@@ -1,4 +1,3 @@
-"use client";
 import Link from "@/src/compat/Link";
 import { ArrowUpRight,Package,MapPin,Settings,Heart } from "lucide-react";
 export default function ProfileOverview({user,ordersCount,setActiveTab}:{user:{displayName?:string|null;memberSince?:string|Date;isAnonymous?:boolean};ordersCount:number;setActiveTab:(tab:string)=>void}) {

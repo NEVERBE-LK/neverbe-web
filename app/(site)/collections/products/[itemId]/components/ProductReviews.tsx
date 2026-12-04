@@ -1,4 +1,3 @@
-"use client";
 import React, { useCallback, useEffect, useState } from "react";
 import { Rate } from "antd";
 import ComponentLoader from "@/components/ComponentLoader";

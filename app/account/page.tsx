@@ -1,4 +1,3 @@
-"use client";
 import Spinner from "@/components/Spinner";
 import { useEffect,useState } from "react";
 import Link from "@/src/compat/Link";

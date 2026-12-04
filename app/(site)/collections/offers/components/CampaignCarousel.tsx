@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useRef } from "react";
 import Image from "@/src/compat/Image";
 import { Button, Typography, Flex } from "antd";

@@ -1,4 +1,3 @@
-"use client";
 import Image from "@/src/compat/Image";
 import Link from "@/src/compat/Link";
 import type { Product } from "@/interfaces/Product";

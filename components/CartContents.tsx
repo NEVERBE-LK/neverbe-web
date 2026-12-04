@@ -1,4 +1,3 @@
-"use client";
 import { formatVariantName } from "@/utils/formatting";
 import { useEffect, useState } from "react";
 import Image from "@/src/compat/Image";

@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useRef } from "react";
 import { useRecentlyViewed } from "@/components/RecentlyViewedProvider";
 import ItemCard from "@/components/ItemCard";

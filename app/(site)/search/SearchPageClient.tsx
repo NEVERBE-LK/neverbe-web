@@ -1,4 +1,3 @@
-"use client";
 import { Search } from "lucide-react";
 import ProductGrid from "@/components/ProductGrid";
 import type { Product } from "@/interfaces/Product";

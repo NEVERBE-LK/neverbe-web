@@ -1,4 +1,3 @@
-"use client";
 import React from "react";
 import { contactInfo } from "@/constants";
 import { BusinessInfo } from "@/config/BusinessInfo";

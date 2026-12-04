@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "@/src/compat/Link";
 import { Order } from "@/interfaces";

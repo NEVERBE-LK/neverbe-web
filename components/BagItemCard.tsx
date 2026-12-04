@@ -1,4 +1,3 @@
-"use client";
 import { formatVariantName } from "@/utils/formatting";
 import Image from "@/src/compat/Image";
 import { useDispatch } from "react-redux";
