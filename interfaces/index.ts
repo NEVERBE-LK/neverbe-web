@@ -30,7 +30,6 @@ export * from "./SpammerRecord";
 
 // Feedback & Messages
 export * from "./Message";
-export * from "./Review";
 
 // Navigation & UI
 export * from "./Type";

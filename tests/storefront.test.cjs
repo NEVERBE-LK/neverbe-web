@@ -47,24 +47,6 @@ function loadTs(relative, mocks = {}) {
   return mod.exports;
 }
 const seo = loadTs("utils/seo.ts");
-test("reviews never invent ratings, praise, verification or dates", () => {
-  const { normalizeProductReviews, displayedReviewAverage } = loadTs("utils/productReviews.ts");
-  const reviews = normalizeProductReviews({ reviews: [
-    { id: "one", rating: 4, review: "Good fit", userName: "A", createdAt: "2026-10-01" },
-    { id: "two", rating: 2, createdAt: "invalid" },
-    { id: "no-rating", review: "Unrated" },
-    { id: "out-of-range", rating: 9 },
-    { id: "nan", rating: NaN },
-    null,
-  ] });
-  assert.equal(reviews.length, 2);
-  assert.equal(reviews[1].review, "");
-  assert.equal(reviews[1].userName, "Customer");
-  assert.equal(reviews[1].createdAt, undefined);
-  assert.equal(displayedReviewAverage(reviews), 3);
-  assert.equal(displayedReviewAverage([]), null);
-  assert.equal(normalizeProductReviews([{ id: "same", rating: 4 }, { id: "same", rating: 4 }]).length, 1);
-});
 test("shipping quotes distinguish free delivery from unavailable and stale quotes", () => {
   const { parseShippingCost, currentShippingCost } = loadTs("utils/shippingQuote.ts");
   for (const invalid of [undefined, null, "", "500", NaN, Infinity, -1])

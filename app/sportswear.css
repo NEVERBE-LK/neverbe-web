@@ -1147,25 +1147,10 @@ a.sport-button-ink svg {
 .sport-product-card .sport-variant {
   min-height: 32px;
 }
-.sport-product-card:focus-within .sport-quick-view {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-@media (hover: none) {
-  .sport-quick-view {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
-}
 @media (max-width: 640px) {
   .sport-product-card h3 {
     font-size: 12px;
     line-height: 1.5;
-  }
-  .sport-quick-view button {
-    min-height: 40px;
   }
   .sport-product-card .sport-variant {
     min-height: 36px;

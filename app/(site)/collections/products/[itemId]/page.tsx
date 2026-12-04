@@ -15,7 +15,6 @@ import { Product } from "@/interfaces/Product";
 import ProductFAQ from "./components/ProductFAQ";
 import RecentlyViewedTracker from "./components/RecentlyViewedTracker";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import ProductReviews from "./components/ProductReviews";
 import ComponentLoader from "@/components/ComponentLoader";
 import NotFound from "@/app/not-found";
 import { useDocumentHead } from "@/src/compat/seo";
@@ -109,7 +108,6 @@ export default function ProductDetailPage() {
         </div>
       </div>
       <ProductHero item={item} />
-      <ProductReviews product={item} />
       <ProductFAQ />
       <SimilarProducts items={similarItems} />
       <RecentlyViewedTracker product={item} />

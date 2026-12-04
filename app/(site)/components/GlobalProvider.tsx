@@ -9,7 +9,6 @@ import Footer from "@/components/Footer";
 import MobileCheckoutBar from "@/components/MobileCheckoutBar";
 import { NavigationItem, SocialMediaItem } from "@/actions/websiteAction";
 import { PromotionsProvider } from "@/components/PromotionsProvider";
-import QuickViewProvider from "@/components/QuickViewProvider";
 import RecentlyViewedProvider from "@/components/RecentlyViewedProvider";
 
 const Bag = dynamic(() => import("@/components/Bag"), { ssr: false });
@@ -45,21 +44,19 @@ const GlobalProvider = ({
     <div className="w-full relative flex flex-col flex-1 min-h-screen">
       <PromotionsProvider>
         <RecentlyViewedProvider>
-          <QuickViewProvider>
-            <Header season={season} mainNav={mainNav} />
-            <main
-              id="main-content"
-              className="commerce-content flex-1 flex flex-col w-full"
-            >
-              {children}
-            </main>
-            <Footer footerNav={footerNav} socialLinks={socialLinks} />
-            <AnimatePresence>{showBag && <Bag />}</AnimatePresence>
-            <AnimatePresence>
-              {showMenu && <Menu mainNav={mainNav} />}
-            </AnimatePresence>
-            <MobileCheckoutBar />
-          </QuickViewProvider>
+          <Header season={season} mainNav={mainNav} />
+          <main
+            id="main-content"
+            className="commerce-content flex-1 flex flex-col w-full"
+          >
+            {children}
+          </main>
+          <Footer footerNav={footerNav} socialLinks={socialLinks} />
+          <AnimatePresence>{showBag && <Bag />}</AnimatePresence>
+          <AnimatePresence>
+            {showMenu && <Menu mainNav={mainNav} />}
+          </AnimatePresence>
+          <MobileCheckoutBar />
         </RecentlyViewedProvider>
       </PromotionsProvider>
     </div>

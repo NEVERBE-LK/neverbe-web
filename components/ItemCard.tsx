@@ -3,10 +3,8 @@ import { formatVariantName } from "@/utils/formatting";
 import { useState, memo } from "react";
 import Image from "@/src/compat/Image";
 import Link from "@/src/compat/Link";
-import { Plus } from "lucide-react";
 import type { Product } from "@/interfaces/Product";
 import { usePromotionsContext } from "./PromotionsProvider";
-import { useQuickView } from "./QuickViewProvider";
 import {
   calculateFinalPrice,
   getOriginalPrice,
@@ -24,7 +22,6 @@ function ItemCard({
 }) {
   const [variant, setVariant] = useState(item.variants?.[0]);
   const { getPromotionForProduct } = usePromotionsContext();
-  const { openQuickView } = useQuickView();
 
   const promotion = getPromotionForProduct(item.id, variant?.variantId);
   const price = calculateFinalPrice(item, promotion);
@@ -72,15 +69,6 @@ function ItemCard({
             {label}
           </span>
         )}
-        <button
-          type="button"
-          className="commerce-item-quick"
-          aria-label={`Quick view ${item.name}`}
-          onClick={() => openQuickView(item, variant?.variantId)}
-        >
-          <Plus size={17} />
-          <span>Quick view</span>
-        </button>
       </div>
 
       <div className="commerce-item-copy">

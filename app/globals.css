@@ -382,12 +382,11 @@ body::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
 }
 
-/* 3. Drawers, Filters, Quick View, Menus & Compact Scroll Areas */
+/* 3. Drawers, Filters, Menus & Compact Scroll Areas */
 .commerce-drawer-scroll::-webkit-scrollbar,
 .commerce-menu-scroll::-webkit-scrollbar,
 .commerce-filter-options::-webkit-scrollbar,
 .commerce-cart-content.is-compact::-webkit-scrollbar,
-.commerce-quick-view-drawer .ant-drawer-body::-webkit-scrollbar,
 .commerce-filter-drawer .ant-drawer-body::-webkit-scrollbar,
 .commerce-cart-drawer .ant-drawer-body::-webkit-scrollbar,
 .commerce-drawer .ant-drawer-body::-webkit-scrollbar,
@@ -402,7 +401,6 @@ body::-webkit-scrollbar-thumb {
 .commerce-menu-scroll::-webkit-scrollbar-thumb,
 .commerce-filter-options::-webkit-scrollbar-thumb,
 .commerce-cart-content.is-compact::-webkit-scrollbar-thumb,
-.commerce-quick-view-drawer .ant-drawer-body::-webkit-scrollbar-thumb,
 .commerce-filter-drawer .ant-drawer-body::-webkit-scrollbar-thumb,
 .commerce-cart-drawer .ant-drawer-body::-webkit-scrollbar-thumb,
 .commerce-drawer .ant-drawer-body::-webkit-scrollbar-thumb,
