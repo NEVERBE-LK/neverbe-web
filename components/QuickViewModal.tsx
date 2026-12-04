@@ -8,10 +8,14 @@ export default function QuickViewModal({
   isOpen,
   onClose,
   product,
+  initialVariantId,
+  sessionKey = 0,
 }: {
   isOpen: boolean;
   onClose: () => void;
   product: Product | null;
+  initialVariantId?: string;
+  sessionKey?: number;
 }) {
   return (
     <Drawer
@@ -43,19 +47,27 @@ export default function QuickViewModal({
       </div>
 
       <div className="commerce-drawer-scroll">
-        {product && <ProductHero key={product.id} item={product} />}
+        {product && (
+          <ProductHero
+            key={`${product.id}-${sessionKey}`}
+            item={product}
+            initialVariantId={initialVariantId}
+            isQuickView
+            onNavigate={onClose}
+          />
+        )}
       </div>
 
       {product && (
         <div className="commerce-drawer-footer">
           <Link
-            href={`/collections/products/${product.id}`}
+            href={`/collections/products/${encodeURIComponent(product.id)}`}
             onClick={onClose}
             className="commerce-quick-view-link"
           >
             View full product details <ArrowRight size={16} />
           </Link>
-          <p>Complete specifications, size details & customer reviews.</p>
+          <p>Complete specifications, size details &amp; customer reviews.</p>
         </div>
       )}
     </Drawer>

@@ -18,8 +18,8 @@ const categories = [
     label: "SNEAKERS & FOOTWEAR",
     href: "/collections/sneakers",
     image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
-    alt: "Sneaker studio shot",
+      "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?auto=format&fit=crop&w=900&q=80",
+    alt: "White leather high-top sneakers on dark stone",
     className: "sport-category-shoes",
   },
   {
@@ -36,8 +36,8 @@ const categories = [
     label: "CASUAL SHOES",
     href: "/collections/casual-shoes",
     image:
-      "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=900&q=80",
-    alt: "Sneakers styled for everyday wear",
+      "https://images.unsplash.com/photo-1616406432452-07bc5938759d?auto=format&fit=crop&w=900&q=80",
+    alt: "Classic brown leather loafers arranged on dark suede",
     className: "sport-category-style",
   },
 ];
@@ -129,8 +129,8 @@ export default function Home() {
       <section className="sport-editorial" aria-labelledby="editorial-heading">
         <div className="sport-editorial-image">
           <Image
-            src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=80"
-            alt="Curated fashion clothing rack with everyday outfits"
+            src="https://images.unsplash.com/photo-1488161628813-04466f872be2?auto=format&fit=crop&w=1200&q=80"
+            alt="Model styled in a dark jacket, chinos and white casual sneakers"
             fill
             sizes="(max-width: 760px) 100vw, 50vw"
           />

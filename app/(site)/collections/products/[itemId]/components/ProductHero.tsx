@@ -49,7 +49,17 @@ import ShareButtons from "@/components/ShareButtons";
 import SizeGrid from "@/components/SizeGrid";
 import axiosInstance from "@/actions/axiosInstance";
 
-const ProductHero = ({ item }: { item: Product }) => {
+const ProductHero = ({
+  item,
+  initialVariantId,
+  isQuickView = false,
+  onNavigate,
+}: {
+  item: Product;
+  initialVariantId?: string;
+  isQuickView?: boolean;
+  onNavigate?: () => void;
+}) => {
   const router = useRouter();
   const dispatch: AppDispatch = useDispatch();
   const bagItems = useSelector((state: RootState) => state.bag.bag);
@@ -60,11 +70,22 @@ const ProductHero = ({ item }: { item: Product }) => {
     dispatch(hydrateWishlist());
   }, [dispatch]);
 
-  const initialVariant = item.variants?.[0] || { id: "", variantId: "", variantName: "", images: [], sizes: [], status: false };
+  const initialVariant =
+    (initialVariantId &&
+      item.variants?.find((v) => v.variantId === initialVariantId)) ||
+    item.variants?.[0] || {
+      id: "",
+      variantId: "",
+      variantName: "",
+      images: [],
+      sizes: [],
+      status: false,
+    };
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(initialVariant);
   const [selectedImage, setSelectedImage] = useState(initialVariant.images?.[0] || item.thumbnail);
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [qty, setQty] = useState(1);
+  const [addedToBagFeedback, setAddedToBagFeedback] = useState(false);
   const [sizeStock, setSizeStock] = useState<Record<string, number>>({});
   const [stockLoading, setStockLoading] = useState(Boolean(initialVariant.variantId && initialVariant.sizes?.length));
   const [stockError, setStockError] = useState(false);
@@ -146,7 +167,7 @@ const ProductHero = ({ item }: { item: Product }) => {
       variantId: selectedVariant.variantId,
       name: item.name,
       thumbnail: selectedVariant.images?.[0]?.url || item.thumbnail?.url || "/collection-placeholder.png",
-      price: item.sellingPrice,
+      price: discountedPrice || item.sellingPrice,
       addedAt: new Date().toISOString(),
     };
     dispatch(toggleWishlist(wishlistItem));
@@ -159,6 +180,7 @@ const ProductHero = ({ item }: { item: Product }) => {
     setSelectedImage(variant.images?.[0] || item.thumbnail);
     setSelectedSize("");
     setQty(1);
+    setAddedToBagFeedback(false);
     setSizeStock({});
     setStockLoading(Boolean(variant.variantId && variant.sizes?.length));
     setStockError(false);
@@ -170,8 +192,9 @@ const ProductHero = ({ item }: { item: Product }) => {
       return;
     }
     if (stockLoading || stockError || qty + bagQty > availableStock) { toast.error("Please choose an available size and quantity."); return; }
+    const discountPercent = Number(item.discount) || 0;
     const productDiscount =
-      Math.round(((item.discount / 100) * item.sellingPrice * qty) / 10) * 10;
+      Math.round(((discountPercent / 100) * item.sellingPrice * qty) / 10) * 10;
     dispatch(
       addToBag({
         itemId: item.id,
@@ -191,19 +214,43 @@ const ProductHero = ({ item }: { item: Product }) => {
       } as any),
     );
     toast.success(`Added ${qty} item${qty > 1 ? "s" : ""} to bag`);
+    setAddedToBagFeedback(true);
     setQty(1);
   };
 
-  const images = selectedVariant.images?.length ? selectedVariant.images : [item.thumbnail];
+  const rawImages = selectedVariant.images?.length ? selectedVariant.images : [item.thumbnail];
+  const galleryImages = rawImages.filter(
+    (img): img is NonNullable<typeof img> => Boolean(img?.url),
+  );
+  const sizes = selectedVariant.sizes || [];
+  const allSizesSoldOut =
+    sizes.length > 0 &&
+    !stockLoading &&
+    !stockError &&
+    sizes.every((size) => (sizeStock[size] ?? 0) <= 0);
   const canAdd = !!selectedSize && !stockLoading && !stockError && availableStock > 0 && !isLimitReached;
+  const headingNode = isQuickView ? <h2>{item.name}</h2> : <h1>{item.name}</h1>;
+  const selectionHint = stockError
+    ? null
+    : !sizes.length || allSizesSoldOut
+    ? "This option is currently sold out."
+    : selectedSize
+    ? availableStock <= 0
+      ? "This size is currently sold out."
+      : bagQty >= availableStock
+      ? "Maximum available stock for this size is already in your bag."
+      : isLimitReached
+      ? "This quantity exceeds the stock available for your size."
+      : `Size ${selectedSize} selected. Ready to add to your bag.`
+    : "Select an available size to add this item to your bag.";
   return <section className="commerce-product-detail">
-    <div className="commerce-product-gallery"><div className="commerce-product-main-image"><Image src={selectedImage?.url || item.thumbnail?.url || "/collection-placeholder.png"} alt={item.name} fill preload sizes="(max-width:900px) 100vw, 58vw"/>{item.isNewArrival&&<span className="commerce-product-badge">Just landed</span>}</div><div className="commerce-product-thumbnails" role="group" aria-label="Product images">{images.filter(Boolean).map((image,index)=><button type="button" key={`${image.url}-${index}`} onClick={()=>setSelectedImage(image)} aria-label={`View image ${index+1} of ${item.name}`} aria-pressed={selectedImage?.url===image.url}><Image src={image.url||"/collection-placeholder.png"} alt={`${item.name}, view ${index+1}`} fill sizes="90px"/></button>)}</div></div>
-    <div className="commerce-product-info"><p className="sport-eyebrow">{item.brand?.replaceAll("-"," ")||"THE NEVERBE COLLECTION"}</p><h1>{item.name}</h1><p className="commerce-product-category">{item.category?.replaceAll("-"," ")}</p><div className={`commerce-product-price ${discountType === "item" ? "has-item-discount has-discount" : discountType === "promotion" ? "has-promo-discount" : ""}`}><strong className={discountColorClass}>LKR {discountedPrice.toLocaleString("en-LK")}</strong>{originalPrice>discountedPrice&&<del>LKR {originalPrice.toLocaleString("en-LK")}</del>}</div>{discountedPrice>0&&<div className="commerce-product-koko" aria-label={`or 3 installments of LKR ${Math.round(discountedPrice/3).toLocaleString("en-LK")} with Koko`}><span>or 3 interest-free payments of <strong>LKR {Math.round(discountedPrice/3).toLocaleString("en-LK")}</strong> with</span><Image src={KOKOLogo} alt="Koko" width={38} height={17} className="commerce-koko-logo"/></div>}{activePromo&&<div className="commerce-product-promo">{activePromo.name}</div>}
+    <div className="commerce-product-gallery"><div className="commerce-product-main-image"><Image src={selectedImage?.url || item.thumbnail?.url || "/collection-placeholder.png"} alt={item.name} fill preload sizes="(max-width:900px) 100vw, 58vw"/>{item.isNewArrival&&<span className="commerce-product-badge">Just landed</span>}</div>{galleryImages.length > 1 && <div className="commerce-product-thumbnails" role="group" aria-label="Product images">{galleryImages.map((image,index)=><button type="button" key={`${image.url}-${index}`} onClick={()=>setSelectedImage(image)} aria-label={`View image ${index+1} of ${item.name}`} aria-pressed={selectedImage?.url===image.url}><Image src={image.url||"/collection-placeholder.png"} alt={`${item.name}, view ${index+1}`} fill sizes="90px"/></button>)}</div>}</div>
+    <div className="commerce-product-info"><p className="sport-eyebrow">{item.brand?.replaceAll("-"," ")||"THE NEVERBE COLLECTION"}</p>{headingNode}<p className="commerce-product-category">{item.category?.replaceAll("-"," ")}</p><div className={`commerce-product-price ${discountType === "item" ? "has-item-discount has-discount" : discountType === "promotion" ? "has-promo-discount" : ""}`}><strong className={discountColorClass}>LKR {discountedPrice.toLocaleString("en-LK")}</strong>{originalPrice>discountedPrice&&<del>LKR {originalPrice.toLocaleString("en-LK")}</del>}</div>{discountedPrice>0&&<div className="commerce-product-koko" aria-label={`or 3 installments of LKR ${Math.round(discountedPrice/3).toLocaleString("en-LK")} with Koko`}><span>or 3 interest-free payments of <strong>LKR {Math.round(discountedPrice/3).toLocaleString("en-LK")}</strong> with</span><Image src={KOKOLogo} alt="Koko" width={38} height={17} className="commerce-koko-logo"/></div>}{activePromo&&<div className="commerce-product-promo">{activePromo.name}</div>}
     <div className="commerce-product-selection"><div className="commerce-label-row"><h2>Choose your colour</h2><span>{formatVariantName(selectedVariant.variantName)}</span></div><div className="commerce-product-variants">{item.variants?.map(variant=><button key={variant.variantId} type="button" title={formatVariantName(variant.variantName)} aria-label={formatVariantName(variant.variantName)||"Product option"} aria-pressed={selectedVariant.variantId===variant.variantId} onClick={()=>handleVariantChange(variant)}><Image src={variant.images?.[0]?.url||item.thumbnail?.url||"/collection-placeholder.png"} alt={formatVariantName(variant.variantName)||item.name} fill sizes="64px"/></button>)}</div></div>
-    <div className="commerce-product-selection"><div className="commerce-label-row"><h2>Select size</h2><button type="button" onClick={()=>setShowSizeGuide(true)}>Size guide</button></div><SizeGrid sizes={selectedVariant.sizes||[]} selectedSize={selectedSize} onSelectSize={size=>{setSelectedSize(size);setQty(1);}} stockMap={sizeStock} stockLoading={stockLoading} disabled={stockError}/>{stockLoading&&<div className="commerce-stock-loading"><Spinner/></div>}{stockError&&<p className="commerce-error" role="alert">Availability couldn’t be checked. Please refresh or contact us before ordering.</p>}{!selectedVariant.sizes?.length&&<p className="commerce-muted">This option is currently unavailable.</p>}</div>
+    <div className="commerce-product-selection"><div className="commerce-label-row"><h2>Select size</h2><button type="button" onClick={()=>setShowSizeGuide(true)}>Size guide</button></div><SizeGrid sizes={sizes} selectedSize={selectedSize} onSelectSize={size=>{setSelectedSize(size);setQty(1);setAddedToBagFeedback(false);}} stockMap={sizeStock} stockLoading={stockLoading} disabled={stockError}/>{stockLoading&&<div className="commerce-stock-loading"><Spinner/></div>}{stockError&&<p className="commerce-error" role="alert">Availability couldn’t be checked. Please refresh or contact us before ordering.</p>}{!sizes.length&&<p className="commerce-muted">This option is currently unavailable.</p>}</div>
     <div className="commerce-label-row"><h2>Quantity</h2><div className="commerce-quantity"><button type="button" aria-label="Decrease quantity" disabled={qty<=1} onClick={()=>setQty(n=>Math.max(1,n-1))}><Minus size={15}/></button><span>{qty}</span><button type="button" aria-label="Increase quantity" disabled={!selectedSize||qty>=Math.min(10,availableStock-bagQty)} onClick={()=>setQty(n=>Math.min(10,availableStock-bagQty,n+1))}><Plus size={15}/></button></div></div>
     <div className="commerce-product-buy"><button type="button" className="commerce-primary" disabled={!canAdd} onClick={handleAddToBag}>Add to bag <ArrowRight size={18}/></button><button type="button" className="commerce-save" aria-label={isInWishlist?"Remove from favourites":"Save to favourites"} aria-pressed={isInWishlist} onClick={handleToggleWishlist}><Heart size={21} fill={isInWishlist?"currentColor":"none"}/></button></div>
-    <p className="commerce-product-hint">{selectedSize?availableStock>0?isLimitReached?"This quantity exceeds the stock available for your size.":`Size ${selectedSize} selected. Ready to add to your bag.`:"This size is currently sold out.":"Select an available size to add this item to your bag."}</p>
+    {selectionHint&&<p className="commerce-product-hint">{selectionHint}{addedToBagFeedback && <> {" "}· <Link href="/cart" onClick={onNavigate} className="underline underline-offset-4 text-primary font-semibold">View bag</Link></>}</p>}
     <div className="commerce-product-benefits"><span><Truck size={18}/> Delivery across Sri Lanka</span><span><RotateCcw size={18}/><Link href="/policies/shipping-return-policy">Delivery & exchange policy</Link></span></div>
     <details className="commerce-product-accordion" open><summary>The details</summary><div className="commerce-prose"><ReactMarkdown rehypePlugins={[rehypeRaw]}>{item.description||"Explore your new everyday essential. Contact our team if you need help choosing the right fit."}</ReactMarkdown></div></details><details className="commerce-product-accordion"><summary>Delivery & payment</summary><p>Prices are in Sri Lankan rupees. Delivery fees and available payment options are confirmed at checkout.</p><Link href="/policies/shipping-return-policy">Read our delivery and return policy</Link></details><div className="commerce-product-share"><ShareButtons title={item.name} url={`/collections/products/${item.id}`} /><Link href="/contact">Need help choosing?</Link></div>
     </div><SizeGuideDialog isOpen={showSizeGuide} onClose={()=>setShowSizeGuide(false)}/>

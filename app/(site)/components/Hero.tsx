@@ -41,8 +41,8 @@ const DEFAULT_EDITORIAL_SLIDES: HeroSlide[] = [
   {
     id: "hero-footwear",
     type: "editorial",
-    url: "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=1920&q=85",
-    alt: "Sneakers styled on urban pavement",
+    url: "https://images.unsplash.com/photo-1544441892-794166f1e3be?auto=format&fit=crop&w=1920&q=85",
+    alt: "Clean white leather casual sneakers styled against a charcoal backdrop",
     eyebrow: "FOOTWEAR ROTATION",
     titlePrimary: "STEP",
     titleSecondary: "INTO",
@@ -73,8 +73,8 @@ const DEFAULT_EDITORIAL_SLIDES: HeroSlide[] = [
   {
     id: "hero-lifestyle",
     type: "editorial",
-    url: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1920&q=85",
-    alt: "Curated fashion wardrobe rack with everyday clothing pieces",
+    url: "https://images.unsplash.com/photo-1507680434567-5739c80be1ac?auto=format&fit=crop&w=1920&q=85",
+    alt: "Casual dark jacket layered over a white crewneck t-shirt",
     eyebrow: "COMPLETE LOOKS",
     titlePrimary: "FROM",
     titleSecondary: "HEAD TO",
