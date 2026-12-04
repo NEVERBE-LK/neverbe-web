@@ -81,7 +81,9 @@ export const getBrandForSitemap = async () => {
   try {
     const res = await axiosInstance.get("/web/brands/dropdown");
     const brands = res.data;
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://neverbe.lk";
+    const baseUrl =
+      (typeof import.meta !== "undefined" && (import.meta as any).env?.NEXT_PUBLIC_BASE_URL) ||
+      "https://neverbe.lk";
     return brands
       .filter(
         (b: any) =>
@@ -103,7 +105,9 @@ export const getCategoriesForSitemap = async () => {
   try {
     const res = await axiosInstance.get("/web/categories/dropdown");
     const categories = res.data;
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://neverbe.lk";
+    const baseUrl =
+      (typeof import.meta !== "undefined" && (import.meta as any).env?.NEXT_PUBLIC_BASE_URL) ||
+      "https://neverbe.lk";
     return categories
       .filter(
         (c: any) =>

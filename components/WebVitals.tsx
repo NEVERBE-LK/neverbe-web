@@ -1,10 +1,8 @@
-"use client";
-
-import { useCallback, useEffect, useRef } from "react";
-import { useReportWebVitals } from "next/web-vitals";
+import { useEffect, useRef } from "react";
+import { onCLS, onFCP, onINP, onLCP, onTTFB, type Metric } from "web-vitals";
 import { getFirebaseAnalytics } from "@/firebase/firebaseClient";
+import { isProdEnv } from "@/src/compat/env";
 
-type Metric = Parameters<Parameters<typeof useReportWebVitals>[0]>[0];
 type Report = { metric: Metric; route: string };
 
 async function report({ metric, route }: Report) {
@@ -29,26 +27,33 @@ async function report({ metric, route }: Report) {
 export const WebVitals = () => {
   const pending = useRef(new Map<string, Report>());
   const ready = useRef(false);
+
   useEffect(() => {
-    // Share the existing Analytics integration after the initial render.
     const timer = window.setTimeout(() => {
       ready.current = true;
       for (const value of pending.current.values()) void report(value);
       pending.current.clear();
     }, 2500);
+
+    if (isProdEnv()) {
+      const handleMetric = (metric: Metric) => {
+        const route = window.location.pathname
+          .replace(/(\/collections\/(?:products|combos))\/[^/]+/, "$1/[id]")
+          .replace(/(\/(?:ebill|checkout\/(?:success|fail)))\/[^/]+/, "$1/[id]");
+        const entry = { metric, route };
+        if (ready.current) void report(entry);
+        else pending.current.set(metric.id, entry);
+      };
+
+      onCLS(handleMetric);
+      onINP(handleMetric);
+      onLCP(handleMetric);
+      onFCP(handleMetric);
+      onTTFB(handleMetric);
+    }
+
     return () => window.clearTimeout(timer);
   }, []);
-  useReportWebVitals(
-    useCallback((metric: Metric) => {
-      if (process.env.NODE_ENV !== "production") return;
-      // Group dynamic IDs and omit query strings from performance dimensions.
-      const route = window.location.pathname
-        .replace(/(\/collections\/(?:products|combos))\/[^/]+/, "$1/[id]")
-        .replace(/(\/(?:ebill|checkout\/(?:success|fail)))\/[^/]+/, "$1/[id]");
-      const entry = { metric, route };
-      if (ready.current) void report(entry);
-      else pending.current.set(metric.id, entry);
-    }, []),
-  );
+
   return null;
 };

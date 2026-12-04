@@ -1,10 +1,11 @@
 import axios from "axios";
+import { getEnvVar, isProdEnv } from "@/src/compat/env";
 
 export const axiosInstance = axios.create({
-  baseURL:
-    process.env.NODE_ENV == "production"
-      ? "https://api.neverbe.lk/api/v1"
-      : "http://localhost:8080/api/v1",
+  baseURL: getEnvVar(
+    "VITE_API_URL",
+    isProdEnv() ? "https://api.neverbe.lk/api/v1" : "http://localhost:8080/api/v1",
+  ),
   headers: {},
 });
 

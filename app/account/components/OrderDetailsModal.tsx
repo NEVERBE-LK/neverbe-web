@@ -13,8 +13,8 @@ import {
   IoWarningOutline,
 } from "react-icons/io5";
 import { toSafeLocaleString } from "@/actions/utilAction";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/src/compat/Image";
+import Link from "@/src/compat/Link";
 import { Button } from "antd";
 import { Order } from "@/interfaces/Order";
 import { BusinessInfo } from "@/config/BusinessInfo";

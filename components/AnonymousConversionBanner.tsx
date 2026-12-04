@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import { User } from "lucide-react";

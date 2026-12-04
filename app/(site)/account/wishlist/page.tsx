@@ -7,8 +7,8 @@ import {
   hydrateWishlist,
   removeFromWishlist,
 } from "@/redux/wishlistSlice/wishlistSlice";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/src/compat/Link";
+import Image from "@/src/compat/Image";
 import { IoHeartDislike, IoTrashOutline } from "react-icons/io5";
 import { motion, AnimatePresence } from "framer-motion";
 import { Row, Col } from "antd";

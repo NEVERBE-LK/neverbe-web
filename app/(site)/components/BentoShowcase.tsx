@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/src/compat/Image";
+import Link from "@/src/compat/Link";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 

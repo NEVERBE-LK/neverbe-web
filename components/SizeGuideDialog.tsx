@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Modal } from "antd";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 interface SizeGuideDialogProps {isOpen:boolean;onClose:()=>void;}
 const menSizes = [
   { us: "7", uk: "6", eu: "40", cm: "25" },

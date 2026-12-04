@@ -19,7 +19,7 @@ import {
 import { PaymentMethod } from "@/interfaces";
 import { BagItem } from "@/interfaces/BagItem";
 import PaymentOptions from "./PaymentOptions";
-import Image from "next/image";
+import Image from "@/src/compat/Image";
 import axiosInstance from "@/actions/axiosInstance";
 
 interface PaymentDetailsProps {

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { Order } from "@/interfaces";
 import SuccessAnimationComponents from "./SuccessAnimationComponents";
 import { IoArrowForward } from "react-icons/io5";

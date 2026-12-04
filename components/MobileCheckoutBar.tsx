@@ -1,8 +1,8 @@
 "use client";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { ShoppingBag, ArrowRight } from "lucide-react";
 import { useSelector,useDispatch } from "react-redux";
-import { usePathname } from "next/navigation";
+import { usePathname } from "@/src/compat/navigation";
 import type { RootState,AppDispatch } from "@/redux/store";
 import { showBag } from "@/redux/bagSlice/bagSlice";
 import { calculateTotal,calculateTotalDiscount } from "@/utils/bagCalculations";

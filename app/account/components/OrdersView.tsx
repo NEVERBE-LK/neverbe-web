@@ -2,11 +2,11 @@
 
 import React, { useState } from "react";
 import EmptyState from "@/components/EmptyState";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/src/compat/navigation";
 import { Order } from "@/interfaces/Order";
 import OrderDetailsModal from "./OrderDetailsModal";
 import { toSafeLocaleString } from "@/actions/utilAction";
-import Image from "next/image";
+import Image from "@/src/compat/Image";
 import { motion } from "framer-motion";
 import { IoChevronForwardOutline } from "react-icons/io5";
 

@@ -1,54 +1,8 @@
 import { serializeJsonLd } from "@/utils/seo";
 import React from "react";
-import { Metadata } from "next";
 import ContactDetailsSection from "@/app/(site)/contact/components/ContactDetailsSection";
 import SocialMediaSection from "@/app/(site)/contact/components/SocialMediaSection";
 import MapSection from "@/app/(site)/contact/components/MapSection";
-
-export const metadata: Metadata = {
-  title: "Contact Us - Neverbe | Shoes & Clothing Sri Lanka",
-  description:
-    "Get in touch with Neverbe for inquiries about shoes, clothing & apparel. Contact us via email, WhatsApp, social media, or visit our store in Sri Lanka.",
-  keywords:
-    "Neverbe contact, customer service, shoe store sri lanka, clothing store sri lanka, whatsapp, support, inquiries",
-  alternates: {
-    canonical: "https://neverbe.lk/contact",
-  },
-  openGraph: {
-    title: "Contact Us - Neverbe",
-    description:
-      "Reach out to Neverbe via email, social media, WhatsApp, or visit our store in Sri Lanka.",
-    url: "https://neverbe.lk/contact",
-    type: "website",
-    siteName: "Neverbe",
-    locale: "en_LK",
-    images: [
-      {
-        url: "/main-og.png",
-        width: 1200,
-        height: 630,
-        alt: "Neverbe Logo",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    site: "@neverbe",
-    creator: "@neverbe",
-    title: "Contact Us - Neverbe",
-    description:
-      "Reach out to Neverbe via email, social media, WhatsApp, or visit our store in Sri Lanka.",
-    images: ["/main-og.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-    },
-  },
-};
 
 const ContactPage = () => {
   const structuredData = [

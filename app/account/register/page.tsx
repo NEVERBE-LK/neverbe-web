@@ -1,8 +1,8 @@
 "use client";
 import Spinner from "@/components/Spinner";
 import { Suspense,useState,type FormEvent } from "react";
-import Link from "next/link";
-import { useRouter,useSearchParams } from "next/navigation";
+import Link from "@/src/compat/Link";
+import { useRouter,useSearchParams } from "@/src/compat/navigation";
 import { createUserWithEmailAndPassword,updateProfile,EmailAuthProvider,linkWithCredential } from "firebase/auth";
 import { ArrowRight } from "lucide-react";
 import { auth } from "@/firebase/firebaseClient";

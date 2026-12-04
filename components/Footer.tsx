@@ -1,6 +1,6 @@
 import BrandLogo from "@/components/BrandLogo";
 import { BusinessInfo } from "@/config/BusinessInfo";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { ArrowUpRight, MapPin, Phone, Mail, Clock } from "lucide-react";
 import {
   IoLogoFacebook,

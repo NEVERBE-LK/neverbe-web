@@ -1,7 +1,7 @@
 "use client";
 import Spinner from "@/components/Spinner";
 import { useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "@/src/compat/navigation";
 import CatalogPagination from "@/components/CatalogPagination";
 import { catalogQuery, catalogSearchParams } from "@/utils/catalogQuery";
 import type { CatalogPageData } from "@/actions/catalogPage";

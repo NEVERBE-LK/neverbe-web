@@ -2,8 +2,8 @@
 
 import BrandLogo from "@/components/BrandLogo";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/src/compat/Link";
+import { usePathname } from "@/src/compat/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Search,

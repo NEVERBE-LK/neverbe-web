@@ -9,7 +9,7 @@ import toast from "react-hot-toast";
 import { formatDistanceToNow } from "date-fns";
 import { FcGoogle } from "react-icons/fc";
 import { IoCreateOutline, IoChevronDown, IoChevronUp } from "react-icons/io5";
-import dynamic from "next/dynamic";
+import dynamic from "@/src/compat/dynamic";
 import ReCaptchaProviderWrapper from "@/app/(site)/components/ReCaptchaProvider";
 const ReviewForm = dynamic(() => import("@/components/ReviewForm"));
 import { Product } from "@/interfaces/Product";

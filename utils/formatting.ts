@@ -56,7 +56,10 @@ export function sortProductsByPrice<T extends { sellingPrice: number }>(
  * Consolidates duplicate WhatsApp link generation
  */
 export function getWhatsAppUrl(message?: string): string {
-  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+  const metaEnv = typeof import.meta !== "undefined" ? (import.meta as unknown as { env?: Record<string, string | undefined> }).env : undefined;
+  const number =
+    metaEnv?.NEXT_PUBLIC_WHATSAPP_NUMBER ||
+    (typeof process !== "undefined" ? process.env?.NEXT_PUBLIC_WHATSAPP_NUMBER : undefined);
   if (!number) return "#";
 
   if (message) {

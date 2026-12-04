@@ -3,9 +3,9 @@ import { formatVariantName } from "@/utils/formatting";
 
 import React, { useEffect, useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import Image from "next/image";
+import { useRouter } from "@/src/compat/navigation";
+import Link from "@/src/compat/Link";
+import Image from "@/src/compat/Image";
 import { AppDispatch, RootState } from "@/redux/store";
 import { Form, Input, Checkbox, Modal, Flex, Row, Col } from "antd";
 import {
@@ -21,7 +21,7 @@ import {
   FiRefreshCw,
 } from "react-icons/fi";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
-import { evaluateCustomerFraudRisk, CompositeRiskResult } from "@/actions/thirdPartyRiskAction";
+import type { CompositeRiskResult } from "@/actions/thirdPartyRiskAction";
 import CheckoutLoader from "@/components/CheckoutLoader";
 import toast from "react-hot-toast";
 import { Customer, PaymentMethod } from "@/interfaces";
@@ -225,17 +225,9 @@ const CheckoutForm = () => {
       };
 
       let resData: CompositeRiskResult | null = null;
-      try {
-        const apiRes = await axiosInstance.post("/web/fraud-check", payload);
-        if (apiRes.data?.success && apiRes.data?.data) {
-          resData = apiRes.data.data;
-        }
-      } catch (apiErr) {
-        console.warn("[CheckoutForm] Web API /web/fraud-check fallback to server action:", apiErr);
-      }
-
-      if (!resData) {
-        resData = await evaluateCustomerFraudRisk(payload);
+      const apiRes = await axiosInstance.post("/web/fraud-check", payload);
+      if (apiRes.data?.success && apiRes.data?.data) {
+        resData = apiRes.data.data;
       }
 
       setRiskResult(resData);

@@ -2,10 +2,10 @@
 import { formatVariantName } from "@/utils/formatting";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { ArrowRight, Heart, Minus, Plus, Truck, RotateCcw } from "lucide-react";
 import Spinner from "@/components/Spinner";
-import Image from "next/image";
+import Image from "@/src/compat/Image";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import {
@@ -17,7 +17,7 @@ import {
 import { FaWhatsapp, FaTruckFast, FaArrowRotateLeft } from "react-icons/fa6";
 import { motion, AnimatePresence } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/src/compat/navigation";
 import toast from "react-hot-toast";
 
 import { AppDispatch, RootState } from "@/redux/store";

@@ -1,117 +1,81 @@
+import { Suspense, useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
 import CollectionAdvice from "@/components/CollectionAdvice";
-import {
-  catalogPageExists,
-  catalogQuery,
-  type CatalogSearchParams,
-} from "@/utils/catalogQuery";
-import {
-  collectionMetadata,
-  collectionStructuredData,
-} from "@/utils/collectionSeo";
-import { getCatalogPage } from "@/actions/catalogPage";
+import { catalogPageExists, catalogQuery, catalogSearchParams } from "@/utils/catalogQuery";
+import { collectionStructuredData } from "@/utils/collectionSeo";
+import { getCatalogPage, type CatalogPageData } from "@/actions/catalogPage";
 import { serializeJsonLd } from "@/utils/seo";
-import { Suspense } from "react";
-import { notFound, permanentRedirect } from "next/navigation";
-import type { Metadata } from "next";
-import Link from "next/link";
+import { useParams, useSearchParams } from "@/src/compat/navigation";
+import Link from "@/src/compat/Link";
 import Products from "@/app/(site)/collections/products/components/Products";
 import { getCategoryBySlug, CATEGORY_MAPPINGS } from "@/utils/categorySlug";
+import ComponentLoader from "@/components/ComponentLoader";
+import NotFound from "@/app/not-found";
+import { useDocumentHead } from "@/src/compat/seo";
 
-// Generate static params for all known categories
-export async function generateStaticParams() {
-  return CATEGORY_MAPPINGS.map((c) => ({
-    category: c.slug,
-  }));
-}
+const emptyCatalog: CatalogPageData = {
+  products: [],
+  total: 0,
+  error: false,
+};
 
-export async function generateMetadata(context: {
-  params: Promise<{ category: string }>;
-  searchParams: Promise<CatalogSearchParams>;
-}): Promise<Metadata> {
-  const params = await context.params;
-  const decodedCategory = decodeURIComponent(params.category);
+export default function CategoryPage() {
+  const { category = "" } = useParams<{ category: string }>();
+  const searchParams = useSearchParams();
+  const decodedCategory = decodeURIComponent(category);
   const mapping = getCategoryBySlug(decodedCategory);
 
-  if (!mapping) {
-    const normalized = decodedCategory.toLowerCase().trim();
-    const match = CATEGORY_MAPPINGS.find(
-      (c) =>
-        c.label.toLowerCase() === normalized ||
-        c.slug.replace(/-/g, " ") === normalized ||
-        c.slug === normalized.replace(/\s+/g, "-"),
-    );
-    if (match) {
-      return {
-        alternates: {
-          canonical: `https://neverbe.lk/collections/${match.slug}`,
-        },
-      };
-    }
-    return {
-      title: "Category Not Found | Neverbe",
-      description: "The requested category could not be found.",
-      robots: { index: false, follow: true },
+  const normalized = decodedCategory.toLowerCase().trim();
+  const redirectMatch = !mapping
+    ? CATEGORY_MAPPINGS.find(
+        (c) =>
+          c.label.toLowerCase() === normalized ||
+          c.slug.replace(/-/g, " ") === normalized ||
+          c.slug === normalized.replace(/\s+/g, "-"),
+      )
+    : undefined;
+
+  const query = catalogQuery(catalogSearchParams(searchParams), mapping?.label);
+
+  useDocumentHead({
+    title: mapping ? `${mapping.h1} in Sri Lanka | NEVERBE` : undefined,
+    description: mapping?.description,
+  });
+
+  const [initialData, setInitialData] = useState<CatalogPageData>(emptyCatalog);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!mapping) return;
+    let active = true;
+    getCatalogPage("/web/products", query.key)
+      .then((res) => {
+        if (!active) return;
+        setInitialData(res);
+        setLoadedKey(query.key);
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoadedKey(query.key);
+      });
+    return () => {
+      active = false;
     };
+  }, [mapping, query.key]);
+
+  if (redirectMatch) {
+    return <Navigate to={`/collections/${redirectMatch.slug}`} replace />;
   }
-
-  const query = catalogQuery(await context.searchParams, mapping.label);
-  const catalog = await getCatalogPage("/web/products", query.key);
-  return collectionMetadata(
-    {
-      title: /neverbe/i.test(mapping.title) ? mapping.title : `${mapping.title} | NEVERBE`,
-      description: mapping.description,
-      openGraph: {
-        title: mapping.title,
-        description: mapping.description,
-        type: "website",
-        siteName: "NEVERBE",
-        locale: "en_LK",
-        images: [
-          {
-            url: "/collections-og.png",
-            width: 1200,
-            height: 630,
-            alt: mapping.h1,
-          },
-        ],
-      },
-      twitter: { card: "summary_large_image", images: ["/collections-og.png"] },
-    },
-    `/collections/${mapping.slug}`,
-    query,
-    { empty: !catalog.error && catalog.total === 0 },
-  );
-}
-
-export const revalidate = 3600;
-
-const CategoryPage = async (context: {
-  params: Promise<{ category: string }>;
-  searchParams: Promise<CatalogSearchParams>;
-}) => {
-  const params = await context.params;
-  const decodedCategory = decodeURIComponent(params.category);
-  const mapping = getCategoryBySlug(decodedCategory);
 
   if (!mapping) {
-    const normalized = decodedCategory.toLowerCase().trim();
-    const match = CATEGORY_MAPPINGS.find(
-      (c) =>
-        c.label.toLowerCase() === normalized ||
-        c.slug.replace(/-/g, " ") === normalized ||
-        c.slug === normalized.replace(/\s+/g, "-"),
-    );
-    if (match) {
-      permanentRedirect(`/collections/${match.slug}`);
-    }
-    return notFound();
+    return <NotFound />;
   }
 
-  const query = catalogQuery(await context.searchParams, mapping.label);
-  const initialData = await getCatalogPage("/web/products", query.key);
+  if (loadedKey === query.key && !initialData.error && !catalogPageExists(query, initialData.total)) {
+    return <NotFound />;
+  }
+
   const productList = initialData.products;
-  if (!initialData.error && !catalogPageExists(query, initialData.total))
-    notFound();
   const categorySchema = collectionStructuredData({
     name: `${mapping.h1} in Sri Lanka`,
     description: mapping.description,
@@ -130,9 +94,7 @@ const CategoryPage = async (context: {
         }}
       />
 
-      {/* Page Header Hero */}
       <div className="relative w-full py-12 md:py-16 border-b border-glass-border overflow-hidden bg-surface">
-        {/* Subtle Ambient Glow */}
         <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,color-mix(in srgb, var(--color-accent) 8.0%, transparent),transparent_70%)]" />
 
         <div className="relative max-w-[1400px] mx-auto px-4 md:px-8">
@@ -141,10 +103,7 @@ const CategoryPage = async (context: {
               Home
             </Link>
             <span>/</span>
-            <Link
-              href="/collections/products"
-              className="hover:text-accent transition-colors"
-            >
+            <Link href="/collections/products" className="hover:text-accent transition-colors">
               Products
             </Link>
             <span>/</span>
@@ -161,22 +120,23 @@ const CategoryPage = async (context: {
         </div>
       </div>
 
-      {/* Product Grid & Filter Layout */}
       <div className="w-full py-4 md:py-8">
-        <Suspense fallback={null}>
-          <Products
-            key={query.key}
-            items={productList}
-            defaultCategory={mapping.label}
-            initialData={initialData}
-            initialKey={query.key}
-          />
-        </Suspense>
+        {loadedKey !== query.key ? (
+          <ComponentLoader />
+        ) : (
+          <Suspense fallback={null}>
+            <Products
+              key={query.key}
+              items={productList}
+              defaultCategory={mapping.label}
+              initialData={initialData}
+              initialKey={query.key}
+            />
+          </Suspense>
+        )}
       </div>
 
       <CollectionAdvice collection={mapping.slug} />
     </main>
   );
-};
-
-export default CategoryPage;
+}

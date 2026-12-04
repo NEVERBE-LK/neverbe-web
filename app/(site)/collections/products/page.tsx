@@ -1,99 +1,58 @@
-import { notFound } from "next/navigation";
+import React, { Suspense, useEffect, useState } from "react";
 import CollectionAdvice from "@/components/CollectionAdvice";
 import ShopByCategory from "@/components/ShopByCategory";
-import {
-  catalogPageExists,
-  catalogQuery,
-  type CatalogSearchParams,
-} from "@/utils/catalogQuery";
-import {
-  collectionMetadata,
-  collectionStructuredData,
-} from "@/utils/collectionSeo";
-import { getCatalogPage } from "@/actions/catalogPage";
+import { catalogPageExists, catalogQuery, catalogSearchParams } from "@/utils/catalogQuery";
+import { collectionStructuredData } from "@/utils/collectionSeo";
+import { getCatalogPage, type CatalogPageData } from "@/actions/catalogPage";
 import { serializeJsonLd } from "@/utils/seo";
-import React, { Suspense } from "react";
 import Products from "@/app/(site)/collections/products/components/Products";
 import ComponentLoader from "@/components/ComponentLoader";
-import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
+import { useSearchParams } from "@/src/compat/navigation";
+import { useDocumentHead } from "@/src/compat/seo";
+import NotFound from "@/app/not-found";
 
-export const revalidate = 3600;
-
-const baseMetadata: Metadata = {
-  title: "Buy Shoes Online Sri Lanka — Sizes & Prices | NEVERBE",
-  description:
-    "Shop shoes online in Sri Lanka. Compare sneakers, running shoes, slides and accessories by size and price in LKR. Cash on delivery available at NEVERBE.",
-  keywords: [
-    "buy shoes online sri lanka",
-    "buy clothing online sri lanka",
-    "sneakers colombo",
-    "mens shoes sri lanka",
-    "womens shoes sri lanka",
-    "mens clothing sri lanka",
-    "womens clothing sri lanka",
-    "running shoes sri lanka",
-    "activewear sri lanka",
-    "t-shirts sri lanka",
-    "sportswear sri lanka",
-    "gym wear sri lanka",
-    "slides sri lanka",
-    "accessories sri lanka",
-    "shoes under 5000",
-    "shoes under 10000",
-    "neverbe collection",
-  ],
-  alternates: { canonical: "https://neverbe.lk/collections/products" },
-  openGraph: {
-    title: "Buy Shoes Online Sri Lanka | NEVERBE",
-    description:
-      "Compare sneakers, running shoes, slides and accessories by size and price in LKR. Shop online with cash on delivery across Sri Lanka.",
-    url: "https://neverbe.lk/collections/products",
-    type: "website",
-    siteName: "Neverbe",
-    locale: "en_LK",
-    images: [
-      {
-        url: "/collections-og.png",
-        width: 1200,
-        height: 630,
-        alt: "Neverbe Collection - Shoes & Clothing",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Buy Shoes Online Sri Lanka | NEVERBE",
-    description:
-      "Compare shoes, sizes and prices in LKR. Cash on delivery across Sri Lanka.",
-    images: ["/collections-og.png"],
-  },
-  metadataBase: new URL("https://neverbe.lk"),
+const emptyCatalog: CatalogPageData = {
+  products: [],
+  total: 0,
+  error: false,
 };
 
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams: Promise<CatalogSearchParams>;
-}): Promise<Metadata> {
-  return collectionMetadata(
-    baseMetadata,
-    "/collections/products",
-    catalogQuery(await searchParams),
-  );
-}
+export default function ProductsPage() {
+  const searchParams = useSearchParams();
+  const query = catalogQuery(catalogSearchParams(searchParams));
 
-const Page = async ({
-  searchParams,
-}: {
-  searchParams: Promise<CatalogSearchParams>;
-}) => {
-  const query = catalogQuery(await searchParams);
-  const initialData = await getCatalogPage("/web/products", query.key);
+  useDocumentHead({
+    title: "Buy Shoes Online Sri Lanka — Sizes & Prices | NEVERBE",
+    description:
+      "Shop shoes online in Sri Lanka. Compare sneakers, running shoes, slides and accessories by size and price in LKR. Cash on delivery available at NEVERBE.",
+  });
+
+  const [initialData, setInitialData] = useState<CatalogPageData>(emptyCatalog);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getCatalogPage("/web/products", query.key)
+      .then((res) => {
+        if (!active) return;
+        setInitialData(res);
+        setLoadedKey(query.key);
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoadedKey(query.key);
+      });
+    return () => {
+      active = false;
+    };
+  }, [query.key]);
+
+  if (loadedKey === query.key && !initialData.error && !catalogPageExists(query, initialData.total)) {
+    return <NotFound />;
+  }
+
   const productList = initialData.products;
-  if (!initialData.error && !catalogPageExists(query, initialData.total))
-    notFound();
-
   const productListingSchema = collectionStructuredData({
     name: "Shop shoes online in Sri Lanka",
     description:
@@ -114,7 +73,6 @@ const Page = async ({
 
       {/* Page Header Hero */}
       <div className="relative w-full py-12 md:py-16 border-b border-glass-border overflow-hidden bg-surface">
-        {/* Subtle Ambient Glow */}
         <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,color-mix(in srgb, var(--color-accent) 8.0%, transparent),transparent_70%)]" />
 
         <div className="relative max-w-[1400px] mx-auto px-4 md:px-8">
@@ -141,19 +99,21 @@ const Page = async ({
 
       {/* Product Grid & Filter Layout */}
       <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-10 md:py-16">
-        <Suspense fallback={<ComponentLoader />}>
-          <Products
-            key={query.key}
-            items={productList}
-            initialData={initialData}
-            initialKey={query.key}
-          />
-        </Suspense>
+        {loadedKey !== query.key ? (
+          <ComponentLoader />
+        ) : (
+          <Suspense fallback={<ComponentLoader />}>
+            <Products
+              key={query.key}
+              items={productList}
+              initialData={initialData}
+              initialKey={query.key}
+            />
+          </Suspense>
+        )}
       </div>
 
       <CollectionAdvice collection="products" />
     </main>
   );
-};
-
-export default Page;
+}

@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /api/og/
+Disallow: /bag
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /admin
+Disallow: /api/
+Disallow: /ebill
+Disallow: /search
+
+Sitemap: https://neverbe.lk/sitemap.xml
+Host: https://neverbe.lk

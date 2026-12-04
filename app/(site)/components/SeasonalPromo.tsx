@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Carousel, Typography } from "antd";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 
 const { Text } = Typography;
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { ArrowUpRight } from "lucide-react";
 
 export default function ProductsHeader() {

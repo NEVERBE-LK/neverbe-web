@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { ArrowUpRight,Package,MapPin,Settings,Heart } from "lucide-react";
 export default function ProfileOverview({user,ordersCount,setActiveTab}:{user:{displayName?:string|null;memberSince?:string|Date;isAnonymous?:boolean};ordersCount:number;setActiveTab:(tab:string)=>void}) {
  const tiles=[{id:"orders",title:"Your orders",description:`${ordersCount} ${ordersCount===1?"order":"orders"} in your history. Check the latest updates.`,icon:Package},{id:"addresses",title:"Saved addresses",description:"Your favourite delivery spots. Ready for your next order.",icon:MapPin},{id:"details",title:"Personal details",description:"Keep your profile and account security up to date.",icon:Settings}];

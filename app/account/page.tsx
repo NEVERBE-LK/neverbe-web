@@ -1,8 +1,8 @@
 "use client";
 import Spinner from "@/components/Spinner";
 import { useEffect,useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/src/compat/Link";
+import { useRouter } from "@/src/compat/navigation";
 import { useDispatch,useSelector } from "react-redux";
 import { onAuthStateChanged,GoogleAuthProvider,linkWithPopup,signOut } from "firebase/auth";
 import { LayoutGrid,Package,MapPin,Star,Settings,LogOut,ArrowUpRight } from "lucide-react";

@@ -1,8 +1,8 @@
 "use client";
 import { formatVariantName } from "@/utils/formatting";
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Image from "@/src/compat/Image";
+import Link from "@/src/compat/Link";
 import { useDispatch,useSelector } from "react-redux";
 import { ArrowRight, Minus, Plus, Trash2, LockKeyhole, ShoppingBag } from "lucide-react";
 import type { AppDispatch,RootState } from "@/redux/store";

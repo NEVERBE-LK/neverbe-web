@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import Link from "@/src/compat/Link";
+import Image from "@/src/compat/Image";
 import BrandLogo from "./BrandLogo";
 import ThemeToggle from "./ThemeToggle";
 export default function AuthShell({title,description,children}:{title:string;description:string;children:ReactNode}) {

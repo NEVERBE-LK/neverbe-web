@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { FEATURED_COLLECTION_SLUGS, getCategoryBySlug } from "@/utils/categorySlug";
 
 /** Server-rendered links remain available without opening a menu or filter. */

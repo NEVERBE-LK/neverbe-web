@@ -2,9 +2,10 @@
 import { formatVariantName } from "@/utils/formatting";
 
 import React, { useState, useEffect, useMemo } from "react";
-import Image from "next/image";
+import Image from "@/src/compat/Image";
+import { getEnvVar } from "@/src/compat/env";
 import { useDispatch, useSelector } from "react-redux";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/src/compat/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoCheckmark, IoChevronForward } from "react-icons/io5";
 import { FaWhatsapp, FaTruckFast, FaArrowRotateLeft } from "react-icons/fa6";
@@ -76,7 +77,7 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
   const dispatch: AppDispatch = useDispatch();
   const router = useRouter();
   const bagItems = useSelector((state: RootState) => state.bag.bag);
-  const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+  const WHATSAPP_NUMBER = getEnvVar("NEXT_PUBLIC_WHATSAPP_NUMBER");
 
   const getBagQty = (productId: string, variantId: string, size: string) => {
     return (

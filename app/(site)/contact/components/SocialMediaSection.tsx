@@ -1,12 +1,13 @@
 "use client";
 import React from "react";
 import { FaFacebookF, FaInstagram, FaTiktok, FaWhatsapp } from "react-icons/fa";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { socialMedia } from "@/constants";
 import { Row, Col } from "antd";
+import { getEnvVar } from "@/src/compat/env";
 
 const SocialMediaSection = () => {
-  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+  const whatsappNumber = getEnvVar("NEXT_PUBLIC_WHATSAPP_NUMBER");
   const message = encodeURIComponent(
     "Hello Neverbe, I’d like to get in touch.",
   );

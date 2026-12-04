@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { ArrowUpRight } from "lucide-react";
 import ItemCard from "./ItemCard";
 import type { Product } from "@/interfaces/Product";

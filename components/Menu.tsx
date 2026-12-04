@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/src/compat/Link";
 import { Drawer } from "antd";
 import { ArrowUpRight, X, UserRound, Heart, MapPin } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";

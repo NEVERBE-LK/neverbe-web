@@ -1,108 +1,67 @@
-import { notFound } from "next/navigation";
+import React, { Suspense, useEffect, useState } from "react";
 import CollectionAdvice from "@/components/CollectionAdvice";
-import {
-  catalogPageExists,
-  catalogQuery,
-  type CatalogSearchParams,
-} from "@/utils/catalogQuery";
-import {
-  collectionMetadata,
-  collectionStructuredData,
-} from "@/utils/collectionSeo";
-import { getCatalogPage } from "@/actions/catalogPage";
+import { catalogPageExists, catalogQuery, catalogSearchParams } from "@/utils/catalogQuery";
+import { collectionStructuredData } from "@/utils/collectionSeo";
+import { getCatalogPage, type CatalogPageData } from "@/actions/catalogPage";
 import { serializeJsonLd } from "@/utils/seo";
-import React, { Suspense } from "react";
-import {
-  getActivePromotions,
-  getActiveCoupons,
-} from "@/actions/promotionAction";
+import { getActivePromotions, getActiveCoupons } from "@/actions/promotionAction";
 import CouponCard from "./components/CouponCard";
 import Products from "../products/components/Products";
 import CampaignCarousel from "./components/CampaignCarousel";
 import ComponentLoader from "@/components/ComponentLoader";
-import Image from "next/image";
-import Link from "next/link";
-import { Metadata } from "next";
-import { Button } from "antd";
+import Link from "@/src/compat/Link";
+import { useSearchParams } from "@/src/compat/navigation";
+import NotFound from "@/app/not-found";
+import { useDocumentHead } from "@/src/compat/seo";
 
-const baseMetadata: Metadata = {
-  title: "Exclusive Deals, Coupons & Promotions | Neverbe Sri Lanka",
-  description:
-    "Unlock exclusive promotions, seasonal coupons and markdown deals at Neverbe. Best discounts on sneakers, clothing & apparel in Sri Lanka. Cash on Delivery available.",
-  alternates: { canonical: "https://neverbe.lk/collections/offers" },
-  keywords: [
-    "shoe deals sri lanka",
-    "clothing deals sri lanka",
-    "discount sneakers colombo",
-    "apparel sale sri lanka",
-    "coupon codes sri lanka",
-    "neverbe promotions",
-    "footwear sale sri lanka",
-    "clothing sale sri lanka",
-    "markdown deals shoes",
-  ],
-  openGraph: {
-    title: "Deals & Promotions | Neverbe Sri Lanka",
-    description:
-      "Exclusive promotions, coupons and markdown deals on sneakers, clothing & apparel in Sri Lanka.",
-    url: "https://neverbe.lk/collections/offers",
-    type: "website",
-    siteName: "Neverbe",
-    locale: "en_LK",
-    images: [
-      {
-        url: "/offers-og.png",
-        width: 1200,
-        height: 630,
-        alt: "Neverbe Offers & Deals - Shoes & Clothing",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Deals & Promotions | Neverbe",
-    description:
-      "Exclusive coupons & markdown deals on sneakers & clothing in Sri Lanka.",
-    images: ["/offers-og.png"],
-  },
+const emptyCatalog: CatalogPageData = {
+  products: [],
+  total: 0,
+  error: false,
 };
 
-export const revalidate = 600;
+export default function OffersPage() {
+  const searchParams = useSearchParams();
+  const query = catalogQuery(catalogSearchParams(searchParams));
 
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams: Promise<CatalogSearchParams>;
-}): Promise<Metadata> {
-  return collectionMetadata(
-    baseMetadata,
-    "/collections/offers",
-    catalogQuery(await searchParams),
-  );
-}
+  useDocumentHead({
+    title: "Exclusive Deals, Coupons & Promotions | Neverbe Sri Lanka",
+    description:
+      "Unlock exclusive promotions, seasonal coupons and markdown deals at Neverbe.",
+  });
 
-const OffersPage = async ({
-  searchParams,
-}: {
-  searchParams: Promise<CatalogSearchParams>;
-}) => {
-  const query = catalogQuery(await searchParams);
-  const [promotions, coupons, initialData] = await Promise.all([
-    getActivePromotions(),
-    getActiveCoupons(),
-    getCatalogPage("/web/products/deals", query.key),
-  ]);
-  const bannerPromotions = promotions.filter(
-    (p: any) => p.bannerUrl && p.isActive,
-  );
+  const [promotions, setPromotions] = useState<any[]>([]);
+  const [coupons, setCoupons] = useState<any[]>([]);
+  const [initialData, setInitialData] = useState<CatalogPageData>(emptyCatalog);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      getActivePromotions().catch(() => []),
+      getActiveCoupons().catch(() => []),
+      getCatalogPage("/web/products/deals", query.key).catch(() => emptyCatalog),
+    ]).then(([promos, cpns, deals]) => {
+      if (!active) return;
+      setPromotions(promos);
+      setCoupons(cpns);
+      setInitialData(deals);
+      setLoadedKey(query.key);
+    });
+    return () => {
+      active = false;
+    };
+  }, [query.key]);
+
+  if (loadedKey === query.key && !initialData.error && !catalogPageExists(query, initialData.total)) {
+    return <NotFound />;
+  }
+
+  const bannerPromotions = promotions.filter((p: any) => p.bannerUrl && p.isActive);
   const dealsList = initialData.products;
-  if (!initialData.error && !catalogPageExists(query, initialData.total))
-    notFound();
-
   const offersSchema = collectionStructuredData({
     name: "Offers & deals in Sri Lanka",
-    description:
-      "Browse current product markdowns, promotions and coupons at NEVERBE.",
+    description: "Browse current product markdowns, promotions and coupons at NEVERBE.",
     path: "/collections/offers",
     query,
     items: dealsList,
@@ -115,7 +74,6 @@ const OffersPage = async ({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(offersSchema) }}
       />
 
-      {/* Hero Header */}
       <div className="bg-surface border-b border-glass-border pt-16 pb-6 md:pt-20 md:pb-8">
         <div className="max-w-[1400px] mx-auto px-4 md:px-8">
           <nav className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted mb-3">
@@ -137,12 +95,10 @@ const OffersPage = async ({
       </div>
 
       <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-8 md:py-12 space-y-12">
-        {/* Campaign Hero Banner */}
         <section>
           <CampaignCarousel promotions={bannerPromotions} />
         </section>
 
-        {/* Active Promotions */}
         {promotions.length > 0 && (
           <section>
             <h2 className="font-display font-black text-2xl uppercase tracking-tight text-primary mb-6">
@@ -182,7 +138,6 @@ const OffersPage = async ({
           </section>
         )}
 
-        {/* Active Coupons */}
         {coupons.length > 0 && (
           <section>
             <h2 className="font-display font-black text-2xl uppercase tracking-tight text-primary mb-6">
@@ -196,7 +151,6 @@ const OffersPage = async ({
           </section>
         )}
 
-        {/* Markdown Deals */}
         <section>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
@@ -214,21 +168,23 @@ const OffersPage = async ({
               View Bundle Deals →
             </Link>
           </div>
-          <Suspense fallback={<ComponentLoader />}>
-            <Products
-              key={query.key}
-              items={dealsList}
-              apiEndpoint="/web/products/deals"
-              initialData={initialData}
-              initialKey={query.key}
-            />
-          </Suspense>
+          {loadedKey !== query.key ? (
+            <ComponentLoader />
+          ) : (
+            <Suspense fallback={<ComponentLoader />}>
+              <Products
+                key={query.key}
+                items={dealsList}
+                apiEndpoint="/web/products/deals"
+                initialData={initialData}
+                initialKey={query.key}
+              />
+            </Suspense>
+          )}
         </section>
       </div>
 
       <CollectionAdvice collection="offers" />
     </main>
   );
-};
-
-export default OffersPage;
+}

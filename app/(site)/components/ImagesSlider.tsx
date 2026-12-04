@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import Image from "@/src/compat/Image";
 import { Slide } from "@/interfaces/Slide";
 import { Carousel } from "antd";
 import { forwardRef } from "react";
