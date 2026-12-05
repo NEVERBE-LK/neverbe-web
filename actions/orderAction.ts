@@ -124,20 +124,6 @@ export const verifyOTP = async (phoneNumber: string, otp: string) => {
   return response.data;
 };
 
-/**
- * Send Notifications for COD
- */
-export const sendCODOrderNotifications = async (orderId: string) => {
-  const response = await axiosInstance.get(
-    `/web/orders/${encodeURIComponent(orderId.trim())}/cod/notifications`,
-    {
-      headers: guestHeaders(),
-    },
-  );
-
-  return response.data;
-};
-
 export const getOrderById = async (orderId: string) => {
   const res = await axiosInstance.get(
     `/web/orders/${encodeURIComponent(orderId.trim())}`,

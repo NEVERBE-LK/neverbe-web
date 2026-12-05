@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "@/src/compat/navigation";
 import toast from "react-hot-toast";
@@ -13,7 +13,6 @@ import {
   initiatePayHerePayment,
   requestOTP,
   verifyOTP,
-  sendCODOrderNotifications,
   generateServerOrderId,
 } from "@/actions/orderAction";
 import {
@@ -146,6 +145,8 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeOrderId, setActiveOrderId] = useState<string>("");
+  const isSubmittingRef = useRef(false);
+  const isVerifyingRef = useRef(false);
 
   // OTP state for COD
   const [otpState, setOtpState] = useState<OTPState>({
@@ -375,6 +376,8 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
    */
   const processPayment = useCallback(
     async (orderData: Order, customer: Customer) => {
+      if (isSubmittingRef.current) return;
+      isSubmittingRef.current = true;
       setIsProcessing(true);
       setError(null);
 
@@ -427,6 +430,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         setError(serverMessage || err.message || "Payment failed");
         toast.error(serverMessage || "Payment failed. Please try again.");
       } finally {
+        isSubmittingRef.current = false;
         setIsProcessing(false);
       }
     },
@@ -438,7 +442,8 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
    */
   const handleOTPVerification = useCallback(
     async (otp: string) => {
-      if (!otpState.pendingOrder) return;
+      if (!otpState.pendingOrder || isVerifyingRef.current) return;
+      isVerifyingRef.current = true;
 
       setOtpState((prev) => ({ ...prev, isVerifying: true }));
 
@@ -452,7 +457,6 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         };
 
         await addNewOrder(pendingOrderWithRisk);
-        await sendCODOrderNotifications(pendingOrderWithRisk.orderId!);
 
         dispatch(clearBag());
 
@@ -474,6 +478,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         const serverMessage = err.response?.data?.message;
         toast.error(serverMessage || err.message || "Invalid OTP");
       } finally {
+        isVerifyingRef.current = false;
         setOtpState((prev) => ({ ...prev, isVerifying: false }));
       }
     },
