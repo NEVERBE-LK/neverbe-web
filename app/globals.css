@@ -78,16 +78,18 @@ body {
   padding: 0;
 }
 
-/* Link reset - zero specificity wrapper so button and component classes always win */
-a {
-  text-decoration: none;
-}
-:where(
-  a:not([class*="commerce-"]):not([class*="sport-"]):not([class*="btn"]):not(
-      [class*="button"]
-    ):not([role="button"])
-) {
-  color: inherit;
+@layer base {
+  /* Link reset - inside @layer base so Tailwind @layer utilities always win */
+  a {
+    text-decoration: none;
+  }
+  :where(
+    a:not([class*="commerce-"]):not([class*="sport-"]):not([class*="btn"]):not(
+        [class*="button"]
+      ):not([role="button"])
+  ) {
+    color: inherit;
+  }
 }
 
 /* Eliminate all text glow and text-shadows globally */

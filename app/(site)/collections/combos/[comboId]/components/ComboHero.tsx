@@ -736,7 +736,7 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
               type="primary"
               onClick={handleAddToBag}
               disabled={!allSelectionsValid}
-              className="w-full py-5 h-auto bg-dark text-inverse rounded-full font-display font-black uppercase tracking-widest text-xs hover:bg-accent hover:text-dark transition-all active:scale-95 disabled:bg-surface-3 disabled:text-muted disabled:cursor-not-allowed border-none"
+              className="w-full py-5 h-auto bg-dark text-inverse rounded-full font-display font-black uppercase tracking-widest text-xs hover:bg-accent hover:text-accent-text transition-all active:scale-95 disabled:bg-surface-3 disabled:text-muted disabled:cursor-not-allowed border-none"
             >
               {allSelectionsValid ? "Add Bundle to Bag" : "Complete Selection"}
             </Button>

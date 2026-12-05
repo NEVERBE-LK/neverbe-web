@@ -194,7 +194,7 @@ const PromotionBanner: React.FC<PromotionBannerProps> = ({
               <>
                 <span>{promo.message}</span>
                 {promo.savings && (
-                  <span className="bg-accent text-dark px-3 py-0.5 font-black tracking-tighter ml-2 shadow-custom">
+                  <span className="bg-accent text-accent-text px-3 py-0.5 font-black tracking-tighter ml-2 shadow-custom">
                     SAVE RS. {promo.savings.toLocaleString()}
                   </span>
                 )}
@@ -232,7 +232,7 @@ const PromotionBanner: React.FC<PromotionBannerProps> = ({
 
             <div className="flex-1 text-center md:text-left">
               <div className="flex flex-col md:flex-row items-center md:items-start gap-4 mb-4">
-                <span className="text-[10px] font-black uppercase tracking-[0.25em] bg-accent text-dark px-3 py-1 shadow-custom">
+                <span className="text-[10px] font-black uppercase tracking-[0.25em] bg-accent text-accent-text px-3 py-1 shadow-custom">
                   Active Offer
                 </span>
                 <h3 className="text-3xl font-display font-black uppercase tracking-tighter text-primary-dark">
@@ -256,7 +256,7 @@ const PromotionBanner: React.FC<PromotionBannerProps> = ({
 
             <Link
               href="/checkout"
-              className="group flex items-center justify-between px-10 py-5 bg-dark text-inverse rounded-full font-black text-sm uppercase tracking-widest transition-all hover:bg-accent hover:text-dark hover:shadow-hover active:scale-95 whitespace-nowrap"
+              className="group flex items-center justify-between px-10 py-5 bg-dark text-inverse rounded-full font-black text-sm uppercase tracking-widest transition-all hover:bg-accent hover:text-accent-text hover:shadow-hover active:scale-95 whitespace-nowrap"
             >
               Get Saving
               <IoArrowForward

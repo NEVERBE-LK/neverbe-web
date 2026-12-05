@@ -127,7 +127,7 @@ export default function SuccessPageClient({ order }: { order: Order }) {
           <div className="flex justify-center w-full">
             <Link
               href="/collections/products"
-              className="w-full max-w-xs py-3.5 px-6 bg-accent text-inverse font-black uppercase tracking-widest text-xs rounded-full flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-lg"
+              className="w-full max-w-xs py-3.5 px-6 bg-accent text-accent-text font-black uppercase tracking-widest text-xs rounded-full flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-lg"
             >
               <span>Continue Shopping</span>
               <IoArrowForward size={16} />
