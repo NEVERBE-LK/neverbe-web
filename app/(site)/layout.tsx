@@ -1,6 +1,7 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, Suspense, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import GlobalProvider from "@/app/(site)/components/GlobalProvider";
+import ComponentLoader from "@/components/ComponentLoader";
 import { getSeason } from "@/utils/getSeason";
 import {
   getNavigationConfig,
@@ -44,7 +45,9 @@ export default function SiteLayout({ children }: { children?: ReactNode }) {
       footerNav={navConfig.footerNav}
       socialLinks={navConfig.socialLinks}
     >
-      {children ?? <Outlet />}
+      <Suspense fallback={<ComponentLoader />}>
+        {children ?? <Outlet />}
+      </Suspense>
     </GlobalProvider>
   );
 }

@@ -46,8 +46,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
-      <Suspense fallback={<ComponentLoader />}>
-        <Routes>
+      <Routes>
         <Route element={<SiteLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/aboutUs" element={<AboutUsPage />} />
@@ -110,11 +109,24 @@ export default function App() {
           path="/account/register"
           element={<Navigate to="/" replace />}
         />
-        <Route path="/ebill/:orderId" element={<EBillPage />} />
-        <Route path="/maintenance" element={<MaintenancePage />} />
+        <Route
+          path="/ebill/:orderId"
+          element={
+            <Suspense fallback={<ComponentLoader fullScreen />}>
+              <EBillPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/maintenance"
+          element={
+            <Suspense fallback={<ComponentLoader fullScreen />}>
+              <MaintenancePage />
+            </Suspense>
+          }
+        />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-      </Suspense>
     </>
   );
 }

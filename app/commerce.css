@@ -1468,7 +1468,9 @@ button.commerce-primary:disabled {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: color-mix(in srgb, var(--v2-bg-void) 85%, transparent);
+  background: color-mix(in srgb, var(--v2-bg-void) 60%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 .commerce-primary .commerce-spinner {
   width: 20px;

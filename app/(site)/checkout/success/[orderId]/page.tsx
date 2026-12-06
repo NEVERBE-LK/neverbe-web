@@ -50,11 +50,7 @@ export default function CheckoutSuccessPage() {
   }, [orderId]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-void">
-        <ComponentLoader />
-      </div>
-    );
+    return <ComponentLoader fullScreen />;
   }
 
   if (failed || !order) {
