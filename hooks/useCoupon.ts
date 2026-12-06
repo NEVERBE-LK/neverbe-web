@@ -264,13 +264,16 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
           dispatch(removeCoupon());
         }
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Coupon validation error:", error);
+      const isRateLimited = error?.response?.status === 429 || error?.isRateLimited;
       setCouponState((prev) => ({
         ...prev,
         isValidating: false,
         discount: 0,
-        message: "Failed to validate coupon. Please try again.",
+        message: isRateLimited
+          ? error?.rateLimitMessage || error?.response?.data?.message || error?.message
+          : "Failed to validate coupon. Please try again.",
         messageType: "error",
         couponDetails: null,
       }));

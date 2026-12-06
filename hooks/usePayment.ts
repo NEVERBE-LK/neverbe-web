@@ -425,7 +425,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         }
       } catch (err: any) {
         console.error("Payment Error:", err);
-        const serverMessage = err.response?.data?.message;
+        const serverMessage = err.rateLimitMessage || err.response?.data?.message;
         setError(serverMessage || err.message || "Payment failed");
         toast.error(serverMessage || "Payment failed. Please try again.");
       } finally {
@@ -474,7 +474,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         }
       } catch (err: any) {
         console.error("OTP Verification Error:", err);
-        const serverMessage = err.response?.data?.message;
+        const serverMessage = err.rateLimitMessage || err.response?.data?.message;
         toast.error(serverMessage || err.message || "Invalid OTP");
       } finally {
         isVerifyingRef.current = false;
@@ -509,7 +509,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         toast.success("OTP sent successfully!");
       } catch (err: any) {
         console.error("OTP Resend Error:", err);
-        const serverMessage = err.response?.data?.message;
+        const serverMessage = err.rateLimitMessage || err.response?.data?.message;
         toast.error(serverMessage || err.message || "Failed to resend OTP");
       } finally {
         setOtpState((prev) => ({ ...prev, isResending: false }));
@@ -539,7 +539,11 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
       );
     } catch (err: any) {
       console.error("Delivery fee prepayment launch error:", err);
-      toast.error("Failed to launch delivery fee prepayment. Please try again.");
+      const message =
+        err?.response?.status === 429 || err?.isRateLimited
+          ? err?.rateLimitMessage || err?.response?.data?.message || err?.message
+          : "Failed to launch delivery fee prepayment. Please try again.";
+      toast.error(message);
     }
   }, []);
 

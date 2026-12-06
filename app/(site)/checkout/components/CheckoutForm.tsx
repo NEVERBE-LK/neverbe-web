@@ -454,7 +454,11 @@ const CheckoutForm = () => {
         toast.error("Please fill in all required contact and shipping fields.");
       } else {
         console.error("Payment Submission Error:", err);
-        toast.error("Failed to process order. Please try again.");
+        const message =
+          err?.response?.status === 429 || err?.isRateLimited
+            ? err?.rateLimitMessage || err?.response?.data?.message || err?.message
+            : "Failed to process order. Please try again.";
+        toast.error(message);
       }
     }
   };
