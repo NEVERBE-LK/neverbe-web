@@ -51,11 +51,7 @@ export default function ProductDetailPage() {
   });
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-void">
-        <ComponentLoader />
-      </div>
-    );
+    return <ComponentLoader fullScreen />;
   }
 
   if (!item) return <NotFound />;

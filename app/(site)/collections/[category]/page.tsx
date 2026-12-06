@@ -124,7 +124,7 @@ export default function CategoryPage() {
         {loadedKey !== query.key ? (
           <ComponentLoader />
         ) : (
-          <Suspense fallback={null}>
+          <Suspense fallback={<ComponentLoader />}>
             <Products
               key={query.key}
               items={productList}

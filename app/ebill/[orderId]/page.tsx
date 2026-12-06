@@ -55,11 +55,7 @@ export default function EBillPage() {
   }, [orderId]);
 
   if (state.loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-surface">
-        <ComponentLoader />
-      </div>
-    );
+    return <ComponentLoader fullScreen />;
   }
 
   if (state.expired) {
