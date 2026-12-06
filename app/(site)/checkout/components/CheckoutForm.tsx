@@ -435,7 +435,7 @@ const CheckoutForm = () => {
           appliedPromotionId: promotionIds[0] || null,
           appliedPromotionIds: promotionIds,
         },
-        values.delivery_instructions,
+        undefined,
         currentRisk?.isHighRisk
           ? {
               riskStatus: "HIGH_RISK",
@@ -445,6 +445,7 @@ const CheckoutForm = () => {
               ipqsReasons: currentRisk.reasons,
             }
           : undefined,
+        values.delivery_instructions,
       );
 
       await processPayment(newOrder, orderCustomer);

@@ -11,6 +11,7 @@ import {
   addNewOrder,
   initiateKOKOPayment,
   initiatePayHerePayment,
+  processDeliveryFeePrepayment as initiatePayHerePrepaidShipping,
   requestOTP,
   verifyOTP,
   generateServerOrderId,
@@ -89,6 +90,7 @@ interface UsePaymentReturn {
       ipqsLineType?: string;
       ipqsReasons?: string[];
     },
+    deliveryInstructions?: string,
   ) => Order;
 
   // Payment processing
@@ -210,6 +212,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         ipqsLineType?: string;
         ipqsReasons?: string[];
       },
+      deliveryInstructions?: string,
     ): Order => {
       const finalOrderId = customOrderId || activeOrderId || "PENDING";
       return {
@@ -217,6 +220,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         paymentId: "",
         userId: userId || getGuestId() || "guest",
         customer,
+        deliveryInstructions: deliveryInstructions?.trim() || undefined,
         items: bagItems as any,
         total: totals.total,
         paymentMethod: options.paymentMethodName,
@@ -230,8 +234,9 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
           totals.shippingFee,
         ),
         paymentStatus: "Pending",
-        status: "Processing",
-        from: getDeviceSystem(),
+        status: "Pending",
+        from: "Website",
+        sourceName: getDeviceSystem(),
         discount:
           totals.itemDiscount + totals.couponDiscount + totals.promotionDiscount,
         couponCode: couponCode || undefined,
@@ -305,20 +310,14 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
    */
   const processDeliveryFeePrepayment = async (order: Order, customer: Customer) => {
     const [firstName, ...lastNameParts] = customer.name.split(" ");
-    const payload = {
-      orderId: `${order.orderId}-FEE`,
-      amount: (order.shippingFee || 450).toFixed(2),
+    return initiatePayHerePrepaidShipping(order, {
       firstName,
       lastName: lastNameParts.join(" ") || firstName,
       email: customer.email,
       phone: customer.phone,
       address: customer.address,
       city: customer.city,
-      items: `Prepaid Delivery Fee for Order #${order.orderId}`,
-    };
-
-    const payherePayload = await initiatePayHerePayment(payload);
-    return payherePayload;
+    });
   };
 
   /**

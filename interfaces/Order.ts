@@ -15,7 +15,13 @@ export interface Order {
   shippingFee?: number;
   transactionFeeCharge?: number;
   total?: number;
+  paidAmount?: number;
+  refundedAmount?: number;
+  netTotal?: number;
+  balanceDue?: number;
   from: string;
+  sourceName?: string;
+  deliveryInstructions?: string;
   userId?: string;
 
   couponCode?: string;
@@ -35,6 +41,9 @@ export interface Order {
   ipqsReasons?: string[];
   deliveryFeePrepaid?: boolean;
   deliveryFeeTxnId?: string;
+  returns?: any[];
+  creditNotes?: any[];
+  exchanges?: any[];
 
   createdAt: string | Date;
   updatedAt: string | Date;

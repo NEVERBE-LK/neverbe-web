@@ -40,6 +40,13 @@ const EBillDownloadButton: React.FC<EBillDownloadButtonProps> = ({ order }) => {
       couponDiscount,
       promotionDiscount,
       total: backendTotal,
+      paidAmount,
+      refundedAmount,
+      balanceDue,
+      netTotal,
+      courier,
+      trackingNumber,
+      deliveryFeePrepaid,
     } = order;
 
     try {
@@ -177,11 +184,37 @@ const EBillDownloadButton: React.FC<EBillDownloadButtonProps> = ({ order }) => {
       yOrder += 8;
       doc.setFontSize(8);
       doc.setTextColor(printPalette.muted);
+      doc.text("FULFILLMENT STATUS", 196, yOrder, { align: "right" });
+      yOrder += 4.5;
+      doc.setFontSize(9);
+      doc.setTextColor(printPalette.ink);
+      doc.text((status || "PENDING").toUpperCase(), 196, yOrder, { align: "right" });
+
+      yOrder += 8;
+      doc.setFontSize(8);
+      doc.setTextColor(printPalette.muted);
       doc.text("PAYMENT STATUS", 196, yOrder, { align: "right" });
       yOrder += 4.5;
       doc.setFontSize(9);
-      doc.setTextColor(printPalette.accent); // emerald-700
+      doc.setTextColor(
+        (paymentStatus || "").toLowerCase() === "paid"
+          ? printPalette.accent
+          : printPalette.ink,
+      );
       doc.text(paymentStatus || "PENDING", 196, yOrder, { align: "right" });
+
+      if (courier || trackingNumber) {
+        yOrder += 8;
+        doc.setFontSize(8);
+        doc.setTextColor(printPalette.muted);
+        doc.text("COURIER / TRACKING", 196, yOrder, { align: "right" });
+        yOrder += 4.5;
+        doc.setFontSize(8.5);
+        doc.setTextColor(printPalette.ink);
+        doc.text(`${courier || "Courier"}${trackingNumber ? ` • ${trackingNumber}` : ""}`, 196, yOrder, {
+          align: "right",
+        });
+      }
 
       const finalMetadataY = Math.max(y + 10, yShip + 10, yOrder + 10);
 
@@ -337,6 +370,43 @@ const EBillDownloadButton: React.FC<EBillDownloadButtonProps> = ({ order }) => {
       doc.text(`Rs ${grandTotal.toLocaleString()}`, valueX, currentY, {
         align: "right",
       });
+
+      if (deliveryFeePrepaid && shippingFee) {
+        currentY += 6;
+        doc.setFontSize(8.5);
+        doc.setTextColor(printPalette.accent);
+        doc.text("Prepaid Delivery Fee", summaryX, currentY);
+        doc.text(`-Rs ${shippingFee.toLocaleString()}`, valueX, currentY, { align: "right" });
+      }
+      if (paidAmount > 0) {
+        currentY += 6;
+        doc.setFontSize(8.5);
+        doc.setTextColor(printPalette.ink);
+        doc.text("Paid Amount", summaryX, currentY);
+        doc.text(`Rs ${paidAmount.toLocaleString()}`, valueX, currentY, { align: "right" });
+      }
+      if (refundedAmount > 0) {
+        currentY += 6;
+        doc.setFontSize(8.5);
+        doc.setTextColor(printPalette.error);
+        doc.text("Refunded Amount", summaryX, currentY);
+        doc.text(`-Rs ${refundedAmount.toLocaleString()}`, valueX, currentY, { align: "right" });
+      }
+      if (balanceDue > 0) {
+        currentY += 6;
+        doc.setFontSize(8.5);
+        doc.setTextColor(printPalette.ink);
+        doc.text("Balance Due", summaryX, currentY);
+        doc.text(`Rs ${balanceDue.toLocaleString()}`, valueX, currentY, { align: "right" });
+      }
+      if (netTotal !== undefined && netTotal !== grandTotal) {
+        currentY += 6;
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(printPalette.ink);
+        doc.text("Net Adjusted Total", summaryX, currentY);
+        doc.text(`Rs ${netTotal.toLocaleString()}`, valueX, currentY, { align: "right" });
+      }
 
       // 5. FOOTER
       doc.setFontSize(7);
