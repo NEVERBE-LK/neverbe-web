@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { AppDispatch, RootState } from "@/redux/store";
 import { clearBag } from "@/redux/bagSlice/bagSlice";
 import { BagItem } from "@/interfaces/BagItem";
-import { Customer, Order } from "@/interfaces";
+import { Customer, Order, WebCheckoutOrderPayload } from "@/interfaces";
 import {
   addNewOrder,
   initiateKOKOPayment,
@@ -17,11 +17,9 @@ import {
   generateServerOrderId,
 } from "@/actions/orderAction";
 import {
-  calculateFee,
   calculateShippingCost,
   calculateTotal,
   calculateTotalDiscount,
-  calculateTransactionFeeCharge,
 } from "@/utils/bagCalculations";
 import { getGuestId } from "@/utils/guestSession";
 
@@ -44,7 +42,7 @@ interface PaymentTotals {
 
 interface OTPState {
   showModal: boolean;
-  pendingOrder: Order | null;
+  pendingOrder: WebCheckoutOrderPayload | null;
   isVerifying: boolean;
   isResending: boolean;
   cooldown: number;
@@ -76,25 +74,13 @@ interface UsePaymentReturn {
   buildOrderPayload: (
     customer: Customer,
     bagItems: BagItem[],
-    totals: PaymentTotals,
     userId: string | null,
-    promotionData?: {
-      appliedPromotionId: string | null;
-      appliedPromotionIds: string[];
-    },
     customOrderId?: string,
-    riskData?: {
-      riskStatus?: "NORMAL" | "HIGH_RISK";
-      ipqsFraudScore?: number;
-      ipqsRiskLevel?: string;
-      ipqsLineType?: string;
-      ipqsReasons?: string[];
-    },
     deliveryInstructions?: string,
-  ) => Order;
+  ) => WebCheckoutOrderPayload;
 
   // Payment processing
-  processPayment: (order: Order, customer: Customer) => Promise<void>;
+  processPayment: (order: WebCheckoutOrderPayload, customer: Customer) => Promise<void>;
 
   // OTP handlers
   handleOTPVerification: (otp: string) => Promise<void>;
@@ -192,68 +178,40 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
   );
 
   /**
-   * Build order payload for submission using Server-Generated Order ID
+   * Build minimal checkout payload; prices, discounts, fees, totals, risk, and
+   * payment status are authoritatively resolved and enforced on the server.
    */
   const buildOrderPayload = useCallback(
     (
       customer: Customer,
       bagItems: BagItem[],
-      totals: PaymentTotals,
       userId: string | null,
-      promotionData?: {
-        appliedPromotionId: string | null;
-        appliedPromotionIds: string[];
-      },
       customOrderId?: string,
-      riskData?: {
-        riskStatus?: "NORMAL" | "HIGH_RISK";
-        ipqsFraudScore?: number;
-        ipqsRiskLevel?: string;
-        ipqsLineType?: string;
-        ipqsReasons?: string[];
-      },
       deliveryInstructions?: string,
-    ): Order => {
+    ): WebCheckoutOrderPayload => {
       const finalOrderId = customOrderId || activeOrderId || "PENDING";
       return {
         orderId: finalOrderId,
-        paymentId: "",
         userId: userId || getGuestId() || "guest",
         customer,
         deliveryInstructions: deliveryInstructions?.trim() || undefined,
-        items: bagItems as any,
-        total: totals.total,
+        items: bagItems.map((item) => ({
+          itemId: item.itemId,
+          variantId: item.variantId,
+          size: item.size,
+          quantity: item.quantity,
+          ...(item.isComboItem && item.comboId
+            ? { isComboItem: true, comboId: item.comboId }
+            : {}),
+        })),
         paymentMethod: options.paymentMethodName,
         paymentMethodId: options.paymentMethodId,
-        fee: totals.paymentFee,
-        shippingFee: totals.shippingFee,
-        transactionFeeCharge: calculateTransactionFeeCharge(
-          bagItems,
-          options.merchantFee || 0,
-          totals.paymentFee,
-          totals.shippingFee,
-        ),
-        paymentStatus: "Pending",
-        status: "Pending",
+        couponCode: couponCode || undefined,
         from: "Website",
         sourceName: getDeviceSystem(),
-        discount:
-          totals.itemDiscount + totals.couponDiscount + totals.promotionDiscount,
-        couponCode: couponCode || undefined,
-        couponDiscount: totals.couponDiscount,
-        promotionDiscount: totals.promotionDiscount,
-        appliedPromotionId: promotionData?.appliedPromotionId || undefined,
-        appliedPromotionIds: promotionData?.appliedPromotionIds,
-        riskStatus: riskData?.riskStatus || "NORMAL",
-        ipqsFraudScore: riskData?.ipqsFraudScore,
-        ipqsRiskLevel: riskData?.ipqsRiskLevel,
-        ipqsLineType: riskData?.ipqsLineType,
-        ipqsReasons: riskData?.ipqsReasons,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
       };
     },
-    [activeOrderId, options, couponCode],
+    [activeOrderId, options.paymentMethodName, options.paymentMethodId, couponCode],
   );
 
   /**
@@ -281,17 +239,12 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
   };
 
   /**
-   * Process PayHere Payment
+   * Process PayHere Payment (server resolves authoritative order total from DB)
    */
-  const processPayHere = async (order: Order, customer: Customer) => {
-    const amountFormatted = parseFloat((order.total ?? 0).toString())
-      .toLocaleString("en-US", { minimumFractionDigits: 2 })
-      .replace(/,/g, "");
-
+  const processPayHere = async (order: Order | WebCheckoutOrderPayload, customer: Customer) => {
     const [firstName, ...lastNameParts] = customer.name.split(" ");
     const payload = {
       orderId: order.orderId,
-      amount: amountFormatted,
       firstName,
       lastName: lastNameParts.join(" ") || firstName,
       email: customer.email,
@@ -306,7 +259,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
   };
 
   /**
-   * Process Prepaid Delivery Fee Payment (LKR 450) via PayHere for High-Risk COD Orders
+   * Process Prepaid Delivery Fee Payment via PayHere for High-Risk COD Orders
    */
   const processDeliveryFeePrepayment = async (order: Order, customer: Customer) => {
     const [firstName, ...lastNameParts] = customer.name.split(" ");
@@ -321,17 +274,12 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
   };
 
   /**
-   * Process KOKO Payment
+   * Process KOKO Payment (server resolves authoritative order total from DB)
    */
-  const processKOKO = async (order: Order, customer: Customer) => {
-    const amountFormatted = parseFloat((order.total ?? 0).toString())
-      .toLocaleString("en-US", { minimumFractionDigits: 2 })
-      .replace(/,/g, "");
-
+  const processKOKO = async (order: Order | WebCheckoutOrderPayload, customer: Customer) => {
     const [firstName, ...lastNameParts] = customer.name.split(" ");
     const payload = {
       orderId: order.orderId,
-      amount: amountFormatted,
       firstName,
       lastName: lastNameParts.join(" ") || firstName,
       email: customer.email,
@@ -345,7 +293,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
   /**
    * Process COD Payment - initiates OTP flow with Server Order ID
    */
-  const processCOD = async (order: Order, customer: Customer) => {
+  const processCOD = async (order: WebCheckoutOrderPayload, customer: Customer) => {
     await requestOTP(customer.phone);
 
     setOtpState({
@@ -371,21 +319,21 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
   };
 
   /**
-   * Main payment processor - fetches Server-Generated Order ID before processing
+   * Main payment processor - fetches Server-Generated Order ID, creates server-validated order, then launches gateway
    */
   const processPayment = useCallback(
-    async (orderData: Order, customer: Customer) => {
+    async (orderData: WebCheckoutOrderPayload, customer: Customer) => {
       if (isSubmittingRef.current) return;
       isSubmittingRef.current = true;
       setIsProcessing(true);
       setError(null);
 
       try {
-        // 1. Fetch Official Server Order ID with ERP Prefix (ORD-)
+        // 1. Fetch Official Server Order ID
         const serverOrderId = await generateServerOrderId();
         setActiveOrderId(serverOrderId);
 
-        const orderWithServerId: Order = {
+        const orderWithServerId: WebCheckoutOrderPayload = {
           ...orderData,
           orderId: serverOrderId,
         };
@@ -396,11 +344,12 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
           return;
         }
 
-        // 3. Handle PayHere / KOKO Gateways
+        // 3. Create authoritative server-validated order first, then initiate IPG using server DB total
         switch (options.paymentMethodId?.toUpperCase()) {
           case PAYMENT_METHOD_IDS.KOKO: {
-            const kokoResponse = await processKOKO(orderWithServerId, customer);
-            await addNewOrder(orderWithServerId);
+            const createRes = await addNewOrder(orderWithServerId);
+            const serverOrder: Order = createRes?.data || (orderWithServerId as any);
+            const kokoResponse = await processKOKO(serverOrder, customer);
             dispatch(clearBag());
             submitExternalForm(
               kokoResponse.actionUrl,
@@ -410,8 +359,9 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
           }
 
           case PAYMENT_METHOD_IDS.PAYHERE: {
-            const payhereResponse = await processPayHere(orderWithServerId, customer);
-            await addNewOrder(orderWithServerId);
+            const createRes = await addNewOrder(orderWithServerId);
+            const serverOrder: Order = createRes?.data || (orderWithServerId as any);
+            const payhereResponse = await processPayHere(serverOrder, customer);
             dispatch(clearBag());
             submitExternalForm(
               payhereResponse.actionUrl,
@@ -425,8 +375,11 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         }
       } catch (err: any) {
         console.error("Payment Error:", err);
-        const serverMessage = err.rateLimitMessage || err.response?.data?.message;
-        setError(serverMessage || err.message || "Payment failed");
+        const serverMessage =
+          err?.rateLimitMessage ||
+          err?.response?.data?.message ||
+          err?.response?.data?.error;
+        setError(serverMessage || err?.message || "Payment failed");
         toast.error(serverMessage || "Payment failed. Please try again.");
       } finally {
         isSubmittingRef.current = false;
@@ -449,33 +402,33 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
       try {
         await verifyOTP(otpState.pendingOrder.customer.phone, otp);
 
-        const isHighRisk = otpState.pendingOrder.riskStatus === "HIGH_RISK";
-        const pendingOrderWithRisk: Order = {
-          ...otpState.pendingOrder,
-          deliveryFeePrepaid: false,
-        };
-
-        await addNewOrder(pendingOrderWithRisk);
+        const createRes = await addNewOrder(otpState.pendingOrder);
+        const serverOrder: Order = createRes?.data || (otpState.pendingOrder as any);
+        const isHighRisk = serverOrder.riskStatus === "HIGH_RISK";
 
         dispatch(clearBag());
 
         if (isHighRisk) {
-          toast(`Order registered! Rs. ${pendingOrderWithRisk.shippingFee} Delivery Fee Prepayment is required for dispatch.`, {
+          toast(`Order registered! Rs. ${serverOrder.shippingFee} Delivery Fee Prepayment is required for dispatch.`, {
             duration: 6000,
             icon: 'ℹ️',
           });
+          setOtpState((prev) => ({ ...prev, showModal: false }));
           setPrepaidFeeState({
             showModal: true,
-            order: pendingOrderWithRisk,
+            order: serverOrder,
             isDismissed: false,
           });
         } else {
-          router.replace(`/checkout/success/${pendingOrderWithRisk.orderId}`);
+          router.replace(`/checkout/success/${serverOrder.orderId}`);
         }
       } catch (err: any) {
         console.error("OTP Verification Error:", err);
-        const serverMessage = err.rateLimitMessage || err.response?.data?.message;
-        toast.error(serverMessage || err.message || "Invalid OTP");
+        const serverMessage =
+          err?.rateLimitMessage ||
+          err?.response?.data?.message ||
+          err?.response?.data?.error;
+        toast.error(serverMessage || err?.message || "Invalid OTP");
       } finally {
         isVerifyingRef.current = false;
         setOtpState((prev) => ({ ...prev, isVerifying: false }));

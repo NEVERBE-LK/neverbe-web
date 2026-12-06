@@ -39,16 +39,21 @@ export const calculateTransactionFeeCharge = (
   merchantFeePercent: number,
   flatCustomerFee: number,
   shippingOverride?: number,
+  couponDiscount: number = 0,
+  promotionDiscount: number = 0,
 ) => {
   const shipping =
     shippingOverride !== undefined
       ? shippingOverride
       : calculateShippingCost(items);
-  const total =
+  const netItems = Math.max(
+    0,
     calculateTotal(items) -
-    calculateTotalDiscount(items) +
-    flatCustomerFee +
-    shipping;
+      calculateTotalDiscount(items) -
+      couponDiscount -
+      promotionDiscount,
+  );
+  const total = netItems + flatCustomerFee + shipping;
   const transactionFee = (total * (merchantFeePercent / 100)).toFixed(2);
   return parseFloat(transactionFee);
 };

@@ -553,4 +553,17 @@ test("discount colors: red for item discount, yellow for promotion", () => {
   assert.equal(pricing.getDiscountType(itemWithDiscount, activePromo), "promotion");
 });
 
+test("transaction fee calculation includes coupon and promotion discounts cleanly", () => {
+  const bagCalcs = loadTs("utils/bagCalculations.ts", {
+    "@/constants": { SHIPPING_FLAT_RATE_1: 380, SHIPPING_FLAT_RATE_2: 500 },
+  });
+  const items = [{ itemId: "ITM00008", variantId: "VA000019", size: "200ml", quantity: 1, price: 750, discount: 0 }];
+  // No coupon/promo: base = 750 + 425 = 1175; 3.5% customerFee = 41.13; total = 1216.13; 3.3% MDR = 40.13
+  assert.equal(bagCalcs.calculateTransactionFeeCharge(items, 3.3, 41.13, 425), 40.13);
+  // With 100 coupon + 50 promo: net = 600 + 425 = 1025; fee = 35.88; total = 1060.88; 3.3% MDR = 35.01
+  assert.equal(bagCalcs.calculateTransactionFeeCharge(items, 3.3, 35.88, 425, 100, 50), 35.01);
+});
+
+
+
 

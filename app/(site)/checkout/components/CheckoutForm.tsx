@@ -290,7 +290,6 @@ const CheckoutForm = () => {
   const {
     isProcessing,
     otpState,
-    calculateTotals,
     buildOrderPayload,
     processPayment,
     handleOTPVerification,
@@ -414,37 +413,19 @@ const CheckoutForm = () => {
             }),
       };
 
-      let currentRisk = riskResult;
-      if (!currentRisk) {
-        currentRisk = await evaluateFullFraudRisk(values);
+      const isCodSelected =
+        paymentTypeId.toUpperCase() === "PM-001" ||
+        paymentType.toLowerCase().includes("cod") ||
+        paymentType.toLowerCase().includes("cash on delivery");
+      if (isCodSelected && !riskResult) {
+        await evaluateFullFraudRisk(values);
       }
-
-      const totals = calculateTotals(
-        bagItems,
-        couponDiscount,
-        promotionDiscount,
-        shippingCost,
-      );
 
       const newOrder = buildOrderPayload(
         orderCustomer,
         bagItems,
-        totals,
         userId,
-        {
-          appliedPromotionId: promotionIds[0] || null,
-          appliedPromotionIds: promotionIds,
-        },
         undefined,
-        currentRisk?.isHighRisk
-          ? {
-              riskStatus: "HIGH_RISK",
-              ipqsFraudScore: currentRisk.fraudScore,
-              ipqsRiskLevel: currentRisk.riskLevel,
-              ipqsLineType: currentRisk.lineType,
-              ipqsReasons: currentRisk.reasons,
-            }
-          : undefined,
         values.delivery_instructions,
       );
 
@@ -455,9 +436,11 @@ const CheckoutForm = () => {
       } else {
         console.error("Payment Submission Error:", err);
         const message =
-          err?.response?.status === 429 || err?.isRateLimited
-            ? err?.rateLimitMessage || err?.response?.data?.message || err?.message
-            : "Failed to process order. Please try again.";
+          err?.rateLimitMessage ||
+          err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          err?.message ||
+          "Failed to process order. Please try again.";
         toast.error(message);
       }
     }
@@ -983,6 +966,7 @@ const CheckoutForm = () => {
                   setMerchantFee={setMerchantFee}
                   bagItems={bagItems}
                   taxableBase={taxableBase}
+                  shippingCost={shippingCost}
                   isHighRisk={riskResult?.isHighRisk}
                 />
               )}

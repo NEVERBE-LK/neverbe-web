@@ -13,6 +13,7 @@ interface PaymentOptionsProps {
   setMerchantFee?: React.Dispatch<React.SetStateAction<number>>;
   bagItems: BagItem[];
   taxableBase?: number;
+  shippingCost?: number | null;
   isHighRisk?: boolean;
 }
 
@@ -25,6 +26,7 @@ const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   setMerchantFee,
   bagItems,
   taxableBase,
+  shippingCost,
   isHighRisk,
 }) => {
   const handleSelect = (option: PaymentMethod) => {
@@ -103,7 +105,9 @@ const PaymentOptions: React.FC<PaymentOptionsProps> = ({
 
                       {isCod && isHighRisk && (
                         <span className="inline-block text-[9px] font-black uppercase tracking-wider text-error bg-error/10 border border-error/20 px-2 py-0.5 rounded-md mt-1.5">
-                          LKR 450 Delivery Fee Online Prepayment Required
+                          {shippingCost !== null && shippingCost !== undefined
+                            ? `LKR ${shippingCost.toLocaleString("en-LK")} Delivery Fee Online Prepayment Required`
+                            : "Delivery Fee Online Prepayment Required"}
                         </span>
                       )}
                     </div>

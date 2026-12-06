@@ -1,4 +1,4 @@
-import { Order } from "@/interfaces/Order";
+import { Order, WebCheckoutOrderPayload } from "@/interfaces/Order";
 import { getGuestId } from "@/utils/guestSession";
 import axiosInstance from "./axiosInstance";
 
@@ -29,7 +29,7 @@ export const generateServerOrderId = async (): Promise<string> => {
 /**
  * Add new order
  */
-export const addNewOrder = async (newOrder: Order) => {
+export const addNewOrder = async (newOrder: Order | WebCheckoutOrderPayload) => {
   const formData = new FormData();
   formData.append("data", JSON.stringify(newOrder));
   const response = await axiosInstance.post("/web/orders", formData, {
@@ -141,7 +141,6 @@ export const processDeliveryFeePrepayment = async (
 ) => {
   const payload = {
     orderId: `${order.orderId}-FEE`,
-    amount: Number(order.shippingFee || 0).toFixed(2),
     firstName: customer.firstName || customer.first_name || "",
     lastName: customer.lastName || customer.last_name || "",
     email: customer.email || "",

@@ -48,3 +48,25 @@ export interface Order {
   createdAt: string | Date;
   updatedAt: string | Date;
 }
+
+export interface WebCheckoutOrderItem {
+  itemId: string;
+  variantId?: string;
+  size: string;
+  quantity: number;
+  comboId?: string;
+  isComboItem?: boolean;
+}
+
+export interface WebCheckoutOrderPayload {
+  orderId: string;
+  userId?: string;
+  customer: Customer;
+  deliveryInstructions?: string;
+  items: WebCheckoutOrderItem[];
+  paymentMethod: string;
+  paymentMethodId: string;
+  couponCode?: string;
+  from: string;
+  sourceName?: string;
+}
