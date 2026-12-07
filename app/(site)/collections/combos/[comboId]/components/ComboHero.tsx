@@ -8,7 +8,6 @@ import { useRouter } from "@/src/compat/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoCheckmark, IoChevronForward } from "react-icons/io5";
 import { FaWhatsapp, FaTruckFast, FaArrowRotateLeft } from "react-icons/fa6";
-import { Button } from "antd";
 
 import { AppDispatch, RootState } from "@/redux/store";
 import { addMultipleToBag } from "@/redux/bagSlice/bagSlice";
@@ -775,15 +774,14 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
               {/* Next Button */}
               {activeSlotIndex < slots.length - 1 &&
                 activeSelection?.isValid && (
-                  <Button
-                    type="default"
+                  <button
+                    type="button"
                     onClick={() => setActiveSlotIndex(activeSlotIndex + 1)}
-                    className="w-full mt-4 flex items-center justify-center gap-2 py-2.5 bg-surface hover:bg-accent hover:text-accent-text text-primary text-xs font-semibold rounded-[10px] transition-colors h-auto border border-glass-border shadow-none"
-                    iconPosition="end"
-                    icon={<IoChevronForward />}
+                    className="w-full mt-4 inline-flex items-center justify-center gap-2 py-2.5 bg-surface hover:bg-accent hover:text-accent-text text-primary text-xs font-semibold rounded-[10px] transition-colors border border-glass-border cursor-pointer"
                   >
-                    Next Item
-                  </Button>
+                    <span>Next Item</span>
+                    <IoChevronForward size={14} className="shrink-0" />
+                  </button>
                 )}
             </div>
           )}
@@ -803,22 +801,23 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
 
           {/* Main Actions */}
           <div className="space-y-3">
-            <Button
-              type="primary"
+            <button
+              type="button"
               onClick={handleAddToBag}
               disabled={!allSelectionsValid}
               className={`commerce-primary w-full h-12 ${bundleFeedback?.kind === "success" ? "is-added" : ""}`}
             >
               {bundleFeedback?.kind === "success" ? (
                 <>
-                  <IoCheckmark size={18} /> {bundleFeedback.text}
+                  <IoCheckmark size={18} className="shrink-0" />
+                  <span>{bundleFeedback.text}</span>
                 </>
               ) : allSelectionsValid ? (
                 "Add Bundle to Bag"
               ) : (
                 "Complete Selection"
               )}
-            </Button>
+            </button>
 
             {(bundleFeedback || addedBundle) && (
               <p
@@ -844,14 +843,14 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
               </p>
             )}
 
-            <Button
-              type="default"
+            <button
+              type="button"
               onClick={handleBuyNow}
               disabled={!allSelectionsValid}
               className="commerce-secondary w-full h-12"
             >
               Buy Now
-            </Button>
+            </button>
 
             <div className="flex justify-center pt-2">
               <a
