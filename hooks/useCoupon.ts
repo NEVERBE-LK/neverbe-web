@@ -64,7 +64,7 @@ interface UseCouponReturn {
 
   // Actions
   setCode: (code: string) => void;
-  validateCoupon: (force?: boolean) => Promise<void>;
+  validateCoupon: (force?: boolean, overrideCode?: string) => Promise<void>;
   applyCouponToCart: () => void;
   removeCouponFromCart: () => void;
   clearCoupon: () => void;
@@ -74,6 +74,7 @@ interface UseCouponReturn {
   formattedDiscount: string;
   hasComboItems: boolean;
   isBlocked: boolean;
+  rejectedReasons: Record<string, string>;
 }
 
 /**
@@ -133,6 +134,7 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
   const debounceTimer = useRef<NodeJS.Timeout | null>(null);
   const lastValidatedCode = useRef<string>("");
   const lastBagHash = useRef<string>("");
+  const [rejectedReasons, setRejectedReasons] = useState<Record<string, string>>({});
 
   // Check if bag contains combo items
   const hasComboItems = bagItems.some((item) => item.isComboItem === true);
@@ -176,8 +178,8 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
   };
 
   // Validate coupon against API
-  const validateCoupon = useCallback(async (force = false) => {
-    const code = couponState.code.trim().toUpperCase();
+  const validateCoupon = useCallback(async (force = false, overrideCode?: string) => {
+    const code = (overrideCode ?? couponState.code).trim().toUpperCase();
 
     if (!code) {
       setCouponState((prev) => ({
@@ -195,6 +197,7 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
 
     setCouponState((prev) => ({
       ...prev,
+      code,
       isValidating: true,
       message: "Checking coupon...",
       messageType: "info",
@@ -231,6 +234,12 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
 
       if (result.valid) {
         const isFreeShipping = result.coupon?.discountType === "FREE_SHIPPING";
+        setRejectedReasons((prev) => {
+          if (!prev[code]) return prev;
+          const next = { ...prev };
+          delete next[code];
+          return next;
+        });
         // Auto-apply to Redux when valid
         dispatch(
           applyCoupon({
@@ -252,11 +261,13 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
         }));
       } else {
         const isRestricted = (result as any).restricted || false;
+        const rejectReason = result.message || "Invalid coupon code";
+        setRejectedReasons((prev) => ({ ...prev, [code]: rejectReason }));
         setCouponState((prev) => ({
           ...prev,
           isValidating: false,
           discount: 0,
-          message: result.message || "Invalid coupon code",
+          message: rejectReason,
           messageType: isRestricted ? "restricted" : "error",
           couponDetails: null,
           conditionFeedback: result.conditionFeedback || null,
@@ -407,6 +418,10 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
     const bagChanged = currentHash !== lastBagHash.current;
     lastBagHash.current = currentHash;
 
+    if (bagChanged) {
+      setRejectedReasons({});
+    }
+
     // If bag has combo items, remove any applied coupon
     if (hasComboItems && couponState.isApplied) {
       dispatch(removeCoupon());
@@ -483,6 +498,7 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
     formattedDiscount,
     hasComboItems,
     isBlocked,
+    rejectedReasons,
   };
 };
 

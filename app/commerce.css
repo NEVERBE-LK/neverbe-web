@@ -1907,7 +1907,7 @@ button.commerce-primary.is-added:disabled {
   outline: none;
 }
 
-.commerce-coupon button {
+.commerce-coupon-inner > button {
   min-width: 84px;
   min-height: 46px;
   border: 1px solid var(--v2-accent);
@@ -1922,14 +1922,85 @@ button.commerce-primary.is-added:disabled {
   transition: background 0.18s ease;
 }
 
-.commerce-coupon button:hover {
+.commerce-coupon-inner > button:hover {
   background: var(--v2-accent-dim);
   border-color: var(--v2-accent-dim);
 }
 
-.commerce-coupon button:disabled {
+.commerce-coupon-inner > button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.commerce-coupon-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.commerce-coupon-list-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--v2-text-secondary);
+}
+
+.commerce-coupon-chip {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--v2-glass-border);
+  background: var(--v2-bg-card);
+  color: var(--v2-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+}
+
+.commerce-coupon-chip.is-supported:hover {
+  border-color: var(--v2-accent);
+  background: var(--v2-bg-surface);
+}
+
+.commerce-coupon-chip.is-applied {
+  border-color: var(--v2-accent);
+  background: var(--v2-bg-surface);
+}
+
+.commerce-coupon-chip.is-unsupported {
+  opacity: 0.48;
+  background: var(--v2-bg-surface);
+  color: var(--v2-text-muted);
+  cursor: not-allowed;
+}
+
+.commerce-coupon-code-pill {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--v2-glass-border);
+  background: var(--v2-bg-surface);
+  color: var(--v2-text-primary);
+  flex-shrink: 0;
+}
+
+.commerce-coupon-chip.is-applied .commerce-coupon-code-pill {
+  background: var(--v2-accent);
+  border-color: var(--v2-accent);
+  color: var(--v2-accent-text);
+}
+
+.commerce-coupon-chip.is-unsupported .commerce-coupon-code-pill {
+  color: var(--v2-text-muted);
 }
 
 .commerce-coupon-message {
