@@ -142,12 +142,11 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
     const initialSelections: Record<string, SlotSelection> = {};
     slots.forEach((slot) => {
       if (slot.product) {
+        const variants = slot.product.variants ?? [];
         const allowedVariants =
           slot.variantMode === "SPECIFIC_VARIANTS" && slot.variantIds?.length
-            ? slot.product.variants.filter((v) =>
-              slot.variantIds!.includes(v.variantId),
-            )
-            : slot.product.variants;
+            ? variants.filter((v) => slot.variantIds!.includes(v.variantId))
+            : variants;
 
         const variant = slot.variant || allowedVariants?.[0];
         initialSelections[slot.slotId] = {
@@ -187,9 +186,8 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
 
   const preloadStockForSlot = async (slot: ComboSlot, variantId: string) => {
     if (!slot.product) return;
-    const variant = slot.product.variants.find(
-      (v) => v.variantId === variantId,
-    );
+    const variants = slot.product.variants ?? [];
+    const variant = variants.find((v) => v.variantId === variantId);
     if (!variant?.sizes) return;
     await Promise.all(
       variant.sizes.map((size) =>
@@ -367,7 +365,7 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
 
     const bagItemsToAdd: BagItem[] = selectedSlots.map((slot, index) => {
       const selection = selections[slot.slotId];
-      const variant = slot.product.variants.find(
+      const variant = (slot.product.variants ?? []).find(
         (v) => v.variantId === selection.variantId,
       );
       const lineGross = round2(slot.product.sellingPrice);
@@ -426,7 +424,7 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
   const activeSlot = slots[activeSlotIndex];
   const activeProduct = activeSlot?.product;
   const activeSelection = selections[activeSlot?.slotId];
-  const activeVariant = activeProduct?.variants.find(
+  const activeVariant = (activeProduct?.variants ?? []).find(
     (v) => v.variantId === activeSelection?.variantId,
   );
 
@@ -681,13 +679,14 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
                 </div>
                 {/* Variant Swatches */}
                 {(() => {
+                  const variants = activeProduct.variants ?? [];
                   const allowedVariants =
                     activeSlot.variantMode === "SPECIFIC_VARIANTS" &&
                       activeSlot.variantIds?.length
-                      ? activeProduct.variants.filter((v) =>
+                      ? variants.filter((v) =>
                         activeSlot.variantIds!.includes(v.variantId),
                       )
-                      : activeProduct.variants;
+                      : variants;
 
                   if (allowedVariants.length <= 1) return null;
 

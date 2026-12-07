@@ -49,13 +49,22 @@ export default function SeasonalBanner({
     return (promotions || [])
       .filter((promo) => isPromotionDateValid(promo.startDate, promo.endDate).valid)
       .slice(0, 3)
-      .map((promo) => ({
-        text: promo.description
-          ? `${promo.name} — ${promo.description}`
-          : promo.name,
-        href: "/collections/offers",
-        linkLabel: "Shop Offers",
-      }));
+      .map((promo) => {
+        const headline = (promo.bannerTitle || promo.name || "").replace(/\s+/g, " ").trim();
+        const rawDetail = (promo.bannerDescription || promo.description || "")
+          .replace(/\s+/g, " ")
+          .trim();
+        const shortDetail =
+          rawDetail.length > 84 ? `${rawDetail.slice(0, 81).trimEnd()}…` : rawDetail;
+        return {
+          text:
+            shortDetail && !shortDetail.toLowerCase().includes(headline.toLowerCase())
+              ? `${headline} — ${shortDetail}`
+              : headline || shortDetail,
+          href: "/collections/offers",
+          linkLabel: "Shop Offers",
+        };
+      });
   }, [promotions]);
 
   const tickerItems = useMemo(() => {
