@@ -6,7 +6,7 @@ import { Row, Col } from "antd";
 import { getWhatsAppUrl } from "@/utils/formatting";
 
 const SocialMediaSection = () => {
-  const message = "Hello Neverbe, I’d like to get in touch.";
+  const message = "Hello neverbe., I’d like to get in touch.";
 
   const getIcon = (url: string) => {
     if (url.includes("facebook")) return <FaFacebookF size={18} />;

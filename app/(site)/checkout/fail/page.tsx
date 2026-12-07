@@ -8,7 +8,7 @@ export default function CheckoutFailPage() {
   const searchParams = useSearchParams();
   const errorMsg = searchParams.get("error") || "Transaction declined";
 
-  useDocumentHead({ title: "Transaction Failed | Neverbe", noindex: true });
+  useDocumentHead({ title: "Transaction Failed | neverbe.", noindex: true });
 
   return (
     <main className="commerce-legacy w-full min-h-screen bg-surface text-primary pt-28 pb-20 px-4 md:px-8 flex flex-col items-center justify-center text-center">

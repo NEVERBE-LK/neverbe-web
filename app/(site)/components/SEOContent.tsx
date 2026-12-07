@@ -17,7 +17,7 @@ export default function SEOContent() {
       <div>
         <p>
           Discover sneakers, casual shoes, formal pairs, slides and everyday
-          clothing at NEVERBE. Shop online from Colombo, Kandy, Galle, Jaffna
+          clothing at neverbe.. Shop online from Colombo, Kandy, Galle, Jaffna
           and across the island, with prices in Sri Lankan rupees and cash on
           delivery available.
         </p>

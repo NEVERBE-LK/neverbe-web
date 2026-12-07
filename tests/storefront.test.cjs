@@ -62,7 +62,7 @@ const sample = {
   id: "runner-1",
   name: "Everyday Runner",
   category: "Running shoes",
-  brand: "NEVERBE",
+  brand: "neverbe.",
   description: "<p>Made for your <strong>everyday</strong> run.</p>",
   thumbnail: { url: "/shoe.png" },
   variants: [
@@ -298,7 +298,7 @@ test("category pagination retains filters without adding a redundant category qu
 });
 test("unfiltered collection pages have distinct canonicals; facets stay noindex", () => {
   const base = {
-    title: "Sneakers in Sri Lanka | NEVERBE",
+    title: "Sneakers in Sri Lanka | neverbe.",
     openGraph: { images: ["/collections-og.png"] },
   };
   const page2 = collections.collectionMetadata(
@@ -312,7 +312,7 @@ test("unfiltered collection pages have distinct canonicals; facets stay noindex"
   );
   assert.equal(
     page2.title.absolute,
-    "Sneakers in Sri Lanka | NEVERBE — Page 2",
+    "Sneakers in Sri Lanka | neverbe. — Page 2",
   );
   assert.equal(page2.openGraph.url, page2.alternates.canonical);
   assert.equal(page2.robots.index, true);

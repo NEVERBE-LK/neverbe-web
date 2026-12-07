@@ -12,7 +12,7 @@ export default function SearchPage() {
   const [products, setProducts] = useState<Product[]>([]);
 
   useDocumentHead({
-    title: query ? `Search results for "${query}" | Neverbe` : "Search | Neverbe",
+    title: query ? `Search results for "${query}" | neverbe.` : "Search | neverbe.",
     noindex: true,
   });
 

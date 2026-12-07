@@ -11,7 +11,7 @@ const AboutUsClient = () => {
         <div className="max-w-[1400px] mx-auto">
           <span className="v2-section-label mb-3">OUR STORY &amp; MANIFESTO</span>
           <h1 className="v2-section-title text-[clamp(3rem,8vw,6rem)] font-black uppercase tracking-tight text-primary mb-4">
-            We Are <br /> Neverbe.
+            We Are <br /> neverbe.
           </h1>
           <p className="text-[clamp(1rem,2vw,1.5rem)] font-extrabold uppercase tracking-wide text-accent max-w-3xl">
             Redefining sneaker culture &amp; lifestyle apparel in Sri Lanka. Premium quality. Unbeatable prices. No compromises.
@@ -45,7 +45,7 @@ const AboutUsClient = () => {
                       Based in Sri Lanka, we recognized a gap in the market for high-end, streetwear-inspired footwear and apparel that doesn&apos;t compromise on quality. Our mission is simple: to provide the local community with access to global sneaker culture through carefully curated drops.
                     </p>
                     <p className="text-base md:text-lg text-secondary leading-relaxed m-0">
-                      At Neverbe, we don&apos;t just sell shoes — we curate a lifestyle. We bridge the gap between high-end streetwear and affordability, offering premium products that rival top standards in look, feel, and durability.
+                      At neverbe., we don&apos;t just sell shoes — we curate a lifestyle. We bridge the gap between high-end streetwear and affordability, offering premium products that rival top standards in look, feel, and durability.
                     </p>
                   </div>
                 </div>

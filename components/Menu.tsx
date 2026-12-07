@@ -16,10 +16,10 @@ export default function Menu({mainNav=[]}:{mainNav?:NavigationItem[]}) {
  const open=useSelector((s:RootState)=>s.headerSlice.showMenu);
  const close=()=>dispatch(toggleMenu(false));
  return <Drawer open={open} onClose={close} placement="right" size={430} closable={false} rootClassName="commerce-drawer commerce-menu" title={null} styles={{wrapper:{maxWidth:"100vw"},body:{padding:0}}}>
-  <div className="commerce-drawer-heading"><Link href="/" onClick={close} aria-label="Neverbe home"><BrandLogo variant="short" /></Link><button type="button" className="sport-icon" onClick={close} aria-label="Close menu"><X size={23}/></button></div>
+  <div className="commerce-drawer-heading"><Link href="/" onClick={close} aria-label="neverbe. home"><BrandLogo variant="short" /></Link><button type="button" className="sport-icon" onClick={close} aria-label="Close menu"><X size={23}/></button></div>
   <div className="commerce-menu-scroll"><p className="sport-eyebrow">SHOES &amp; CLOTHING</p><nav aria-label="Mobile navigation" className="commerce-menu-links">{(mainNav.length?mainNav:defaults).map(item=><Link href={item.link} key={item.link} onClick={close}>{item.title}<ArrowUpRight size={21}/></Link>)}</nav>
   <div className="commerce-menu-account"><Link href="/wishlist" onClick={close}><Heart size={19}/> Saved favourites<ArrowUpRight size={16}/></Link></div>
-  <div className="commerce-menu-help"><Link href="/contact" onClick={close}>Contact & support</Link><Link href="/policies/shipping-return-policy" onClick={close}>Delivery & returns</Link><Link href="/aboutUs" onClick={close}>About NEVERBE</Link></div></div>
+  <div className="commerce-menu-help"><Link href="/contact" onClick={close}>Contact & support</Link><Link href="/policies/shipping-return-policy" onClick={close}>Delivery & returns</Link><Link href="/aboutUs" onClick={close}>About neverbe.</Link></div></div>
   <div className="commerce-menu-bottom"><span><MapPin size={16}/> Sri Lanka · LKR</span></div>
  </Drawer>;
 }

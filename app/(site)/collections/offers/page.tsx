@@ -25,9 +25,9 @@ export default function OffersPage() {
   const query = catalogQuery(catalogSearchParams(searchParams));
 
   useDocumentHead({
-    title: "Exclusive Deals, Coupons & Promotions | Neverbe Sri Lanka",
+    title: "Exclusive Deals, Coupons & Promotions | neverbe. Sri Lanka",
     description:
-      "Unlock exclusive promotions, seasonal coupons and markdown deals at Neverbe.",
+      "Unlock exclusive promotions, seasonal coupons and markdown deals at neverbe..",
   });
 
   const [promotions, setPromotions] = useState<any[]>([]);
@@ -61,7 +61,7 @@ export default function OffersPage() {
   const dealsList = initialData.products;
   const offersSchema = collectionStructuredData({
     name: "Offers & deals in Sri Lanka",
-    description: "Browse current product markdowns, promotions and coupons at NEVERBE.",
+    description: "Browse current product markdowns, promotions and coupons at neverbe..",
     path: "/collections/offers",
     query,
     items: dealsList,

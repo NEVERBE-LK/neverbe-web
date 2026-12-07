@@ -22,8 +22,8 @@ export default function EBillPage() {
   });
 
   useDocumentHead({
-    title: `Electronic Receipt #${orderId.toUpperCase()} - Neverbe`,
-    description: `View and download your official Neverbe electronic receipt for order #${orderId.toUpperCase()}.`,
+    title: `Electronic Receipt #${orderId.toUpperCase()} - neverbe.`,
+    description: `View and download your official neverbe. electronic receipt for order #${orderId.toUpperCase()}.`,
     noindex: true,
   });
 
@@ -101,7 +101,7 @@ export default function EBillPage() {
               href="https://neverbe.lk"
               className="inline-block px-8 py-3.5 bg-accent text-accent-text text-xs font-black uppercase tracking-widest rounded-full hover:opacity-90 transition-all shadow-md mt-4"
             >
-              Visit Neverbe Store
+              Visit neverbe. Store
             </a>
           </div>
         </div>

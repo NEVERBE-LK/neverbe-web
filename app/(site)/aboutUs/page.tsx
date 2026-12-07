@@ -10,9 +10,9 @@ const AboutUs = () => {
       {
         "@type": "AboutPage",
         about: { "@id": "https://neverbe.lk/#organization" },
-        name: "About Neverbe",
+        name: "About neverbe.",
         description:
-          "Learn about Neverbe, Sri Lanka's trusted destination for premium shoes, clothing & apparel. Discover our mission, vision, and commitment to style, quality, and affordability.",
+          "Learn about neverbe., Sri Lanka's trusted destination for premium shoes, clothing & apparel. Discover our mission, vision, and commitment to style, quality, and affordability.",
         url: "https://neverbe.lk/aboutUs",
         inLanguage: "en-LK",
       },

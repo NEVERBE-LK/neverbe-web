@@ -10,7 +10,7 @@ const Page = () => {
       publisher: { "@id": "https://neverbe.lk/#organization" },
       name: "Privacy Policy",
       description:
-        "Neverbe Privacy Policy outlining how we collect, use, and protect your data.",
+        "neverbe. Privacy Policy outlining how we collect, use, and protect your data.",
       url: "https://neverbe.lk/policies/privacy-policy",
     },
   ];

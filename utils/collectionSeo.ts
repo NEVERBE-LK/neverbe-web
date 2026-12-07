@@ -21,7 +21,7 @@ export function collectionMetadata(
     query.filtered ? path : catalogPageHref(path, query, query.page),
   );
   const title =
-    typeof base.title === "string" ? base.title : "Shop NEVERBE Sri Lanka";
+    typeof base.title === "string" ? base.title : "Shop neverbe. Sri Lanka";
   const pageTitle = query.page > 1 ? `${title} — Page ${query.page}` : title;
   return {
     ...base,

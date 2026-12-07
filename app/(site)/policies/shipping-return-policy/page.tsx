@@ -10,7 +10,7 @@ const Page = () => {
       publisher: { "@id": "https://neverbe.lk/#organization" },
       name: "Shipping & Return Policy",
       description:
-        "Neverbe Shipping & Return Policy outlining how we manage shipping and returns.",
+        "neverbe. Shipping & Return Policy outlining how we manage shipping and returns.",
       url: "https://neverbe.lk/policies/shipping-return-policy",
     },
   ];

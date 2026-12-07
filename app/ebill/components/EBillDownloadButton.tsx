@@ -415,13 +415,13 @@ const EBillDownloadButton: React.FC<EBillDownloadButtonProps> = ({ order }) => {
       doc.setDrawColor(printPalette.surface); // slate-100
       doc.line(14, 280, 196, 280);
       doc.text(
-        "Thank you for choosing NeverBe! For support queries, contact info@neverbe.lk",
+        "Thank you for choosing neverbe.! For support queries, contact info@neverbe.lk",
         105,
         285,
         { align: "center" },
       );
 
-      doc.save(`NeverBe-Invoice-${orderId}.pdf`);
+      doc.save(`neverbe-Invoice-${orderId}.pdf`);
     } catch (err) {
       console.error("Error generating ebill PDF:", err);
     } finally {

@@ -22,7 +22,7 @@ test("static site.webmanifest and robots.txt are valid", () => {
   const manifest = JSON.parse(
     fs.readFileSync(path.join(__dirname, "../public/site.webmanifest"), "utf8"),
   );
-  assert.equal(manifest.name, "NEVERBE");
+  assert.equal(manifest.name, "neverbe.");
   assert.equal(manifest.start_url, "/");
   assert.equal(Array.isArray(manifest.icons), true);
   assert.equal(manifest.icons.length >= 2, true);

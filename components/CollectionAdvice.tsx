@@ -14,7 +14,7 @@ const guides: Record<string, { title: string; body: string; questions?: { title:
     title: "Find the right fit for your runs",
     body: "Consider your usual running surface, distance and preferred fit. Check each product's description for its intended use; casual sneakers and running footwear can serve different needs. Contact us if a fit or construction detail is missing.",
     questions: [
-      { title: "What are the running shoe prices in Sri Lanka?", answer: "The products above show current NEVERBE prices in Sri Lankan rupees. Open a pair to see available colours and sizes. Delivery charges are shown at checkout so you can compare the full order cost." },
+      { title: "What are the running shoe prices in Sri Lanka?", answer: "The products above show current neverbe. prices in Sri Lankan rupees. Open a pair to see available colours and sizes. Delivery charges are shown at checkout so you can compare the full order cost." },
       { title: "How do I choose a running shoe size?", answer: "Measure both feet and compare the longer measurement with the product size guide. Check which sizing system is shown, allow for the socks you will wear, and select your colour before checking size availability. Ask us if a product's measurements are unclear." },
       { title: "Can I use the same shoes for running and the gym?", answer: "Match footwear to the activity described on its product page. A casual style or a shoe intended for running may not suit every gym activity. Compare the sports-shoe collection and ask about the exact model before ordering." },
     ],

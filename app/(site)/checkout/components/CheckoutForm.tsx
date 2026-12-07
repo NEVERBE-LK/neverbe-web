@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "@/src/compat/navigation";
 import Link from "@/src/compat/Link";
 import Image from "@/src/compat/Image";
+import BrandLogo from "@/components/BrandLogo";
 import { AppDispatch, RootState } from "@/redux/store";
 import { Form, Input, Checkbox, Modal, Flex, Row, Col } from "antd";
 import {
@@ -475,9 +476,10 @@ const CheckoutForm = () => {
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <Link
             href="/"
-            className="text-lg sm:text-2xl font-black uppercase tracking-tight text-primary hover:opacity-80 transition-opacity whitespace-nowrap"
+            aria-label="neverbe. Home"
+            className="inline-flex items-center text-primary hover:opacity-80 transition-opacity whitespace-nowrap"
           >
-            NEVERBE
+            <BrandLogo variant="short" className="h-5 sm:h-6 w-auto" />
           </Link>
           <span className="text-muted text-xs sm:text-sm font-light">/</span>
           <span className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-secondary whitespace-nowrap">

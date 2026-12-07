@@ -429,7 +429,7 @@ const PaymentDetails: React.FC<PaymentDetailsProps> = ({
           </span>
         </div>
         <p className="text-[9px] text-muted leading-relaxed max-w-[280px] mx-auto m-0">
-          By placing this order, you agree to Neverbe&apos;s Terms &amp;
+          By placing this order, you agree to neverbe.&apos;s Terms &amp;
           Conditions.
         </p>
       </div>

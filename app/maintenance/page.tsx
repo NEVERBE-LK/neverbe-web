@@ -33,9 +33,9 @@ export default function MaintenancePage() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="text-6xl sm:text-7xl md:text-[10rem] font-display font-black uppercase tracking-tighter leading-none mb-4 text-accent"
+          className="text-6xl sm:text-7xl md:text-[10rem] font-display font-black tracking-tighter leading-none mb-4 text-accent"
         >
-          Neverbe
+          neverbe.
         </motion.h1>
 
         {/* Loading Bar */}
@@ -92,7 +92,7 @@ export default function MaintenancePage() {
         <div className="flex flex-col items-center gap-3">
           <div className="w-12 h-px bg-glass-border" />
           <p className="text-[10px] font-extrabold uppercase text-muted tracking-[0.3em] m-0">
-            &copy; {new Date().getFullYear()} Neverbe Sri Lanka
+            &copy; {new Date().getFullYear()} neverbe. Sri Lanka
           </p>
         </div>
       </footer>

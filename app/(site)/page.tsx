@@ -44,9 +44,9 @@ const categories = [
 
 export default function Home() {
   useDocumentHead({
-    title: "NEVERBE | Shoes & Clothing Online Sri Lanka",
+    title: "neverbe. | Shoes & Clothing Online Sri Lanka",
     description:
-      "Shop shoes and clothing online in Sri Lanka at NEVERBE. Browse sneakers, casual and formal shoes, slides, t-shirts, hoodies and everyday essentials with island-wide cash on delivery.",
+      "Shop shoes and clothing online in Sri Lanka at neverbe.. Browse sneakers, casual and formal shoes, slides, t-shirts, hoodies and everyday essentials with island-wide cash on delivery.",
     canonical: "https://neverbe.lk",
   });
 
@@ -172,7 +172,7 @@ export default function Home() {
           <br />A fresh perspective from Sri Lanka.
         </p>
         <Link href="/aboutUs" className="sport-text-link">
-          Get to know NEVERBE <ArrowUpRight size={18} />
+          Get to know neverbe. <ArrowUpRight size={18} />
         </Link>
       </section>
       <SEOContent />

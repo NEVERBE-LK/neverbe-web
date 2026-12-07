@@ -3,7 +3,7 @@ import Link from "@/src/compat/Link";
 import { useDocumentHead } from "@/src/compat/seo";
 
 export default function CartPage() {
-  useDocumentHead({ title: "Your bag | NEVERBE", noindex: true });
+  useDocumentHead({ title: "Your bag | neverbe.", noindex: true });
   return (
     <div className="commerce-cart-page">
       <div className="commerce-page-heading">

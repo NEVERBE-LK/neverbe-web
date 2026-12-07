@@ -14,7 +14,7 @@ const MapSection = () => {
       <iframe
         src={ContactUs.embeddedMap}
         loading="eager"
-        title="Neverbe Store Location"
+        title="neverbe. Store Location"
         allowFullScreen
         referrerPolicy="no-referrer-when-downgrade"
         className="absolute inset-0 w-full h-full border-0 block"

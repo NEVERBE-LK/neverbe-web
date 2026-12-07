@@ -27,7 +27,7 @@ const ContactPage = () => {
     {
       "@context": "https://schema.org",
       "@type": "ContactPage",
-      name: "Contact NEVERBE",
+      name: "Contact neverbe.",
       url: "https://neverbe.lk/contact",
       about: { "@id": "https://neverbe.lk/#organization" },
     },

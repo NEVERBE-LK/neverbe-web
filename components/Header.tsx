@@ -45,7 +45,7 @@ export default function Header({
         </Link>
       </div>
       <div className="sport-nav">
-        <Link href="/" className="sport-wordmark" aria-label="Neverbe home">
+        <Link href="/" className="sport-wordmark" aria-label="neverbe. home">
           <BrandLogo variant="short" />
         </Link>
         <nav className="sport-desktop-nav" aria-label="Main navigation">

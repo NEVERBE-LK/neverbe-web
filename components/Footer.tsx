@@ -64,8 +64,8 @@ export default function Footer({
         <div className="sport-footer-grid">
           {/* Column 1: Featured & Resources (Bold Uppercase) */}
           <div className="sport-footer-col sport-footer-featured">
-            <Link href="/" className="sport-footer-brand-logo" aria-label="NEVERBE Home">
-              <BrandLogo />
+            <Link href="/" className="sport-footer-brand-logo" aria-label="neverbe. Home">
+              <BrandLogo variant="short" />
             </Link>
             <p className="sport-footer-motto">
               Shoes, clothing, and everyday wardrobe essentials curated for style, comfort, and daily wear.
@@ -101,10 +101,10 @@ export default function Footer({
             </nav>
           </div>
 
-          {/* Column 3: About NEVERBE */}
+          {/* Column 3: About neverbe. */}
           <div className="sport-footer-col">
-            <h3 className="sport-footer-heading">ABOUT NEVERBE</h3>
-            <nav className="sport-footer-links" aria-label="About NEVERBE">
+            <h3 className="sport-footer-heading">ABOUT NEVERBE.</h3>
+            <nav className="sport-footer-links" aria-label="About neverbe.">
               <Link href="/aboutUs" className="sport-footer-link">
                 About Us
               </Link>
@@ -141,7 +141,7 @@ export default function Footer({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="sport-footer-social-btn"
-                    aria-label={`Follow NEVERBE on ${social.name}`}
+                    aria-label={`Follow neverbe. on ${social.name}`}
                   >
                     <IconComponent size={16} />
                   </a>
@@ -184,7 +184,7 @@ export default function Footer({
               <span>Sri Lanka</span>
             </a>
             <span className="sport-footer-copyright">
-              © {new Date().getFullYear()} NEVERBE, Inc. All Rights Reserved
+              © {new Date().getFullYear()} neverbe., Inc. All Rights Reserved
             </span>
           </div>
 

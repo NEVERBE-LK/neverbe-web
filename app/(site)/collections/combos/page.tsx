@@ -18,9 +18,9 @@ export default function CombosPage() {
   const pageSize = query.size;
 
   useDocumentHead({
-    title: "Bundle Deals & Combos | Shoes & Clothing Offers | Neverbe",
+    title: "Bundle Deals & Combos | Shoes & Clothing Offers | neverbe.",
     description:
-      "Browse current bundle deals on sneakers, clothing and apparel at NEVERBE Sri Lanka.",
+      "Browse current bundle deals on sneakers, clothing and apparel at neverbe. Sri Lanka.",
   });
 
   const [combos, setCombos] = useState<any[]>([]);
@@ -52,7 +52,7 @@ export default function CombosPage() {
 
   const combosSchema = collectionStructuredData({
     name: "Bundle deals in Sri Lanka",
-    description: "Browse current NEVERBE bundle offers and their included items.",
+    description: "Browse current neverbe. bundle offers and their included items.",
     path: "/collections/combos",
     query,
     items: combos,

@@ -72,7 +72,7 @@ function ItemCard({
       </div>
 
       <div className="commerce-item-copy">
-        <p>{item.brand || item.category?.replaceAll("-", " ") || "NEVERBE"}</p>
+        <p>{item.brand || item.category?.replaceAll("-", " ") || "neverbe."}</p>
         <Link
           href={`/collections/products/${encodeURIComponent(item.id)}`}
           className="text-primary hover:text-secondary transition-colors"

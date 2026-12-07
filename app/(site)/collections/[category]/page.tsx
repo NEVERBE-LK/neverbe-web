@@ -38,7 +38,7 @@ export default function CategoryPage() {
   const query = catalogQuery(catalogSearchParams(searchParams), mapping?.label);
 
   useDocumentHead({
-    title: mapping ? `${mapping.h1} in Sri Lanka | NEVERBE` : undefined,
+    title: mapping ? `${mapping.h1} in Sri Lanka | neverbe.` : undefined,
     description: mapping?.description,
   });
 

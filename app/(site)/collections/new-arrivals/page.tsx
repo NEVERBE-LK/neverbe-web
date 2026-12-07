@@ -22,9 +22,9 @@ export default function NewArrivalsPage() {
   const query = catalogQuery(catalogSearchParams(searchParams));
 
   useDocumentHead({
-    title: "New Arrivals | Latest Shoes, Clothing & Apparel | Neverbe Sri Lanka",
+    title: "New Arrivals | Latest Shoes, Clothing & Apparel | neverbe. Sri Lanka",
     description:
-      "Shop the latest shoes, clothing & everyday fashion at Neverbe. Explore new sneakers, casual wear, t-shirts, hoodies & accessories.",
+      "Shop the latest shoes, clothing & everyday fashion at neverbe.. Explore new sneakers, casual wear, t-shirts, hoodies & accessories.",
   });
 
   const [initialData, setInitialData] = useState<CatalogPageData>(emptyCatalog);
@@ -54,7 +54,7 @@ export default function NewArrivalsPage() {
   const dataList = initialData.products;
   const structuredData = collectionStructuredData({
     name: "New arrivals in Sri Lanka",
-    description: "Explore the latest footwear and clothing added to NEVERBE.",
+    description: "Explore the latest footwear and clothing added to neverbe..",
     path: "/collections/new-arrivals",
     query,
     items: dataList,

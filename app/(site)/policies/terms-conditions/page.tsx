@@ -10,7 +10,7 @@ const Page = () => {
       publisher: { "@id": "https://neverbe.lk/#organization" },
       name: "Terms & Conditions",
       description:
-        "Neverbe Terms & Conditions outlining the rules and guidelines for using our website and purchasing our products.",
+        "neverbe. Terms & Conditions outlining the rules and guidelines for using our website and purchasing our products.",
       url: "https://neverbe.lk/policies/terms-conditions",
     },
   ];

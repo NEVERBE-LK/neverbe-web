@@ -351,7 +351,7 @@ const EBillView: React.FC<EBillViewProps> = ({ order }) => {
 
           {/* Footer Notice */}
           <div className="pt-6 border-t text-center font-mono text-[10px] border-default text-muted">
-            Thank you for choosing NeverBe! For support queries, contact info@neverbe.lk
+            Thank you for choosing neverbe.! For support queries, contact info@neverbe.lk
           </div>
         </div>
       </div>

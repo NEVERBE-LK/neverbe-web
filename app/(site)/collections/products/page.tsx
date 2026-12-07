@@ -23,9 +23,9 @@ export default function ProductsPage() {
   const query = catalogQuery(catalogSearchParams(searchParams));
 
   useDocumentHead({
-    title: "Buy Shoes & Clothing Online Sri Lanka — Sizes & Prices | NEVERBE",
+    title: "Buy Shoes & Clothing Online Sri Lanka — Sizes & Prices | neverbe.",
     description:
-      "Shop shoes and clothing online in Sri Lanka. Compare sneakers, casual & formal shoes, slides, everyday clothing and accessories by size and price in LKR. Cash on delivery available at NEVERBE.",
+      "Shop shoes and clothing online in Sri Lanka. Compare sneakers, casual & formal shoes, slides, everyday clothing and accessories by size and price in LKR. Cash on delivery available at neverbe..",
   });
 
   const [initialData, setInitialData] = useState<CatalogPageData>(emptyCatalog);

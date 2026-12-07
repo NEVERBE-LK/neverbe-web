@@ -9,7 +9,7 @@ export default function ProductsHeader() {
           <p className="sport-eyebrow">THE COMPLETE COLLECTION</p>
           <h1>Shoes, clothing & everyday essentials.</h1>
           <p>
-            Footwear and apparel for every day. Browse the NEVERBE collection.
+            Footwear and apparel for every day. Browse the neverbe. collection.
           </p>
         </div>
         <Link href="/collections/combos" className="sport-text-link">

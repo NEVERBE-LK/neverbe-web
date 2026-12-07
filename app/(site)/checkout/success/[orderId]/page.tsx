@@ -13,7 +13,7 @@ export default function CheckoutSuccessPage() {
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  useDocumentHead({ title: "Order Success | NEVERBE", noindex: true });
+  useDocumentHead({ title: "Order Success | neverbe.", noindex: true });
 
   useEffect(() => {
     if (!orderId) {

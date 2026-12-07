@@ -1,7 +1,7 @@
 import type { Product } from "@/interfaces/Product";
 
 export const SITE_URL = "https://neverbe.lk";
-export const SITE_NAME = "NEVERBE";
+export const SITE_NAME = "neverbe.";
 
 export function absoluteUrl(path: string) {
   return new URL(path, SITE_URL).href;
@@ -38,10 +38,10 @@ export function productSearchDescription(product: Product) {
   const description = plainDescription(product.description || "", 160);
   // The name includes any explicit replica disclosure, even if it was at the end of the catalog text.
   if (/\(Replica\)$/.test(name)) {
-    return plainDescription(`${name}. View available sizes, colours and prices in LKR at NEVERBE Sri Lanka.`, 160);
+    return plainDescription(`${name}. View available sizes, colours and prices in LKR at neverbe. Sri Lanka.`, 160);
   }
   return description || plainDescription(
-    `Shop ${name}, ${product.category || "footwear"}, online at NEVERBE Sri Lanka. View available sizes, colours and current pricing in LKR.`,
+    `Shop ${name}, ${product.category || "footwear"}, online at neverbe. Sri Lanka. View available sizes, colours and current pricing in LKR.`,
     160,
   );
 }
@@ -77,7 +77,7 @@ export function productStructuredData(product: Product) {
     image: [...new Set(images)].slice(0, 8).map(absoluteUrl),
     description: plainDescription(
       product.description ||
-        `${product.name}. Shop ${product.category || "footwear and clothing"} online in Sri Lanka at NEVERBE.`,
+        `${product.name}. Shop ${product.category || "footwear and clothing"} online in Sri Lanka at neverbe.`,
       1000,
     ),
     sku: product.id,
