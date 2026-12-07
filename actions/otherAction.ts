@@ -2,7 +2,6 @@ import axiosInstance from "./axiosInstance";
 
 export const getBrands = async () => {
   try {
-    // Try the generic brands endpoint first as it's more likely to have logo URLs
     let res = await axiosInstance.get("/web/brands");
     let data = res.data;
 
@@ -18,15 +17,6 @@ export const getBrands = async () => {
     return brandsArray;
   } catch (error) {
     console.error("Failed to fetch brands:", error);
-    return [];
-  }
-};
-export const getFeaturedCategories = async () => {
-  try {
-    const res = await axiosInstance.get("/web/categories/featured");
-    return Array.isArray(res.data) ? res.data : [];
-  } catch (error) {
-    console.error("Failed to fetch featured categories:", error);
     return [];
   }
 };
