@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import CollectionAdvice from "@/components/CollectionAdvice";
 import ShopByCategory from "@/components/ShopByCategory";
 import { catalogPageExists, catalogQuery, catalogSearchParams } from "@/utils/catalogQuery";
+import { buildBreadcrumbSchema, resolveRouteSeo } from "@/utils/routeSeo";
 import { collectionStructuredData } from "@/utils/collectionSeo";
 import { getCatalogPage, type CatalogPageData } from "@/actions/catalogPage";
 import { serializeJsonLd } from "@/utils/seo";
@@ -22,14 +23,14 @@ export default function ProductsPage() {
   const searchParams = useSearchParams();
   const query = catalogQuery(catalogSearchParams(searchParams));
 
-  useDocumentHead({
-    title: "Buy Shoes & Clothing Online Sri Lanka — Sizes & Prices | neverbe.",
-    description:
-      "Shop shoes and clothing online in Sri Lanka. Compare sneakers, casual & formal shoes, slides, everyday clothing and accessories by size and price in LKR. Cash on delivery available at neverbe..",
-  });
-
   const [initialData, setInitialData] = useState<CatalogPageData>(emptyCatalog);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
+
+  useDocumentHead(
+    resolveRouteSeo("/collections/products", searchParams.toString(), {
+      empty: loadedKey === query.key && !initialData.error && initialData.products.length === 0,
+    }),
+  );
 
   useEffect(() => {
     let active = true;
@@ -62,8 +63,19 @@ export default function ProductsPage() {
     items: productList,
   });
 
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Shoes & Clothing", path: "/collections/products" },
+  ]);
+
   return (
-    <main className="commerce-legacy v2-landing w-full min-h-screen bg-void text-primary transition-colors duration-300">
+    <div className="w-full min-h-screen bg-void text-primary transition-colors duration-300">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbSchema),
+        }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -114,6 +126,6 @@ export default function ProductsPage() {
       </div>
 
       <CollectionAdvice collection="products" />
-    </main>
+    </div>
   );
 }

@@ -68,18 +68,18 @@ export default function SuccessPageClient({ order }: { order: Order }) {
   };
 
   return (
-    <div className="w-full min-h-screen bg-surface text-primary">
+    <div className="w-full min-h-screen bg-void text-primary">
       {/* Persistent Warning Banner */}
       {isHighRiskPending && (
         <PrepaidFeeBanner order={order} onPayNow={handlePayFeeNow} />
       )}
 
       {/* Main Success Container */}
-      <main className="w-full pt-20 pb-20 px-4 md:px-8 flex flex-col items-center justify-center text-center">
-        <div className="w-full max-w-xl animate-fadeIn v2-glass p-8 sm:p-12 rounded-3xl border border-glass-border">
+      <div className="w-full py-16 px-4 md:px-8 flex flex-col items-center justify-center text-center">
+        <div className="w-full max-w-xl animate-fadeIn v2-glass p-8 sm:p-10 rounded-2xl border border-glass-border">
           <SuccessAnimationComponents />
 
-          <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none mb-3 text-primary m-0">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-none mb-3 text-primary m-0">
             Order Confirmed!
           </h1>
 
@@ -87,17 +87,17 @@ export default function SuccessPageClient({ order }: { order: Order }) {
             Thank you, <span className="text-primary font-bold">{order.customer?.name?.split(" ")[0]}</span>. Your order is registered &amp; being prepared.
           </p>
 
-          <div className="inline-block px-4 py-1.5 bg-accent/10 border border-accent/30 rounded-full mb-8">
-            <p className="text-[10px] font-black uppercase tracking-widest text-primary m-0">
+          <div className="inline-block px-3.5 py-1.5 bg-surface border border-glass-border rounded-lg mb-8">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary m-0">
               Order ID: <span className="text-accent">#{order.orderId}</span>
             </p>
           </div>
 
           {/* High-Risk Delivery Fee Status Callout */}
           {isHighRiskPending && (
-            <div className="w-full bg-warning/10 border border-warning/30 rounded-2xl p-4 mb-8 text-left">
+            <div className="w-full bg-warning/10 border border-warning/30 rounded-xl p-4 mb-8 text-left">
               <p className="text-xs font-bold text-warning mb-1">
-                ⚠️ Delivery Fee Prepayment Pending (LKR {order.shippingFee})
+                Delivery Fee Prepayment Pending (LKR {order.shippingFee})
               </p>
               <p className="text-[11px] text-secondary leading-relaxed mb-3">
                 Your order is safely registered. Complete the LKR {order.shippingFee} online delivery fee payment so our dispatch team can send out your package immediately.
@@ -105,7 +105,7 @@ export default function SuccessPageClient({ order }: { order: Order }) {
               <button
                 type="button"
                 onClick={handlePayFeeNow}
-                className="w-full py-2.5 px-4 bg-warning hover:bg-warning text-inverse font-black uppercase tracking-wider text-xs rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
+                className="commerce-primary w-full text-xs uppercase tracking-wider"
               >
                 Pay LKR {order.shippingFee} Delivery Fee Online
               </button>
@@ -113,7 +113,7 @@ export default function SuccessPageClient({ order }: { order: Order }) {
           )}
 
           {isCOD && order?.riskStatus === 'HIGH_RISK' && feePaid && (
-            <div className="w-full bg-accent/10 border border-accent/30 rounded-2xl p-4 mb-8 text-left">
+            <div className="w-full bg-accent/10 border border-accent/30 rounded-xl p-4 mb-8 text-left">
               <p className="text-xs font-bold text-accent mb-1">
                 ✓ Delivery Fee Paid
               </p>
@@ -127,18 +127,18 @@ export default function SuccessPageClient({ order }: { order: Order }) {
           <div className="flex justify-center w-full">
             <Link
               href="/collections/products"
-              className="w-full max-w-xs py-3.5 px-6 bg-accent text-accent-text font-black uppercase tracking-widest text-xs rounded-full flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-lg"
+              className="commerce-primary w-full max-w-xs"
             >
               <span>Continue Shopping</span>
               <IoArrowForward size={16} />
             </Link>
           </div>
 
-          <p className="mt-8 text-[10px] text-muted font-extrabold uppercase tracking-widest m-0">
+          <p className="mt-8 font-mono text-[10px] text-muted font-bold uppercase tracking-widest m-0">
             Confirmation receipt sent to {order.customer?.email}
           </p>
         </div>
-      </main>
+      </div>
 
       {/* Interactive High-Risk Decision Modal */}
       {isMounted && isCOD && (

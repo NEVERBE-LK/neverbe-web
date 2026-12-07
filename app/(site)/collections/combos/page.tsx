@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import CollectionAdvice from "@/components/CollectionAdvice";
 import { catalogQuery, catalogSearchParams } from "@/utils/catalogQuery";
+import { buildBreadcrumbSchema, resolveRouteSeo } from "@/utils/routeSeo";
 import { collectionStructuredData } from "@/utils/collectionSeo";
 import { serializeJsonLd } from "@/utils/seo";
 import { getPaginatedCombos } from "@/actions/promotionAction";
@@ -17,15 +18,15 @@ export default function CombosPage() {
   const page = query.page;
   const pageSize = query.size;
 
-  useDocumentHead({
-    title: "Bundle Deals & Combos | Shoes & Clothing Offers | neverbe.",
-    description:
-      "Browse current bundle deals on sneakers, clothing and apparel at neverbe. Sri Lanka.",
-  });
-
   const [combos, setCombos] = useState<any[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
+
+  useDocumentHead(
+    resolveRouteSeo("/collections/combos", searchParams.toString(), {
+      empty: !loading && combos.length === 0,
+    }),
+  );
 
   useEffect(() => {
     let active = true;
@@ -58,14 +59,23 @@ export default function CombosPage() {
     items: combos,
   });
 
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Bundle Deals", path: "/collections/combos" },
+  ]);
+
   return (
-    <main className="commerce-legacy w-full min-h-screen bg-surface">
+    <div className="w-full min-h-screen bg-void text-primary">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(combosSchema) }}
       />
 
-      <div className="bg-surface border-b border-glass-border pt-28 pb-10 md:pt-36 md:pb-14">
+      <div className="bg-surface border-b border-glass-border py-12 md:py-16">
         <div className="max-w-[1400px] mx-auto px-4 md:px-8">
           <nav className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted mb-3">
             <Link href="/" className="hover:text-accent transition-colors">
@@ -101,6 +111,6 @@ export default function CombosPage() {
       </div>
 
       <CollectionAdvice collection="combos" />
-    </main>
+    </div>
   );
 }

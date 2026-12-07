@@ -19,7 +19,7 @@ const TimeBlock = ({
   showLabel?: boolean;
 }) => (
   <div className="flex flex-col items-center min-w-[32px]">
-    <span className="font-display font-black text-xl md:text-2xl leading-none text-primary-dark tracking-tighter">
+    <span className="font-display font-bold text-xl md:text-2xl leading-none text-primary tracking-tight">
       {String(value || 0).padStart(2, "0")}
     </span>
     {showLabel && (

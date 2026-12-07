@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import CollectionAdvice from "@/components/CollectionAdvice";
 import { catalogPageExists, catalogQuery, catalogSearchParams } from "@/utils/catalogQuery";
+import { buildBreadcrumbSchema, resolveRouteSeo } from "@/utils/routeSeo";
 import { collectionStructuredData } from "@/utils/collectionSeo";
 import { getCatalogPage, type CatalogPageData } from "@/actions/catalogPage";
 import { serializeJsonLd } from "@/utils/seo";
@@ -37,13 +38,21 @@ export default function CategoryPage() {
 
   const query = catalogQuery(catalogSearchParams(searchParams), mapping?.label);
 
-  useDocumentHead({
-    title: mapping ? `${mapping.h1} in Sri Lanka | neverbe.` : undefined,
-    description: mapping?.description,
-  });
-
   const [initialData, setInitialData] = useState<CatalogPageData>(emptyCatalog);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
+
+  const isConfirmedEmpty =
+    loadedKey === query.key &&
+    !initialData.error &&
+    initialData.products.length === 0;
+
+  useDocumentHead(
+    resolveRouteSeo(
+      mapping ? `/collections/${mapping.slug}` : `/collections/${encodeURIComponent(decodedCategory)}`,
+      searchParams.toString(),
+      { empty: isConfirmedEmpty },
+    ),
+  );
 
   useEffect(() => {
     if (!mapping) return;
@@ -84,9 +93,20 @@ export default function CategoryPage() {
     items: productList,
     categoryName: mapping.h1,
   });
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Shoes & Clothing", path: "/collections/products" },
+    { name: mapping.h1, path: `/collections/${mapping.slug}` },
+  ]);
 
   return (
-    <main className="commerce-legacy v2-landing w-full min-h-screen bg-void text-primary transition-colors duration-300">
+    <div className="w-full min-h-screen bg-void text-primary transition-colors duration-300">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbSchema),
+        }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -137,6 +157,6 @@ export default function CategoryPage() {
       </div>
 
       <CollectionAdvice collection={mapping.slug} />
-    </main>
+    </div>
   );
 }

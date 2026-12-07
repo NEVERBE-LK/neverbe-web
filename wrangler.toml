@@ -1,4 +1,5 @@
 name = "neverbe-web"
+main = "src/worker.ts"
 compatibility_date = "2026-12-04"
 workers_dev = false
 keep_vars = true
@@ -8,6 +9,22 @@ command = "npm run build"
 
 [assets]
 directory = "./dist"
-not_found_handling = "single-page-application"
+binding = "ASSETS"
+run_worker_first = [
+  "/",
+  "/sitemap.xml",
+  "/robots.txt",
+  "/collections/*",
+  "/aboutUs",
+  "/contact",
+  "/policies/*",
+  "/search",
+  "/cart",
+  "/wishlist",
+  "/checkout",
+  "/checkout/*",
+  "/ebill/*",
+  "/maintenance",
+]
 
 [previews]

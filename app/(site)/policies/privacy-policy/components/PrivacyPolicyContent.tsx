@@ -8,14 +8,14 @@ const PrivacyPolicyContent = () => {
     return (
       <div
         key={key}
-        className="v2-glass p-8 rounded-3xl border border-glass-border hover:border-accent transition-all group mb-6"
+        className="v2-glass p-6 sm:p-8 rounded-2xl border border-glass-border hover:border-glass-border-hover transition-all group mb-5"
       >
-        <div className="flex items-center gap-4 mb-4">
-          <span className="text-xs font-black uppercase tracking-widest text-accent">
+        <div className="flex items-center gap-3.5 mb-3">
+          <span className="font-mono text-xs font-bold uppercase tracking-widest text-accent">
             {String(index).padStart(2, "0")}
           </span>
-          <h2 className="text-xl font-black uppercase tracking-tight text-primary m-0">
-            {value.title || key.replace(/([A-Z])/g, " $1")}
+          <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-primary m-0">
+            {value.title || key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, (c) => c.toUpperCase())}
           </h2>
         </div>
 
@@ -68,7 +68,7 @@ const PrivacyPolicyContent = () => {
   return (
     <article className="w-full">
       {/* Intro Paragraph */}
-      <div className="mb-10 max-w-3xl v2-glass p-8 rounded-3xl border border-glass-border">
+      <div className="mb-8 max-w-3xl v2-glass p-6 sm:p-8 rounded-2xl border border-glass-border">
         <p className="text-sm md:text-base font-medium text-primary leading-relaxed m-0">
           {privacyPolicy.sections.intro}{" "}
           <a

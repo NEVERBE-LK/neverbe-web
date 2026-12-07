@@ -28,9 +28,9 @@ const SocialMediaSection = () => {
             href={getWhatsAppUrl(message)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-3 bg-accent text-accent-text px-6 py-4 rounded-full font-black uppercase text-xs tracking-widest hover:opacity-90 transition-all shadow-lg"
+            className="commerce-primary w-full"
           >
-            <FaWhatsapp size={20} />
+            <FaWhatsapp size={19} />
             <span>Chat on WhatsApp</span>
           </Link>
         </Col>

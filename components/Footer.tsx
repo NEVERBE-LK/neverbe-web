@@ -1,28 +1,26 @@
 import BrandLogo from "@/components/BrandLogo";
 import { BusinessInfo } from "@/config/BusinessInfo";
 import Link from "@/src/compat/Link";
-import { ArrowUpRight, MapPin, Phone, Mail, Clock } from "lucide-react";
+import { ArrowUpRight, MapPin, Phone, Mail, Clock, Sparkles } from "lucide-react";
+import { useSeason } from "@/utils/seasonContext";
+import { SEASON_METADATA } from "@/utils/getSeason";
 import {
   IoLogoFacebook,
   IoLogoInstagram,
   IoLogoTiktok,
   IoLogoWhatsapp,
 } from "react-icons/io5";
-import {
-  address,
-  contactInfo,
-  informationLinks,
-  socialMedia,
-} from "@/constants";
+import { address } from "@/constants";
 import type { NavigationItem, SocialMediaItem } from "@/actions/websiteAction";
 
 export default function Footer({
   footerNav = [],
-  socialLinks = [],
 }: {
   footerNav?: NavigationItem[];
   socialLinks?: SocialMediaItem[];
 }) {
+  const { season, fxEnabled, toggleFx } = useSeason();
+  const seasonMeta = season ? SEASON_METADATA[season] : null;
   const helpLinks = footerNav.length
     ? footerNav
     : [
@@ -103,7 +101,7 @@ export default function Footer({
 
           {/* Column 3: About neverbe. */}
           <div className="sport-footer-col">
-            <h3 className="sport-footer-heading">ABOUT NEVERBE.</h3>
+            <h3 className="sport-footer-heading">ABOUT neverbe.</h3>
             <nav className="sport-footer-links" aria-label="About neverbe.">
               <Link href="/aboutUs" className="sport-footer-link">
                 About Us
@@ -128,7 +126,7 @@ export default function Footer({
             </nav>
           </div>
 
-          {/* Column 4: Community & Circular Socials (Nike Style) */}
+          {/* Column 4: Socials & Direct Channels */}
           <div className="sport-footer-col sport-footer-connect">
             <h3 className="sport-footer-heading">FOLLOW US</h3>
             <div className="sport-footer-socials" aria-label="Social media channels">
@@ -170,7 +168,7 @@ export default function Footer({
           </div>
         </div>
 
-        {/* Nike-Style Utility Sub-Footer Bar */}
+        {/* Utility Sub-Footer Bar */}
         <div className="sport-footer-bottom">
           <div className="sport-footer-sub-left">
             <a
@@ -186,6 +184,19 @@ export default function Footer({
             <span className="sport-footer-copyright">
               © {new Date().getFullYear()} neverbe., Inc. All Rights Reserved
             </span>
+            {seasonMeta && (
+              <button
+                type="button"
+                onClick={toggleFx}
+                className="sport-footer-season-toggle"
+                aria-pressed={fxEnabled}
+              >
+                <Sparkles size={11} aria-hidden="true" />
+                <span>
+                  {seasonMeta.badgeLabel} · {fxEnabled ? `${seasonMeta.fxLabel} On` : "FX Paused"}
+                </span>
+              </button>
+            )}
           </div>
 
           <div className="sport-footer-sub-links" aria-label="Legal & Policy Links">

@@ -70,9 +70,9 @@ export default function EBillPage() {
           </div>
         </div>
 
-        <div className="flex-1 w-full p-6 md:p-12 bg-surface flex items-center justify-center">
-          <div className="max-w-lg mx-auto text-center space-y-6 v2-glass p-10 rounded-3xl border border-glass-border">
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-glass border border-glass-border text-warning mx-auto">
+        <div className="flex-1 w-full p-6 md:p-12 bg-void flex items-center justify-center">
+          <div className="max-w-lg mx-auto text-center space-y-6 v2-glass p-10 rounded-2xl border border-glass-border">
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-surface border border-glass-border text-warning mx-auto">
               <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10" />
                 <polyline points="12 6 12 12 16 14" />
@@ -80,7 +80,7 @@ export default function EBillPage() {
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-2xl font-black uppercase tracking-tight text-primary m-0">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-primary m-0">
                 eBill Expired
               </h2>
               <p className="text-xs font-medium text-secondary leading-relaxed m-0">
@@ -89,7 +89,7 @@ export default function EBillPage() {
             </div>
 
             <div className="pt-2 space-y-2">
-              <p className="text-[10px] font-black uppercase tracking-widest text-accent m-0">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-accent m-0">
                 Ref: #{orderId.toUpperCase()}
               </p>
               <p className="text-[10px] font-medium text-muted uppercase tracking-wider m-0">
@@ -99,7 +99,7 @@ export default function EBillPage() {
 
             <a
               href="https://neverbe.lk"
-              className="inline-block px-8 py-3.5 bg-accent text-accent-text text-xs font-black uppercase tracking-widest rounded-full hover:opacity-90 transition-all shadow-md mt-4"
+              className="commerce-primary mt-4"
             >
               Visit neverbe. Store
             </a>

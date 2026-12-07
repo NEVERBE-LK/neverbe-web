@@ -24,7 +24,7 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
     label: "Sneakers",
     title: "Sneakers Sri Lanka — Sizes & Prices | neverbe.",
     description:
-      "Shop sneakers online in Sri Lanka. Compare men's and women's styles, prices in LKR, colours and available sizes at neverbe.. Cash on delivery available.",
+      "Shop sneakers in Sri Lanka at neverbe. Browse retro court pairs, everyday street sneakers & current prices in LKR with Cash on Delivery island-wide.",
     keywords: [
       "sneakers sri lanka",
       "buy sneakers online",
@@ -41,7 +41,7 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
     label: "Running Shoes",
     title: "Running Shoes Sri Lanka — Sizes & Prices | neverbe.",
     description:
-      "Compare running shoes in Sri Lanka at neverbe.. Browse current prices in LKR, available sizes and colours, with island-wide delivery and cash on delivery.",
+      "Compare running and jogging shoes in Sri Lanka at neverbe. Browse current LKR prices, men's & women's sizes and cushioned road runners with Cash on Delivery.",
     keywords: [
       "running shoes sri lanka",
       "buy running shoes online",
@@ -57,7 +57,7 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
     label: "Sandals & Slippers & Slides",
     title: "Slides, Sandals & Slippers Sri Lanka | neverbe.",
     description:
-      "Shop slides, sandals and slippers in Sri Lanka. Compare available sizes, colours and prices in LKR at neverbe.. Island-wide delivery and cash on delivery.",
+      "Shop everyday slides, men's slippers and sandals in Sri Lanka. Compare sizes, colours and LKR prices at neverbe. with island-wide Cash on Delivery.",
     keywords: [
       "slides sri lanka",
       "sandals sri lanka",
@@ -73,7 +73,7 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
     label: "Boots",
     title: "Boots in Sri Lanka | Premium Boots Online",
     description:
-      "Shop premium boots in Sri Lanka at neverbe.. High-ankle boots, combat boots & casual boots. Cash on Delivery island-wide.",
+      "Shop boots in Sri Lanka at neverbe. Compare Chelsea, lace-up and everyday ankle boots by size and LKR price with Cash on Delivery island-wide.",
     keywords: [
       "boots sri lanka",
       "high-ankle boots sri lanka",
@@ -88,7 +88,7 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
     label: "Clothing",
     title: "Clothing in Sri Lanka | T-Shirts, Hoodies & Casual Wear | neverbe.",
     description:
-      "Shop everyday clothing in Sri Lanka at neverbe.. T-shirts, hoodies, shirts, joggers & casual wear. Quality styles with Cash on Delivery island-wide.",
+      "Shop everyday clothing in Sri Lanka at neverbe. T-shirts, hoodies, shirts, joggers & casual wear in LKR with Cash on Delivery island-wide.",
     keywords: [
       "clothing sri lanka",
       "mens clothing sri lanka",
@@ -105,7 +105,7 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
     label: "Activewear",
     title: "Activewear & Sportswear in Sri Lanka | Gym Wear Online",
     description:
-      "Shop activewear & sportswear in Sri Lanka at neverbe.. Gym wear, workout clothing & performance apparel. Cash on Delivery island-wide.",
+      "Shop activewear & sportswear in Sri Lanka at neverbe. Gym wear, workout tees & training bottoms in LKR with Cash on Delivery island-wide.",
     keywords: [
       "activewear sri lanka",
       "gym wear sri lanka",
@@ -122,7 +122,7 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
     label: "Sports Apparel",
     title: "Sports Apparel in Sri Lanka | Athletic Clothing Online",
     description:
-      "Shop sports apparel in Sri Lanka at neverbe.. Athletic clothing for men & women. Premium quality with Cash on Delivery island-wide.",
+      "Shop sports apparel in Sri Lanka at neverbe. Athletic shirts, shorts & training layers in LKR for men & women with Cash on Delivery island-wide.",
     keywords: [
       "sports apparel sri lanka",
       "athletic clothing sri lanka",
@@ -137,7 +137,7 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
     label: "Accessories",
     title: "Fashion Accessories in Sri Lanka | Bags, Socks & More",
     description:
-      "Shop fashion accessories in Sri Lanka at neverbe.. Bags, socks, caps & more. Premium quality with Cash on Delivery island-wide.",
+      "Shop everyday accessories in Sri Lanka at neverbe. Socks, shoe cleaner, caps & bags in LKR with Cash on Delivery island-wide.",
     keywords: [
       "fashion accessories sri lanka",
       "bags sri lanka",
@@ -168,7 +168,7 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
     label: "Chunky Shoes",
     title: "Chunky Shoes & Sneakers Sri Lanka | neverbe.",
     description:
-      "Shop chunky shoes and sneakers in Sri Lanka. Explore available colours, sizes and current prices in LKR at neverbe.. Delivery across the island.",
+      "Shop chunky shoes and retro platform sneakers in Sri Lanka. Compare colours, sizes and current LKR prices at neverbe. with delivery across the island.",
     keywords: [
       "chunky shoes sri lanka",
       "ladies chunky shoes",
@@ -184,7 +184,7 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
     label: "Formal Shoes",
     title: "Formal Shoes Sri Lanka | Buy Men's Dress Shoes - neverbe.",
     description:
-      "Shop premium formal shoes in Sri Lanka at neverbe.. High-quality dress shoes, oxford shoes, and formal loafers with Cash on Delivery island-wide.",
+      "Shop formal shoes in Sri Lanka at neverbe. Compare dress shoes, oxfords and formal loafers in LKR with Cash on Delivery island-wide.",
     keywords: [
       "formal shoes sri lanka",
       "buy formal shoes online",
@@ -199,7 +199,7 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
     label: "Sports Shoes",
     title: "Sports & Gym Shoes Sri Lanka | neverbe.",
     description:
-      "Explore sports and gym shoes in Sri Lanka. Compare product details, prices in LKR and available sizes at neverbe.. Cash on delivery available.",
+      "Shop sports and gym shoes in Sri Lanka. Compare training and athletic styles, prices in LKR and men's & women's sizes at neverbe. with Cash on Delivery.",
     keywords: [
       "sports shoes sri lanka",
       "athletic shoes colombo",
@@ -214,7 +214,7 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
     label: "Outdoor & Hiking Shoes",
     title: "Hiking & Outdoor Shoes Sri Lanka | Trail Footwear - neverbe.",
     description:
-      "Shop outdoor & hiking shoes in Sri Lanka at neverbe.. Durable, high-traction trekking and trail footwear with Cash on Delivery island-wide.",
+      "Shop outdoor & hiking shoes in Sri Lanka at neverbe. Durable trekking and trail footwear in LKR with Cash on Delivery island-wide.",
     keywords: [
       "hiking shoes sri lanka",
       "outdoor shoes colombo",
@@ -228,7 +228,14 @@ export const CATEGORY_MAPPINGS: CategoryMapping[] = [
 
 /** Main shopping paths: established footwear and clothing collections, not faceted search URLs. */
 export const FEATURED_COLLECTION_SLUGS = [
-  "sneakers", "casual-shoes", "mens-clothing", "slides-sandals", "formal-shoes", "boots",
+  "running-shoes",
+  "sneakers",
+  "sports-shoes",
+  "slides-sandals",
+  "casual-shoes",
+  "boots",
+  "formal-shoes",
+  "mens-clothing",
 ] as const;
 
 /**

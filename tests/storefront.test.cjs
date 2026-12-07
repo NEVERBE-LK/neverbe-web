@@ -564,6 +564,97 @@ test("transaction fee calculation includes coupon and promotion discounts cleanl
   assert.equal(bagCalcs.calculateTransactionFeeCharge(items, 3.3, 35.88, 425, 100, 50), 35.01);
 });
 
+test("FilterPanel renders every filter section collapsed by default", () => {
+  const React = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const noop = () => {};
+  const FilterPanel = loadTs("components/FilterPanel.tsx", {
+    "@/components/Spinner": () => React.createElement("span", null, "loading"),
+    "@/hooks/useFilterData": {
+      useFilterData: () => ({
+        brands: [{ label: "Nike" }, { label: "Adidas" }],
+        categories: [{ label: "Sneakers" }],
+        sizes: [{ label: "41" }, { label: "42" }],
+        loading: false,
+      }),
+      sortSizes: (sizes) => sizes,
+    },
+    "@/constants/filters": {
+      AVAILABLE_SIZES: ["40", "41"],
+      OCCASIONS: ["Casual", "Running"],
+      STYLES: ["Low Top"],
+    },
+    "lucide-react": {
+      ChevronDown: () => React.createElement("svg"),
+      RotateCcw: () => React.createElement("svg"),
+    },
+  }).default;
+
+  const html = renderToStaticMarkup(
+    React.createElement(FilterPanel, {
+      selectedBrands: [],
+      selectedCategories: [],
+      selectedSizes: [],
+      selectedOccasions: [],
+      selectedStyles: [],
+      inStock: false,
+      onBrandToggle: noop,
+      onCategoryToggle: noop,
+      onSizeToggle: noop,
+      onOccasionToggle: noop,
+      onStyleToggle: noop,
+      onInStockChange: noop,
+      onReset: noop,
+    }),
+  );
+
+  const detailsTags = html.match(/<details\b[^>]*>/g) || [];
+  assert.equal(detailsTags.length, 5);
+  for (const tag of detailsTags) {
+    assert.ok(!/\bopen(?:=|\s|>)/.test(tag), `Expected collapsed section, got: ${tag}`);
+  }
+});
+
+test("resolveVariantSoldOutState prefers live size stock over stale product inStock flag", () => {
+  const pricing = loadTs("utils/pricing.ts");
+
+  // Reproduces ITM00043: product.inStock was false in stale cache, but size 40 has 1 unit available
+  assert.equal(
+    pricing.resolveVariantSoldOutState({
+      inStock: false,
+      sizes: ["40", "41", "42"],
+      sizeStock: { "40": 1, "41": 0, "42": 0 },
+      stockLoading: false,
+      stockError: false,
+    }),
+    false,
+  );
+
+  // Truly sold out when all sizes have <= 0 stock even if stale inStock was true
+  assert.equal(
+    pricing.resolveVariantSoldOutState({
+      inStock: true,
+      sizes: ["40", "41"],
+      sizeStock: { "40": 0, "41": 0 },
+      stockLoading: false,
+      stockError: false,
+    }),
+    true,
+  );
+
+  // While loading, falls back to item.inStock
+  assert.equal(
+    pricing.resolveVariantSoldOutState({
+      inStock: true,
+      sizes: ["40"],
+      sizeStock: {},
+      stockLoading: true,
+      stockError: false,
+    }),
+    false,
+  );
+});
+
 
 
 

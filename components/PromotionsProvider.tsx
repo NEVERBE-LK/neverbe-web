@@ -34,10 +34,14 @@ interface PromotionsContextType {
   getPromotionForProduct: (
     productId: string,
     variantId?: string,
+    category?: string,
+    brand?: string,
   ) => ActivePromotion | null;
   getPromotionsForProduct: (
     productId: string,
     variantId?: string,
+    category?: string,
+    brand?: string,
   ) => ActivePromotion[];
 }
 
@@ -91,17 +95,35 @@ export const PromotionsProvider = ({
     promoCache.current.clear();
   }, [validPromotions]);
 
-  // Match a product to the best available promotion
+  // Match a product to the best available monetary promotion
   const getPromotionForProduct = useCallback(
-    (productId: string, variantId?: string): ActivePromotion | null => {
+    (
+      productId: string,
+      variantId?: string,
+      category?: string,
+      brand?: string,
+    ): ActivePromotion | null => {
       if (!productId) return null;
-      const key = `${productId}:${variantId || ""}`;
+      const key = `${productId}:${variantId || ""}:${category || ""}:${brand || ""}`;
       if (promoCache.current.has(key)) {
         return promoCache.current.get(key) || null;
       }
 
       for (const promo of validPromotions) {
+        if (promo.type === "FREE_SHIPPING") continue;
         if (promo.excludedProducts?.includes(productId)) continue;
+        if (
+          promo.applicableCategories?.length &&
+          (!category || !promo.applicableCategories.includes(category))
+        ) {
+          continue;
+        }
+        if (
+          promo.applicableBrands?.length &&
+          (!brand || !promo.applicableBrands.includes(brand))
+        ) {
+          continue;
+        }
 
         const isEligible = isVariantEligibleForPromotion(
           productId,
@@ -124,11 +146,28 @@ export const PromotionsProvider = ({
   );
 
   const getPromotionsForProduct = useCallback(
-    (productId: string, variantId?: string): ActivePromotion[] => {
+    (
+      productId: string,
+      variantId?: string,
+      category?: string,
+      brand?: string,
+    ): ActivePromotion[] => {
       if (!productId) return [];
 
       return validPromotions.filter((promo) => {
         if (promo.excludedProducts?.includes(productId)) return false;
+        if (
+          promo.applicableCategories?.length &&
+          (!category || !promo.applicableCategories.includes(category))
+        ) {
+          return false;
+        }
+        if (
+          promo.applicableBrands?.length &&
+          (!brand || !promo.applicableBrands.includes(brand))
+        ) {
+          return false;
+        }
 
         return isVariantEligibleForPromotion(
           productId,

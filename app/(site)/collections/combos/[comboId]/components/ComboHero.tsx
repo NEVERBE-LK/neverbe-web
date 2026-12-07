@@ -1,13 +1,13 @@
 import { formatVariantName, getWhatsAppUrl } from "@/utils/formatting";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Image from "@/src/compat/Image";
+import Link from "@/src/compat/Link";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "@/src/compat/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoCheckmark, IoChevronForward } from "react-icons/io5";
 import { FaWhatsapp, FaTruckFast, FaArrowRotateLeft } from "react-icons/fa6";
-import toast from "react-hot-toast";
 import { Button } from "antd";
 
 import { AppDispatch, RootState } from "@/redux/store";
@@ -225,6 +225,32 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
     };
   };
 
+  const [bundleFeedback, setBundleFeedback] = useState<{
+    kind: "success" | "error";
+    text: string;
+  } | null>(null);
+  const [addedBundle, setAddedBundle] = useState(false);
+  const bundleTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (bundleTimerRef.current !== null) {
+        window.clearTimeout(bundleTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showBundleFeedback = (kind: "success" | "error", text: string) => {
+    if (bundleTimerRef.current !== null) {
+      window.clearTimeout(bundleTimerRef.current);
+    }
+    setBundleFeedback({ kind, text });
+    bundleTimerRef.current = window.setTimeout(() => {
+      setBundleFeedback(null);
+      bundleTimerRef.current = null;
+    }, 2400);
+  };
+
   // --- Handlers ---
   const handleSizeSelect = (slotId: string, size: string) => {
     const selection = selections[slotId];
@@ -233,15 +259,18 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
 
     const stockInfo = getStockForSize(slotId, selection.variantId, size);
     if (stockInfo.isOutOfStock) {
-      toast.error(`Size ${size} is out of stock`);
+      showBundleFeedback("error", `Size ${size} is out of stock`);
       return;
     }
 
     const bagQty = getBagQty(slot.productId, selection.variantId, size);
     if (stockInfo.quantity !== undefined && bagQty + 1 > stockInfo.quantity) {
-      toast.error(
-        `Limit reached! You have ${bagQty} in bag and only ${stockInfo.quantity} available.`,
+      showBundleFeedback(
+        "error",
+        `Limit reached: ${bagQty} in bag and ${stockInfo.quantity} available.`,
       );
+    } else {
+      setBundleFeedback(null);
     }
 
     setSelections((prev) => ({
@@ -252,6 +281,7 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
 
   const handleVariantSelect = (slotId: string, variantId: string) => {
     const slot = slots.find((s) => s.slotId === slotId);
+    setBundleFeedback(null);
     setSelections((prev) => ({
       ...prev,
       [slotId]: { ...prev[slotId], variantId, size: "", isValid: false },
@@ -264,18 +294,18 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
     return selections[slot.slotId]?.isValid;
   });
 
-  const handleAddToBag = () => {
+  const handleAddToBag = (): boolean => {
     if (!allSelectionsValid) {
-      toast.error("Please select sizes for all items");
-      return;
+      showBundleFeedback("error", "Please select sizes for all items");
+      return false;
     }
 
     for (const slot of slots) {
       if (!slot.product) continue;
       const selection = selections[slot.slotId];
       if (!selection?.isValid && slot.required) {
-        toast.error(`Please select a size for ${slot.label}`);
-        return;
+        showBundleFeedback("error", `Please select a size for ${slot.label}`);
+        return false;
       }
       if (!selection?.isValid) continue;
 
@@ -288,57 +318,98 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
       );
 
       if (stockQty !== undefined && bagQty + 1 > stockQty) {
-        toast.error(
+        showBundleFeedback(
+          "error",
           `Cannot add bundle: "${slot.product.name}" (${selection.size}) limit reached.`,
         );
-        return;
+        return false;
       }
     }
 
-    const bagItemsToAdd: BagItem[] = [];
-    const totalSlots = slots.length;
+    const round2 = (n: number) => Math.round(n * 100) / 100;
+    const selectedSlots = slots.filter(
+      (
+        slot,
+      ): slot is ComboSlot & {
+        product: NonNullable<ComboSlot["product"]>;
+      } => {
+        if (!slot.product) return false;
+        const sel = selections[slot.slotId];
+        return Boolean(sel?.isValid);
+      },
+    );
 
-    slots.forEach((slot) => {
-      if (!slot.product) return;
+    // Enforce combined stock across identical SKU+size picks in the same bundle (e.g. 2x same shoe)
+    const pendingQtyBySkuSize = new Map<string, number>();
+    for (const slot of selectedSlots) {
+      const sel = selections[slot.slotId];
+      const skuKey = `${slot.productId}:${sel.variantId}:${sel.size}`;
+      const nextCount = (pendingQtyBySkuSize.get(skuKey) || 0) + 1;
+      pendingQtyBySkuSize.set(skuKey, nextCount);
+      const stockKey = `${slot.slotId}-${sel.variantId}-${sel.size}`;
+      const stockQty = stockStatus[stockKey];
+      const bagQty = getBagQty(slot.productId, sel.variantId, sel.size);
+      if (stockQty !== undefined && bagQty + nextCount > stockQty) {
+        showBundleFeedback(
+          "error",
+          `Only ${Math.max(0, stockQty - bagQty)} left for "${slot.product.name}" (${sel.size}).`,
+        );
+        return false;
+      }
+    }
+
+    const groupGross = round2(
+      selectedSlots.reduce((sum, s) => sum + s.product.sellingPrice, 0),
+    );
+    const targetNet = round2(Math.min(groupGross, combo.comboPrice));
+    const totalGroupDiscount = round2(Math.max(0, groupGross - targetNet));
+    let remainingDisc = totalGroupDiscount;
+
+    const bagItemsToAdd: BagItem[] = selectedSlots.map((slot, index) => {
       const selection = selections[slot.slotId];
-      if (!selection?.isValid && slot.required) return;
-      if (!selection.isValid) return;
-
       const variant = slot.product.variants.find(
         (v) => v.variantId === selection.variantId,
       );
+      const lineGross = round2(slot.product.sellingPrice);
+      let slotDiscount = 0;
+      if (index === selectedSlots.length - 1) {
+        slotDiscount = round2(Math.min(lineGross, Math.max(0, remainingDisc)));
+      } else if (groupGross > 0) {
+        const share = round2(totalGroupDiscount * (lineGross / groupGross));
+        slotDiscount = Math.min(lineGross, Math.min(remainingDisc, Math.max(0, share)));
+        remainingDisc = round2(remainingDisc - slotDiscount);
+      }
 
-      const slotOriginalPrice = slot.product.sellingPrice;
-      const slotComboPrice = combo.comboPrice / totalSlots;
-      const slotDiscount = slotOriginalPrice - slotComboPrice;
-
-      bagItemsToAdd.push({
+      return {
         itemId: slot.productId,
         variantId: selection.variantId,
         variantName: variant?.variantName,
         size: selection.size,
         quantity: 1,
-        price: slot.product.sellingPrice,
-        bPrice: 0,
+        price: lineGross,
+        bPrice: slot.product.buyingPrice || 0,
         name: slot.product.name,
         thumbnail:
           variant?.images?.[0]?.url || slot.product.thumbnail?.url || "",
-        discount: Math.round(slotDiscount),
+        discount: slotDiscount,
         itemType: "combo",
         maxQuantity: 10,
         comboId: combo.id,
         comboName: combo.name,
         isComboItem: true,
-      });
+      };
     });
 
     dispatch(addMultipleToBag(bagItemsToAdd));
-    toast.success("Combo added to bag!");
+    setAddedBundle(true);
+    showBundleFeedback("success", "Added bundle to bag");
+    return true;
   };
 
   const handleBuyNow = () => {
-    handleAddToBag();
-    router.push("/checkout");
+    if (handleAddToBag()) {
+      router.push("/checkout");
+    }
   };
 
   const pricing = useMemo(() => {
@@ -385,7 +456,7 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
       {/* --- LEFT: VISUALS --- */}
       <div className="flex-1 lg:w-3/5 flex flex-col gap-4">
         {/* Main Image */}
-        <div className="relative aspect-square bg-surface-2 rounded-sm overflow-hidden group">
+        <div className="relative aspect-square bg-card border border-glass-border rounded-2xl overflow-hidden group">
           <AnimatePresence mode="wait">
             <motion.div
               key={
@@ -407,7 +478,7 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
                   alt={activeProduct?.name || "Bundle Item"}
                   fill
                   priority
-                  className="object-cover mix-blend-multiply"
+                  className="object-cover"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
@@ -418,25 +489,25 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
           </AnimatePresence>
 
           {/* Tags */}
-          <div className="absolute top-0 left-0 flex flex-col">
-            <span className="bg-dark text-inverse px-4 py-2 text-[10px] font-black uppercase tracking-widest">
+          <div className="absolute top-3 left-3 flex flex-col">
+            <span className="font-mono bg-card border border-glass-border text-primary px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider">
               {combo.type === "BOGO" ? "Buy 1 Get 1" : "Bundle Deal"}
             </span>
           </div>
 
-          <div className="absolute top-0 right-0 bg-success text-inverse px-4 py-2 text-[10px] font-black uppercase tracking-widest">
+          <div className="absolute top-3 right-3 font-mono bg-accent text-accent-text px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider">
             Save Rs. {combo.savings.toLocaleString()}
           </div>
 
           {activeSlot?.isFreeUnit && (
-            <div className="absolute bottom-0 left-0 bg-accent text-inverse px-4 py-2 text-[10px] font-black uppercase tracking-widest animate-pulse">
+            <div className="absolute bottom-3 left-3 font-mono bg-accent text-accent-text px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider animate-pulse">
               Free Item
             </div>
           )}
         </div>
 
         {/* Slot Thumbnails */}
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-2.5">
           {slots.map((slot, idx) => {
             const isActive = idx === activeSlotIndex;
             const selection = selections[slot.slotId];
@@ -447,9 +518,9 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
                 type="text"
                 key={slot.slotId}
                 onClick={() => setActiveSlotIndex(idx)}
-                className={`relative aspect-square bg-surface-2 border-2 rounded-sm transition-all p-0 h-auto ${isActive
-                    ? "border-dark hover:border-dark focus:border-dark"
-                    : "border-transparent hover:border-border-primary hover:opacity-100"
+                className={`relative aspect-square bg-card border-2 rounded-xl overflow-hidden transition-all p-0 h-auto ${isActive
+                    ? "border-accent hover:border-accent focus:border-accent"
+                    : "border-glass-border hover:border-glass-border-hover"
                   } ${slot.isFreeUnit ? "ring-2 ring-accent ring-offset-2" : ""}`}
               >
                 {slot.product?.thumbnail?.url && (
@@ -457,30 +528,30 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
                     src={slot.product.thumbnail.url}
                     alt=""
                     fill
-                    className="object-cover mix-blend-multiply"
+                    className="object-cover"
                   />
                 )}
 
                 {combo.items.length > 1 && (
-                  <div className="absolute top-0 left-0 bg-dark text-inverse text-[9px] font-bold px-1.5 py-0.5">
+                  <div className="absolute top-1 left-1 rounded bg-card border border-glass-border text-primary font-mono text-[9px] font-bold px-1.5 py-0.5">
                     #{idx + 1}
                   </div>
                 )}
 
                 {slot.isFreeUnit && (
-                  <div className="absolute bottom-0 left-0 right-0 bg-accent text-inverse text-[8px] font-bold uppercase text-center py-0.5">
+                  <div className="absolute bottom-0 left-0 right-0 bg-accent text-accent-text text-[8px] font-bold uppercase text-center py-0.5">
                     Free
                   </div>
                 )}
 
                 {hasSize && (
-                  <div className="absolute top-0 right-0 bg-success text-inverse p-0.5">
+                  <div className="absolute top-1 right-1 rounded bg-success text-accent-text p-0.5">
                     <IoCheckmark size={12} />
                   </div>
                 )}
 
                 {slot.required && !hasSize && !isActive && (
-                  <div className="absolute top-0 right-0 bg-error w-2 h-2" />
+                  <div className="absolute top-1.5 right-1.5 rounded-full bg-error w-2 h-2" />
                 )}
               </Button>
             );
@@ -488,21 +559,21 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
         </div>
 
         {/* Desktop List View */}
-        <div className="hidden lg:block border-t border-default pt-6">
-          <h3 className="font-black uppercase tracking-widest text-xs text-primary-dark mb-4">
+        <div className="hidden lg:block border-t border-glass-border pt-6">
+          <h3 className="font-mono font-bold uppercase tracking-widest text-xs text-secondary mb-4">
             Configuration ({slots.length} Items)
           </h3>
-          <div className="space-y-1">
+          <div className="space-y-2">
             {slots.map((slot, idx) => (
               <div
                 key={slot.slotId}
                 onClick={() => setActiveSlotIndex(idx)}
-                className={`flex items-center gap-4 p-3 border cursor-pointer transition-colors rounded-sm ${idx === activeSlotIndex
-                    ? "bg-dark text-inverse border-dark"
-                    : "bg-surface text-primary-dark border-default hover:border-border-dark"
+                className={`flex items-center gap-4 p-3 border cursor-pointer transition-colors rounded-xl ${idx === activeSlotIndex
+                    ? "bg-accent text-accent-text border-accent"
+                    : "bg-card text-primary border-glass-border hover:border-accent"
                   }`}
               >
-                <div className="w-10 h-10 relative bg-surface border border-default rounded-sm overflow-hidden">
+                <div className="w-10 h-10 relative bg-surface border border-glass-border rounded-lg overflow-hidden shrink-0">
                   {slot.product?.thumbnail?.url && (
                     <Image
                       src={slot.product.thumbnail.url}
@@ -514,17 +585,17 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm uppercase truncate">
+                    <span className="font-bold text-sm truncate">
                       {slot.label}
                     </span>
                     {slot.isFreeUnit && (
-                      <span className="text-[9px] bg-accent text-inverse px-1 font-bold uppercase">
+                      <span className="text-[9px] bg-card text-accent px-1.5 py-0.5 rounded font-bold uppercase">
                         Free
                       </span>
                     )}
                   </div>
                   <p
-                    className={`text-[10px] uppercase font-medium ${idx === activeSlotIndex ? "text-muted" : "text-muted"
+                    className={`text-[10px] uppercase font-medium m-0 ${idx === activeSlotIndex ? "text-accent-text/80" : "text-secondary"
                       }`}
                   >
                     {selections[slot.slotId]?.isValid
@@ -533,7 +604,7 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
                   </p>
                 </div>
                 {selections[slot.slotId]?.isValid && (
-                  <IoCheckmark className="text-success" />
+                  <IoCheckmark className={idx === activeSlotIndex ? "text-accent-text" : "text-success"} />
                 )}
               </div>
             ))}
@@ -543,48 +614,48 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
 
       {/* --- RIGHT: ACTIONS --- */}
       <div className="lg:w-2/5 relative">
-        <div className="sticky top-24 flex flex-col gap-6">
+        <div className="sticky top-28 flex flex-col gap-6">
           {/* Header */}
           <header>
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-[10px] font-bold tracking-widest bg-dark text-inverse px-2 py-0.5 uppercase">
+              <span className="font-mono text-[10px] font-bold tracking-widest bg-surface border border-glass-border text-accent px-2.5 py-1 rounded-md uppercase">
                 {pricing.label}
               </span>
             </div>
 
-            <h1 className="text-4xl md:text-5xl font-display font-black uppercase tracking-tighter text-primary-dark leading-[0.9]">
+            <h1 className="text-4xl md:text-5xl font-display font-bold tracking-tight text-primary leading-[1.05]">
               {combo.name}
             </h1>
 
             {combo.description && (
-              <p className="text-muted font-medium text-sm mt-4 uppercase tracking-wide leading-relaxed">
+              <p className="text-secondary font-medium text-sm mt-3 leading-relaxed">
                 {combo.description}
               </p>
             )}
 
-            <div className="flex flex-wrap items-baseline gap-3 mt-6">
-              <span className="text-4xl font-display font-black tracking-tighter text-primary-dark">
+            <div className="flex flex-wrap items-baseline gap-3 mt-5">
+              <span className="text-3xl font-display font-bold tracking-tight text-primary">
                 Rs. {combo.comboPrice.toLocaleString()}
               </span>
-              <span className="text-xl font-bold text-muted line-through">
+              <span className="text-lg font-medium text-muted line-through">
                 Rs. {combo.originalPrice.toLocaleString()}
               </span>
-              <span className="bg-success text-inverse text-[10px] font-black px-3 py-1 uppercase tracking-widest">
+              <span className="bg-accent text-accent-text font-mono text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider">
                 Save Rs. {pricing.savings.toLocaleString()}
               </span>
             </div>
 
             {/* Value Props */}
-            <div className="flex gap-4 mt-6 border-y border-default py-3">
+            <div className="flex gap-4 mt-6 border-y border-glass-border py-3">
               <div className="flex items-center gap-2">
-                <FaTruckFast className="text-muted" size={14} />
-                <span className="text-[10px] font-bold uppercase text-primary-dark">
+                <FaTruckFast className="text-secondary" size={14} />
+                <span className="text-[11px] font-semibold text-primary">
                   Standard Shipping 2-3 Days
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <FaArrowRotateLeft className="text-muted" size={14} />
-                <span className="text-[10px] font-bold uppercase text-primary-dark">
+                <FaArrowRotateLeft className="text-secondary" size={14} />
+                <span className="text-[11px] font-semibold text-primary">
                   Size Exchange
                 </span>
               </div>
@@ -594,17 +665,17 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
           {/* Active Slot Controller */}
           {activeSlot && activeProduct && (
             <div
-              className={`border p-5 rounded-sm ${activeSlot.isFreeUnit
+              className={`border p-5 rounded-2xl ${activeSlot.isFreeUnit
                   ? "border-accent bg-accent/5"
-                  : "border-default bg-surface"
+                  : "border-glass-border bg-card"
                 }`}
             >
               <div className="flex justify-between items-start mb-4">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted block mb-1">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-secondary block mb-1">
                     Selection {activeSlotIndex + 1} of {slots.length}
                   </span>
-                  <h3 className="text-sm font-black uppercase tracking-wide text-primary-dark">
+                  <h3 className="text-sm font-bold text-primary m-0">
                     {activeProduct.name}
                   </h3>
                 </div>
@@ -621,7 +692,7 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
                   if (allowedVariants.length <= 1) return null;
 
                   return (
-                    <div className="flex gap-1">
+                    <div className="flex gap-1.5">
                       {allowedVariants.map((v) => (
                         <Button
                           type="text"
@@ -631,9 +702,9 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
                           onClick={() =>
                             handleVariantSelect(activeSlot.slotId, v.variantId)
                           }
-                          className={`w-10 h-10 border-2 rounded-sm overflow-hidden p-0 hover:bg-surface-2 focus:bg-surface-2 ${activeSelection?.variantId === v.variantId
-                              ? "border-dark hover:border-dark focus:border-dark"
-                              : "border-default"
+                          className={`w-10 h-10 border-2 rounded-lg overflow-hidden p-0 ${activeSelection?.variantId === v.variantId
+                              ? "border-accent hover:border-accent focus:border-accent"
+                              : "border-glass-border"
                             }`}
                         >
                           <Image
@@ -707,7 +778,7 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
                   <Button
                     type="default"
                     onClick={() => setActiveSlotIndex(activeSlotIndex + 1)}
-                    className="w-full mt-4 flex items-center justify-center gap-2 py-3 bg-surface-2 hover:bg-dark hover:text-inverse text-primary-dark text-xs font-bold uppercase tracking-widest rounded-full transition-colors h-auto border-none shadow-none"
+                    className="w-full mt-4 flex items-center justify-center gap-2 py-2.5 bg-surface hover:bg-accent hover:text-accent-text text-primary text-xs font-semibold rounded-[10px] transition-colors h-auto border border-glass-border shadow-none"
                     iconPosition="end"
                     icon={<IoChevronForward />}
                   >
@@ -736,16 +807,48 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
               type="primary"
               onClick={handleAddToBag}
               disabled={!allSelectionsValid}
-              className="w-full py-5 h-auto bg-dark text-inverse rounded-full font-display font-black uppercase tracking-widest text-xs hover:bg-accent hover:text-accent-text transition-all active:scale-95 disabled:bg-surface-3 disabled:text-muted disabled:cursor-not-allowed border-none"
+              className={`commerce-primary w-full h-12 ${bundleFeedback?.kind === "success" ? "is-added" : ""}`}
             >
-              {allSelectionsValid ? "Add Bundle to Bag" : "Complete Selection"}
+              {bundleFeedback?.kind === "success" ? (
+                <>
+                  <IoCheckmark size={18} /> {bundleFeedback.text}
+                </>
+              ) : allSelectionsValid ? (
+                "Add Bundle to Bag"
+              ) : (
+                "Complete Selection"
+              )}
             </Button>
+
+            {(bundleFeedback || addedBundle) && (
+              <p
+                className={`commerce-product-hint mb-1 ${bundleFeedback?.kind === "error" ? "is-error" : "is-success"}`}
+                role={bundleFeedback?.kind === "error" ? "alert" : "status"}
+                aria-live="polite"
+              >
+                {bundleFeedback
+                  ? bundleFeedback.text
+                  : "Bundle added to your bag."}
+                {addedBundle && bundleFeedback?.kind !== "error" && (
+                  <>
+                    {" "}
+                    ·{" "}
+                    <Link
+                      href="/cart"
+                      className="underline underline-offset-4 text-primary font-semibold"
+                    >
+                      View bag
+                    </Link>
+                  </>
+                )}
+              </p>
+            )}
 
             <Button
               type="default"
               onClick={handleBuyNow}
               disabled={!allSelectionsValid}
-              className="w-full py-5 h-auto border-2 border-dark text-primary-dark rounded-full font-display font-black uppercase tracking-widest text-xs hover:bg-dark hover:text-inverse transition-all disabled:opacity-50 disabled:cursor-not-allowed bg-transparent"
+              className="commerce-secondary w-full h-12"
             >
               Buy Now
             </Button>

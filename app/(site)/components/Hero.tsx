@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
 import Image from "@/src/compat/Image";
 import Link from "@/src/compat/Link";
-import { ArrowUpRight, ArrowDown } from "lucide-react";
-import type { Slide } from "@/interfaces/Slide";
+import { ArrowUpRight, ArrowDown, Sparkles } from "lucide-react";
+import type { StorefrontMediaItem } from "@/actions/storefrontMediaAction";
+import { useSeason } from "@/utils/seasonContext";
+import { SEASON_METADATA } from "@/utils/getSeason";
 
 interface HeroSlide {
   id: string;
@@ -11,9 +13,7 @@ interface HeroSlide {
   alt: string;
   link?: string;
   eyebrow?: string;
-  titlePrimary?: string;
-  titleSecondary?: string;
-  titleEmphasis?: string;
+  title?: string;
   description?: string;
   primaryButtonText?: string;
   primaryButtonLink?: string;
@@ -21,91 +21,44 @@ interface HeroSlide {
   secondaryButtonLink?: string;
 }
 
-const DEFAULT_EDITORIAL_SLIDES: HeroSlide[] = [
-  {
-    id: "hero-collection",
-    type: "editorial",
-    url: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1920&q=85",
-    alt: "Curated clothing racks and footwear display inside a modern store",
-    eyebrow: "SHOES & CLOTHING. EVERYDAY STYLE.",
-    titlePrimary: "DRESS",
-    titleSecondary: "FOR",
-    titleEmphasis: "EVERY DAY.",
-    description:
-      "Shop shoes, sneakers, slides and everyday clothing in Sri Lanka. Compare styles, sizes and prices with island-wide delivery.",
-    primaryButtonText: "Shop new arrivals",
-    primaryButtonLink: "/collections/new-arrivals",
-    secondaryButtonText: "Explore the collection",
-    secondaryButtonLink: "/collections/products",
-  },
-  {
-    id: "hero-footwear",
-    type: "editorial",
-    url: "https://images.unsplash.com/photo-1544441892-794166f1e3be?auto=format&fit=crop&w=1920&q=85",
-    alt: "Clean white leather casual sneakers styled against a charcoal backdrop",
-    eyebrow: "FOOTWEAR ROTATION",
-    titlePrimary: "STEP",
-    titleSecondary: "INTO",
-    titleEmphasis: "STYLE.",
-    description:
-      "Everyday sneakers, casual shoes, formal pairs and slides built for comfort from morning errands to weekend plans.",
-    primaryButtonText: "Shop sneakers",
-    primaryButtonLink: "/collections/sneakers",
-    secondaryButtonText: "Casual shoes",
-    secondaryButtonLink: "/collections/casual-shoes",
-  },
-  {
-    id: "hero-clothing",
-    type: "editorial",
-    url: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1920&q=85",
-    alt: "T-shirts and everyday clothing neatly hung on hangers",
-    eyebrow: "CLOTHING & APPAREL",
-    titlePrimary: "EVERYDAY",
-    titleSecondary: "PIECES,",
-    titleEmphasis: "ELEVATED.",
-    description:
-      "Shop t-shirts, hoodies, casual tops and everyday wardrobe essentials in Sri Lanka. Check available fits, colours and sizes.",
-    primaryButtonText: "Shop clothing",
-    primaryButtonLink: "/collections/mens-clothing",
-    secondaryButtonText: "Shop all",
-    secondaryButtonLink: "/collections/products",
-  },
-  {
-    id: "hero-lifestyle",
-    type: "editorial",
-    url: "https://images.unsplash.com/photo-1507680434567-5739c80be1ac?auto=format&fit=crop&w=1920&q=85",
-    alt: "Casual dark jacket layered over a white crewneck t-shirt",
-    eyebrow: "COMPLETE LOOKS",
-    titlePrimary: "FROM",
-    titleSecondary: "HEAD TO",
-    titleEmphasis: "TOE.",
-    description:
-      "Pair fresh footwear with clean everyday clothing and accessories, delivered island-wide with cash on delivery.",
-    primaryButtonText: "Bundle deals",
-    primaryButtonLink: "/collections/combos",
-    secondaryButtonText: "Exclusive offers",
-    secondaryButtonLink: "/collections/offers",
-  },
-];
-
-export default function Hero({ slides = [] }: { slides?: Slide[] }) {
+export default function Hero({
+  mediaSlides = [],
+  loaded = false,
+}: {
+  mediaSlides?: StorefrontMediaItem[];
+  loaded?: boolean;
+}) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [firstImageLoaded, setFirstImageLoaded] = useState(false);
 
-  // Combine curated hardcoded editorial slides with any marketing promotional banners from DB
   const slideList: HeroSlide[] = useMemo(() => {
-    const bannerSlides: HeroSlide[] = (slides || []).map((slide, idx) => ({
-      id: slide.id || `fetched-slide-${idx}`,
-      type: "banner" as const,
-      url: slide.url,
-      alt: slide.fileName
-        ? slide.fileName.replace(/\.[^/.]+$/, "")
-        : `Promotion ${idx + 1}`,
-      link: (slide as any).link || "/collections/offers",
-    }));
-
-    return [...DEFAULT_EDITORIAL_SLIDES, ...bannerSlides];
-  }, [slides]);
+    return (mediaSlides || [])
+      .filter((m) => Boolean(m.imageUrl))
+      .map((m) => {
+        if (m.slot === "banner") {
+          return {
+            id: m.id,
+            type: "banner" as const,
+            url: m.imageUrl,
+            alt: m.altText || m.title || "Campaign Banner",
+            link: m.ctaHref || "/collections/offers",
+          };
+        }
+        return {
+          id: m.id,
+          type: "editorial" as const,
+          url: m.imageUrl,
+          alt: m.altText || m.title,
+          eyebrow: m.eyebrow || "COLOMBO ATELIER · SHOES & APPAREL",
+          title: m.title,
+          description: m.subtitle || "",
+          primaryButtonText: m.ctaLabel || "Shop New Arrivals",
+          primaryButtonLink: m.ctaHref || "/collections/new-arrivals",
+          secondaryButtonText: m.secondaryCtaLabel || "",
+          secondaryButtonLink: m.secondaryCtaHref || "",
+        };
+      });
+  }, [mediaSlides]);
 
   useEffect(() => {
     if (slideList.length <= 1) return;
@@ -115,121 +68,140 @@ export default function Hero({ slides = [] }: { slides?: Slide[] }) {
     return () => clearInterval(timer);
   }, [slideList.length]);
 
-  const currentSlide = slideList[currentIndex] || slideList[0];
-  const isEditorialSlide = currentSlide.type === "editorial";
+  const { season } = useSeason();
+  const seasonMeta = season ? SEASON_METADATA[season] : null;
+  const activeIndex = slideList.length > 0 ? currentIndex % slideList.length : 0;
+  const currentSlide = slideList[activeIndex];
+  const isEditorialSlide = !currentSlide || currentSlide.type === "editorial";
 
   return (
-    <section
-      className={`sport-hero ${!isEditorialSlide ? "is-banner-active" : ""}`}
-      aria-labelledby="hero-heading"
-    >
-      {slideList.map((slide, index) => {
-        const isCurrent = index === currentIndex;
-        const isNext = firstImageLoaded && index === (currentIndex + 1) % slideList.length;
-        if (!isCurrent && !isNext && index !== 0) return null;
+    <div className="studio-hero-frame">
+      <section
+        className={`sport-hero ${currentSlide && !isEditorialSlide ? "is-banner-active" : ""}`}
+        aria-labelledby="hero-heading"
+      >
+        {seasonMeta && (
+          <Link
+            href={seasonMeta.ctaHref}
+            className="sport-hero-season-pill"
+          >
+            <Sparkles size={13} aria-hidden="true" />
+            <span>{seasonMeta.badgeLabel}</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </Link>
+        )}
+        {slideList.map((slide, index) => {
+          const isCurrent = index === activeIndex;
+          const isNext =
+            firstImageLoaded && index === (activeIndex + 1) % slideList.length;
+          if (!isCurrent && !isNext && index !== 0) return null;
 
-        const isBanner = slide.type === "banner";
+          const isBanner = slide.type === "banner";
 
-        const imageNode = (
-          <Image
-            src={slide.url}
-            alt={slide.alt}
-            fill
-            priority={index === 0}
-            onLoad={index === 0 ? () => setFirstImageLoaded(true) : undefined}
-            sizes="100vw"
-            className={`sport-hero-image ${
-              isBanner ? "sport-hero-banner-image" : ""
-            } transition-opacity duration-700 ease-out ${
-              isCurrent ? "opacity-100" : "opacity-0 pointer-events-none"
-            }`}
-          />
-        );
-
-        if (isBanner && slide.link) {
-          return (
-            <Link
-              key={slide.id || index}
-              href={slide.link}
-              aria-label={`View ${slide.alt}`}
-              className={`absolute inset-0 z-0 transition-opacity duration-700 ease-out ${
-                isCurrent ? "opacity-100 cursor-pointer" : "opacity-0 pointer-events-none"
+          const imageNode = (
+            <Image
+              src={slide.url}
+              alt={slide.alt}
+              fill
+              priority={index === 0}
+              onLoad={index === 0 ? () => setFirstImageLoaded(true) : undefined}
+              sizes="(max-width: 1560px) 100vw, 1520px"
+              className={`sport-hero-image ${
+                isBanner ? "sport-hero-banner-image" : ""
+              } transition-opacity duration-700 ease-out ${
+                isCurrent ? "opacity-100" : "opacity-0 pointer-events-none"
               }`}
-            >
-              {imageNode}
-            </Link>
+            />
           );
-        }
 
-        return <div key={slide.id || index}>{imageNode}</div>;
-      })}
-
-      {/* Scrim Gradient for text contrast on editorial slides */}
-      {isEditorialSlide && (
-        <div
-          className="sport-hero-scrim transition-opacity duration-500 ease-out"
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Hero Editorial Content: dynamically transitions with current slide */}
-      {isEditorialSlide && (
-        <div
-          key={currentSlide.id}
-          className="sport-hero-content transition-all duration-500 ease-out opacity-100 translate-y-0"
-        >
-          {currentSlide.eyebrow && (
-            <p className="sport-eyebrow">{currentSlide.eyebrow}</p>
-          )}
-          <h1 id="hero-heading">
-            {currentSlide.titlePrimary}
-            <br />
-            {currentSlide.titleSecondary} <em>{currentSlide.titleEmphasis}</em>
-          </h1>
-          {currentSlide.description && <p>{currentSlide.description}</p>}
-          <div className="sport-hero-buttons">
-            {currentSlide.primaryButtonLink && currentSlide.primaryButtonText && (
+          if (isBanner && slide.link) {
+            return (
               <Link
-                href={currentSlide.primaryButtonLink}
-                className="sport-button sport-button-white text-black"
-              >
-                {currentSlide.primaryButtonText}{" "}
-                <ArrowUpRight size={19} className="shrink-0 stroke-current text-current" />
-              </Link>
-            )}
-            {currentSlide.secondaryButtonLink && currentSlide.secondaryButtonText && (
-              <Link href={currentSlide.secondaryButtonLink} className="sport-hero-link">
-                {currentSlide.secondaryButtonText} <ArrowUpRight size={17} />
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Controls & Pagination: accessible across all slides */}
-      <div className="sport-hero-bottom">
-        {slideList.length > 1 && (
-          <div className="sport-hero-dots" aria-label="Slide indicators">
-            {slideList.map((slide, i) => (
-              <button
-                key={slide.id || i}
-                type="button"
-                onClick={() => setCurrentIndex(i)}
-                className={`sport-hero-dot ${i === currentIndex ? "active" : ""}`}
-                aria-label={`Go to slide ${i + 1}${
-                  slide.type === "editorial"
-                    ? ` (${slide.titlePrimary} ${slide.titleSecondary})`
-                    : " (Promotion)"
+                key={slide.id || index}
+                href={slide.link}
+                aria-label={`View ${slide.alt}`}
+                className={`absolute inset-0 z-0 transition-opacity duration-700 ease-out ${
+                  isCurrent ? "opacity-100 cursor-pointer" : "opacity-0 pointer-events-none"
                 }`}
-                aria-current={i === currentIndex ? "true" : undefined}
-              />
-            ))}
+              >
+                {imageNode}
+              </Link>
+            );
+          }
+
+          return <div key={slide.id || index}>{imageNode}</div>;
+        })}
+
+        {/* Warm Obsidian scrim when media is active, or clean studio fallback gradient when empty/loading */}
+        {isEditorialSlide && (
+          <div
+            className={`sport-hero-scrim transition-opacity duration-500 ease-out ${
+              !currentSlide && loaded ? "is-fallback" : ""
+            }`}
+            aria-hidden="true"
+          />
+        )}
+
+        {isEditorialSlide && (
+          <div
+            key={currentSlide?.id || "hero-fallback"}
+            className="sport-hero-content transition-all duration-500 ease-out opacity-100 translate-y-0"
+          >
+            <p className="sport-eyebrow">
+              {currentSlide?.eyebrow ||
+                seasonMeta?.heroTag ||
+                "COLOMBO ATELIER · SHOES & APPAREL"}
+            </p>
+            <h1 id="hero-heading">
+              {currentSlide?.title || "Curated for Every Day."}
+            </h1>
+            <p>
+              {currentSlide?.description ||
+                "Shop sneakers, everyday leather footwear, slides, and heavyweight apparel across Sri Lanka."}
+            </p>
+            <div className="sport-hero-buttons">
+              <Link
+                href={currentSlide?.primaryButtonLink || "/collections/new-arrivals"}
+                className="sport-button sport-button-accent"
+              >
+                {currentSlide?.primaryButtonText || "Shop New Arrivals"}{" "}
+                <ArrowUpRight size={18} className="shrink-0 stroke-current text-current" />
+              </Link>
+              {(currentSlide?.secondaryButtonLink &&
+                currentSlide?.secondaryButtonText) ||
+              !currentSlide ? (
+                <Link
+                  href={currentSlide?.secondaryButtonLink || "/collections/products"}
+                  className="sport-hero-link"
+                >
+                  {currentSlide?.secondaryButtonText || "Explore All"}{" "}
+                  <ArrowUpRight size={16} />
+                </Link>
+              ) : null}
+            </div>
           </div>
         )}
-        <a href="#discover" aria-label="Discover the collection">
-          <ArrowDown size={19} />
-        </a>
-      </div>
-    </section>
+
+        <div className="sport-hero-bottom">
+          {slideList.length > 1 && (
+            <div className="sport-hero-dots" aria-label="Slide indicators">
+              {slideList.map((slide, i) => (
+                <button
+                  key={slide.id || i}
+                  type="button"
+                  onClick={() => setCurrentIndex(i)}
+                  className={`sport-hero-dot ${i === activeIndex ? "active" : ""}`}
+                  aria-label={`Go to slide ${i + 1}`}
+                  aria-current={i === activeIndex ? "true" : undefined}
+                />
+              ))}
+            </div>
+          )}
+          <a href="#discover" aria-label="Discover the collection">
+            <ArrowDown size={18} />
+          </a>
+        </div>
+      </section>
+    </div>
   );
 }

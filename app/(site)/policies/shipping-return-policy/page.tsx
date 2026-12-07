@@ -1,7 +1,10 @@
+import { resolveRouteSeo } from "@/utils/routeSeo";
+import { useDocumentHead } from "@/src/compat/seo";
 import { serializeJsonLd } from "@/utils/seo";
 import ShippingReturnPolicyClient from "./components/ShippingReturnPolicyClient";
 
 const Page = () => {
+  useDocumentHead(resolveRouteSeo("/policies/shipping-return-policy"));
   /* ✅ Structured Data for Google Rich Results */
   const structuredData = [
     {

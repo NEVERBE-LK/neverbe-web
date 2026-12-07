@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import Image from "@/src/compat/Image";
 import Link from "@/src/compat/Link";
 import { ArrowUpRight, Truck, CreditCard, MapPin } from "lucide-react";
@@ -7,172 +7,164 @@ import ProductShowcase from "./components/ProductShowcase";
 import SEOContent from "./components/SEOContent";
 import ShopByCategory from "@/components/ShopByCategory";
 import { getRecentItems, getHotProducts } from "@/actions/productAction";
-import { getSliders } from "@/actions/slideAction";
+import {
+  getStorefrontMedia,
+  type StorefrontMediaItem,
+} from "@/actions/storefrontMediaAction";
 import { useDocumentHead } from "@/src/compat/seo";
+import { resolveRouteSeo } from "@/utils/routeSeo";
 import type { Product } from "@/interfaces/Product";
-import type { Slide } from "@/interfaces/Slide";
-
-const categories = [
-  {
-    name: "The everyday rotation.",
-    label: "SNEAKERS & FOOTWEAR",
-    href: "/collections/sneakers",
-    image:
-      "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?auto=format&fit=crop&w=900&q=80",
-    alt: "White leather high-top sneakers on dark stone",
-    className: "sport-category-shoes",
-  },
-  {
-    name: "Wardrobe staples.",
-    label: "CLOTHING & APPAREL",
-    href: "/collections/mens-clothing",
-    image:
-      "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80",
-    alt: "T-shirts and everyday clothing on hangers",
-    className: "sport-category-active",
-  },
-  {
-    name: "Off-duty. On point.",
-    label: "CASUAL SHOES",
-    href: "/collections/casual-shoes",
-    image:
-      "https://images.unsplash.com/photo-1616406432452-07bc5938759d?auto=format&fit=crop&w=900&q=80",
-    alt: "Classic brown leather loafers arranged on dark suede",
-    className: "sport-category-style",
-  },
-];
 
 export default function Home() {
-  useDocumentHead({
-    title: "neverbe. | Shoes & Clothing Online Sri Lanka",
-    description:
-      "Shop shoes and clothing online in Sri Lanka at neverbe.. Browse sneakers, casual and formal shoes, slides, t-shirts, hoodies and everyday essentials with island-wide cash on delivery.",
-    canonical: "https://neverbe.lk",
-  });
+  useDocumentHead(resolveRouteSeo("/"));
 
   const [arrivals, setArrivals] = useState<Product[]>([]);
   const [hotItems, setHotItems] = useState<Product[]>([]);
-  const [sliders, setSliders] = useState<Slide[]>([]);
+  const [storefrontMedia, setStorefrontMedia] = useState<StorefrontMediaItem[]>([]);
+  const [mediaLoaded, setMediaLoaded] = useState(false);
 
   useEffect(() => {
     let active = true;
     Promise.all([
       getRecentItems(8).catch(() => []),
       getHotProducts().catch(() => []),
-      getSliders().catch(() => []),
-    ]).then(([a, h, s]) => {
+      getStorefrontMedia().catch(() => []),
+    ]).then(([a, h, media]) => {
       if (!active) return;
       setArrivals(a);
       setHotItems(h);
-      setSliders(s);
+      setStorefrontMedia(media);
+      setMediaLoaded(true);
     });
     return () => {
       active = false;
     };
   }, []);
 
+  const heroMedia = useMemo(
+    () => storefrontMedia.filter((m) => m.slot === "hero_slide" || m.slot === "banner"),
+    [storefrontMedia],
+  );
+  const categoryCards = useMemo(
+    () => storefrontMedia.filter((m) => m.slot === "category_card"),
+    [storefrontMedia],
+  );
+  const editorialFeature = useMemo(
+    () => storefrontMedia.find((m) => m.slot === "editorial_feature") || null,
+    [storefrontMedia],
+  );
+
   return (
     <div className="sport-home">
-      <Hero slides={sliders} />
+      <Hero mediaSlides={heroMedia} loaded={mediaLoaded} />
       <div className="sport-benefits">
         <span>
-          <Truck size={19} /> Delivered across Sri Lanka
+          <Truck size={18} /> Delivered across Sri Lanka
         </span>
         <span>
-          <CreditCard size={19} /> Cash on delivery available
+          <CreditCard size={18} /> Cash on delivery &amp; Koko 3x
         </span>
         <span>
-          <MapPin size={19} /> From our island. For your journey.
+          <MapPin size={18} /> Colombo · Delgoda Studio
         </span>
       </div>
       <ShopByCategory />
-      <section
-        id="discover"
-        className="sport-section"
-        aria-labelledby="discover-heading"
-      >
-        <div className="sport-section-heading">
-          <div>
-            <p className="sport-eyebrow">SHOES &amp; CLOTHING</p>
-            <h2 id="discover-heading">Styled for your day.</h2>
+      {(categoryCards.length > 0 || !mediaLoaded) && (
+        <section
+          id="discover"
+          className="sport-section"
+          aria-labelledby="discover-heading"
+        >
+          <div className="sport-section-heading">
+            <div>
+              <p className="sport-eyebrow">CURATED ARCHIVE</p>
+              <h2 id="discover-heading">Built for your daily rotation.</h2>
+            </div>
+            <span className="sport-section-note">
+              Footwear &amp; apparel curated in Colombo.
+            </span>
           </div>
-          <span className="sport-section-note">
-            Footwear &amp; clothing for every occasion.
-          </span>
-        </div>
-        <div className="sport-categories">
-          {categories.map((category) => (
-            <Link
-              key={category.label}
-              href={category.href}
-              className={`sport-category ${category.className}`}
-            >
-              <Image
-                src={category.image}
-                alt={category.alt}
-                fill
-                sizes="(max-width: 640px) 88vw, (max-width: 1000px) 48vw, 33vw"
-              />
-              <div className="sport-category-shade" />
-              <div className="sport-category-copy">
-                <span>{category.label}</span>
-                <h3>{category.name}</h3>
-                <span className="sport-category-cta">
-                  Shop collection <ArrowUpRight size={18} />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+          <div className="sport-categories">
+            {categoryCards.length > 0
+              ? categoryCards.map((card) => (
+                  <Link
+                    key={card.id}
+                    href={card.ctaHref || "/collections/products"}
+                    className="sport-category"
+                  >
+                    <Image
+                      src={card.imageUrl}
+                      alt={card.altText || card.title}
+                      fill
+                      sizes="(max-width: 640px) 88vw, (max-width: 1000px) 48vw, 33vw"
+                    />
+                    <div className="sport-category-shade" />
+                    <div className="sport-category-copy">
+                      <span>{card.eyebrow || "COLLECTION"}</span>
+                      <h3>{card.title}</h3>
+                      <span className="sport-category-cta">
+                        {card.ctaLabel || "Shop collection"} <ArrowUpRight size={17} />
+                      </span>
+                    </div>
+                  </Link>
+                ))
+              : [0, 1, 2].map((idx) => (
+                  <div
+                    key={idx}
+                    className="sport-category animate-pulse"
+                    aria-hidden="true"
+                  />
+                ))}
+          </div>
+        </section>
+      )}
       <ProductShowcase arrivals={arrivals} hotItems={hotItems} />
-      <section className="sport-editorial" aria-labelledby="editorial-heading">
-        <div className="sport-editorial-image">
-          <Image
-            src="https://images.unsplash.com/photo-1488161628813-04466f872be2?auto=format&fit=crop&w=1200&q=80"
-            alt="Model styled in a dark jacket, chinos and white casual sneakers"
-            fill
-            sizes="(max-width: 760px) 100vw, 50vw"
-          />
-          <span>FOOTWEAR &amp; APPAREL.</span>
+      {(editorialFeature || !mediaLoaded) && (
+        <div className="studio-editorial-frame">
+          <section className="sport-editorial" aria-labelledby="editorial-heading">
+            <div className="sport-editorial-image">
+              {editorialFeature ? (
+                <Image
+                  src={editorialFeature.imageUrl}
+                  alt={editorialFeature.altText || editorialFeature.title}
+                  fill
+                  sizes="(max-width: 760px) 100vw, 50vw"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-surface animate-pulse" />
+              )}
+              <span>COLOMBO · FOOTWEAR &amp; APPAREL</span>
+            </div>
+            <div className="sport-editorial-copy">
+              <p className="sport-eyebrow">
+                {editorialFeature?.eyebrow || "WEEKDAY TO WEEKEND"}
+              </p>
+              <h2 id="editorial-heading">
+                {editorialFeature?.title || "Designed for your daily rhythm."}
+              </h2>
+              <p>
+                {editorialFeature?.subtitle ||
+                  "Clean silhouettes, tactile fabrics, and fair LKR pricing delivered island-wide."}
+              </p>
+              <Link
+                className="sport-button sport-button-ink"
+                href={editorialFeature?.ctaHref || "/collections/products"}
+              >
+                {editorialFeature?.ctaLabel || "Explore Collection"}{" "}
+                <ArrowUpRight size={18} className="shrink-0 stroke-current text-current" />
+              </Link>
+            </div>
+          </section>
         </div>
-        <div className="sport-editorial-copy">
-          <p className="sport-eyebrow">WEEKDAY TO WEEKEND</p>
-          <h2 id="editorial-heading">
-            IT’S MORE
-            <br />
-            THAN AN
-            <br />
-            <em>OUTFIT.</em>
-            <br />
-            IT’S YOU.
-          </h2>
-          <p>
-            From workdays and city errands to late-night plans. Clean shoes,
-            versatile clothing, and everyday essentials across Sri Lanka.
-          </p>
-          <Link
-            className="sport-button sport-button-ink text-accent-text"
-            href="/collections/products"
-          >
-            Shop collection{" "}
-            <ArrowUpRight size={19} className="shrink-0 stroke-current text-current" />
-          </Link>
-        </div>
-      </section>
+      )}
       <section className="sport-statement">
-        <p className="sport-eyebrow">NEVER ORDINARY. ALWAYS YOU.</p>
-        <h2>
-          BIG ENERGY.
-          <br />
-          ISLAND ROOTS.
-        </h2>
+        <p className="sport-eyebrow">COLOMBO STUDIO · SRI LANKA</p>
+        <h2>Quiet craft. Honest value.</h2>
         <p>
-          Shoes, clothing, and everyday wardrobe essentials.
-          <br />A fresh perspective from Sri Lanka.
+          Footwear, sneakers, and everyday garments selected for Sri Lankan streets.
         </p>
         <Link href="/aboutUs" className="sport-text-link">
-          Get to know neverbe. <ArrowUpRight size={18} />
+          Get to know neverbe. <ArrowUpRight size={17} />
         </Link>
       </section>
       <SEOContent />

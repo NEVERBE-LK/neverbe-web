@@ -1,3 +1,5 @@
+import { resolveRouteSeo } from "@/utils/routeSeo";
+import { useDocumentHead } from "@/src/compat/seo";
 import { serializeJsonLd } from "@/utils/seo";
 import React from "react";
 import ContactDetailsSection from "@/app/(site)/contact/components/ContactDetailsSection";
@@ -5,6 +7,7 @@ import SocialMediaSection from "@/app/(site)/contact/components/SocialMediaSecti
 import MapSection from "@/app/(site)/contact/components/MapSection";
 
 const ContactPage = () => {
+  useDocumentHead(resolveRouteSeo("/contact"));
   const structuredData = [
     {
       "@context": "https://schema.org",
@@ -34,7 +37,7 @@ const ContactPage = () => {
   ];
 
   return (
-    <div className="commerce-legacy min-h-screen pt-28 pb-20 flex flex-col items-center px-4 sm:px-6 lg:px-12 bg-surface text-primary">
+    <div className="min-h-screen py-12 md:py-16 flex flex-col items-center px-4 sm:px-6 lg:px-12 bg-void text-primary">
       {/* Structured Data JSON-LD */}
       <script
         type="application/ld+json"

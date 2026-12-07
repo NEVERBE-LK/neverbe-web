@@ -30,7 +30,7 @@ export default function PrepaidFeeBanner({ order, onPayNow }: PrepaidFeeBannerPr
         <button
           type="button"
           onClick={onPayNow}
-          className="shrink-0 py-2 px-4 bg-warning hover:bg-warning text-inverse font-black uppercase tracking-wider text-[11px] rounded-lg flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer"
+          className="shrink-0 py-2 px-4 bg-accent hover:bg-accent-dim text-accent-text font-bold uppercase tracking-wider text-[11px] rounded-[10px] flex items-center justify-center gap-1.5 transition-colors border-none cursor-pointer"
         >
           <FiCreditCard size={14} />
           <span>Pay LKR {order.shippingFee} Now</span>

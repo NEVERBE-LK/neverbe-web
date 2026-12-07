@@ -1,54 +1,46 @@
 import Link from "@/src/compat/Link";
+import { ArrowRight } from "lucide-react";
+import { useDocumentHead } from "@/src/compat/seo";
+
 const NotFound = () => {
+  useDocumentHead({
+    title: "Page Not Found | neverbe.",
+    description:
+      "The requested page could not be found on neverbe. Sri Lanka. Browse running shoes, sneakers, slides and clothing.",
+    noindex: true,
+    nofollow: true,
+  });
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-surface text-primary px-4 sm:px-6 relative overflow-hidden">
-      {/* Glow Effects */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-accent/10 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Container */}
+    <div className="min-h-[75vh] flex flex-col items-center justify-center bg-void text-primary px-4 sm:px-6 py-20 relative overflow-hidden">
       <div className="text-center max-w-lg w-full relative z-10">
-        {/* Badge */}
-        <span className="v2-section-label mb-2">ERROR 404</span>
+        <span className="v2-section-label mb-3">ERROR 404</span>
 
-        {/* 404 - Glitch / Glowing display */}
-        <h1 className="text-[100px] sm:text-[140px] md:text-[180px] leading-none font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-primary via-primary to-muted select-none m-0">
+        <h1 className="font-display text-[92px] sm:text-[132px] md:text-[164px] leading-none font-bold tracking-tight text-primary select-none m-0">
           404
         </h1>
 
-        {/* Message */}
         <div className="mt-4 mb-8 space-y-2">
-          <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-primary m-0">
+          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-primary m-0">
             Page Not Found
           </h2>
           <p className="text-xs sm:text-sm font-medium leading-relaxed text-secondary max-w-md mx-auto m-0">
-            The drop or page you are looking for might have been moved, renamed, or is temporarily offline.
+            The item or page you are looking for might have been moved, renamed, or is temporarily offline.
           </p>
         </div>
 
-        {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Link
-            href="/"
-            className="px-8 py-3.5 bg-accent text-accent-text text-xs font-black uppercase tracking-widest rounded-full hover:opacity-90 transition-all shadow-lg text-center"
-          >
-            Return Home
+          <Link href="/" className="commerce-primary">
+            Return Home <ArrowRight size={16} />
           </Link>
-          <Link
-            href="/collections/products"
-            className="px-8 py-3.5 bg-glass border border-glass-border text-primary hover:border-accent text-xs font-black uppercase tracking-widest rounded-full transition-all text-center"
-          >
-            Explore Drops
+          <Link href="/collections/products" className="commerce-secondary">
+            Explore Collection
           </Link>
         </div>
       </div>
 
-      {/* Footer link */}
-      <p className="absolute bottom-8 text-[11px] text-muted font-extrabold uppercase tracking-widest m-0">
+      <p className="mt-14 text-[11px] text-muted font-mono uppercase tracking-widest m-0">
         Need assistance?{" "}
-        <Link
-          href="/contact"
-          className="text-accent hover:underline ml-1"
-        >
+        <Link href="/contact" className="text-accent underline ml-1">
           Contact Support
         </Link>
       </p>

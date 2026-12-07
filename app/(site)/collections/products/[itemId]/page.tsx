@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
+import { resolveProductRouteSeo } from "@/utils/routeSeo";
 import {
   absoluteUrl,
-  productSearchName,
-  productSearchDescription,
   productStructuredData,
   serializeJsonLd,
 } from "@/utils/seo";
@@ -42,13 +41,16 @@ export default function ProductDetailPage() {
     };
   }, [itemId]);
 
-  useDocumentHead({
-    title: item ? `${productSearchName(item)} | neverbe.` : "Product | neverbe.",
-    description: item ? productSearchDescription(item) : undefined,
-    canonical: item
-      ? `https://neverbe.lk/collections/products/${encodeURIComponent(item.id)}`
-      : undefined,
-  });
+  useDocumentHead(
+    item
+      ? resolveProductRouteSeo(item)
+      : {
+          skip: loading,
+          title: "Product Not Found | neverbe.",
+          noindex: true,
+          nofollow: true,
+        },
+  );
 
   if (loading) {
     return <ComponentLoader fullScreen />;

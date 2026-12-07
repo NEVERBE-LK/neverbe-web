@@ -1,8 +1,9 @@
 import { ReactNode, Suspense, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
+import { useSearchParams } from "@/src/compat/navigation";
 import GlobalProvider from "@/app/(site)/components/GlobalProvider";
 import ComponentLoader from "@/components/ComponentLoader";
-import { getSeason } from "@/utils/getSeason";
+import { resolveActiveSeason } from "@/utils/getSeason";
 import {
   getNavigationConfig,
   type NavigationItem,
@@ -10,7 +11,8 @@ import {
 } from "@/actions/websiteAction";
 
 export default function SiteLayout({ children }: { children?: ReactNode }) {
-  const season = getSeason();
+  const searchParams = useSearchParams();
+  const season = resolveActiveSeason(searchParams.get("season"));
   const [navConfig, setNavConfig] = useState<{
     mainNav: NavigationItem[];
     footerNav: NavigationItem[];

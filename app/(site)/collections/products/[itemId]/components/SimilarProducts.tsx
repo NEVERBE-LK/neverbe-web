@@ -23,13 +23,13 @@ const SimilarProducts = ({ items }: { items: Product[] }) => {
         <div className="flex gap-2">
           <button
             ref={prevRef}
-            className="w-10 h-10 rounded-full border border-default bg-surface flex items-center justify-center text-primary-dark hover:border-accent hover:text-accent transition-all"
+            className="w-10 h-10 rounded-[10px] border border-glass-border bg-card flex items-center justify-center text-primary hover:border-accent hover:text-accent transition-colors cursor-pointer"
           >
             <IoChevronBack size={18} />
           </button>
           <button
             ref={nextRef}
-            className="w-10 h-10 rounded-full border border-default bg-surface flex items-center justify-center text-primary-dark hover:border-accent hover:text-accent transition-all"
+            className="w-10 h-10 rounded-[10px] border border-glass-border bg-card flex items-center justify-center text-primary hover:border-accent hover:text-accent transition-colors cursor-pointer"
           >
             <IoChevronForward size={18} />
           </button>

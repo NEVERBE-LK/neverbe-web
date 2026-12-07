@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useState } from "react";
 import CollectionAdvice from "@/components/CollectionAdvice";
 import { catalogPageExists, catalogQuery, catalogSearchParams } from "@/utils/catalogQuery";
+import { buildBreadcrumbSchema, resolveRouteSeo } from "@/utils/routeSeo";
 import { collectionStructuredData } from "@/utils/collectionSeo";
 import { getCatalogPage, type CatalogPageData } from "@/actions/catalogPage";
 import { serializeJsonLd } from "@/utils/seo";
@@ -24,16 +25,14 @@ export default function OffersPage() {
   const searchParams = useSearchParams();
   const query = catalogQuery(catalogSearchParams(searchParams));
 
-  useDocumentHead({
-    title: "Exclusive Deals, Coupons & Promotions | neverbe. Sri Lanka",
-    description:
-      "Unlock exclusive promotions, seasonal coupons and markdown deals at neverbe..",
-  });
-
   const [promotions, setPromotions] = useState<any[]>([]);
   const [coupons, setCoupons] = useState<any[]>([]);
   const [initialData, setInitialData] = useState<CatalogPageData>(emptyCatalog);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
+
+  useDocumentHead(
+    resolveRouteSeo("/collections/offers", searchParams.toString()),
+  );
 
   useEffect(() => {
     let active = true;
@@ -61,20 +60,29 @@ export default function OffersPage() {
   const dealsList = initialData.products;
   const offersSchema = collectionStructuredData({
     name: "Offers & deals in Sri Lanka",
-    description: "Browse current product markdowns, promotions and coupons at neverbe..",
+    description: "Browse current product markdowns, promotions and coupons at neverbe.",
     path: "/collections/offers",
     query,
     items: dealsList,
   });
 
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Offers & Deals", path: "/collections/offers" },
+  ]);
+
   return (
-    <main className="commerce-legacy w-full min-h-screen bg-surface">
+    <div className="w-full min-h-screen bg-void text-primary">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(offersSchema) }}
       />
 
-      <div className="bg-surface border-b border-glass-border pt-16 pb-6 md:pt-20 md:pb-8">
+      <div className="bg-surface border-b border-glass-border py-12 md:py-16">
         <div className="max-w-[1400px] mx-auto px-4 md:px-8">
           <nav className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted mb-3">
             <Link href="/" className="hover:text-accent transition-colors">
@@ -108,16 +116,16 @@ export default function OffersPage() {
               {promotions.map((promo: any) => (
                 <div
                   key={promo.id}
-                  className="v2-glass p-6 rounded-3xl relative overflow-hidden flex flex-col justify-between"
+                  className="v2-glass p-6 rounded-2xl relative overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    <span className="px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider rounded-full border border-warning text-warning inline-block mb-3">
+                    <span className="font-mono px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md border border-warning text-warning inline-block mb-3">
                       {promo.type}
                     </span>
                     <h3 className="font-display font-bold text-xl uppercase text-primary mb-2">
                       {promo.name}
                     </h3>
-                    <p className="text-xs text-secondary leading-relaxed m-0">
+                    <p className="text-xs text-secondary leading-relaxed m-0 line-clamp-3">
                       {promo.description}
                     </p>
                   </div>
@@ -185,6 +193,6 @@ export default function OffersPage() {
       </div>
 
       <CollectionAdvice collection="offers" />
-    </main>
+    </div>
   );
 }

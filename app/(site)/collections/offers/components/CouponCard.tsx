@@ -57,7 +57,7 @@ const CouponCard: React.FC<Props> = ({ coupon }) => {
       initial={{ opacity: 0, y: 15 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      className="relative flex flex-col sm:flex-row bg-surface border border-glass-border hover:border-accent transition-all duration-300 group rounded-3xl overflow-hidden shadow-xl"
+      className="relative flex flex-col sm:flex-row bg-card border border-glass-border hover:border-glass-border-hover transition-all duration-300 group rounded-2xl overflow-hidden"
     >
       {/* Left / Top Badge: Discount Value */}
       <div className="bg-gradient-to-br from-accent to-accent-dim text-accent-text p-5 flex flex-col items-center justify-center min-w-[130px] shrink-0 font-display">
@@ -84,12 +84,12 @@ const CouponCard: React.FC<Props> = ({ coupon }) => {
       <div className="flex-1 p-5 flex flex-col justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-glass border border-accent text-accent text-[10px] font-black tracking-widest uppercase">
+            <span className="px-2.5 py-0.5 rounded-md bg-surface border border-accent text-accent font-mono text-[10px] font-bold tracking-wider uppercase">
               CODE: {coupon.code.toUpperCase()}
             </span>
             {coupon.endDate && (
-              <div className="text-[10px] text-warning font-extrabold flex items-center gap-1 uppercase tracking-wider bg-warning/10 px-2 py-0.5 rounded-full border border-warning/20">
-                <IoTimeOutline size={12} className="animate-spin-slow" />
+              <div className="text-[10px] text-warning font-bold flex items-center gap-1 uppercase tracking-wider bg-warning/10 px-2 py-0.5 rounded-md border border-warning/20">
+                <IoTimeOutline size={12} />
                 <CountdownTimer
                   targetDate={getSafeISOString(coupon.endDate)}
                   labels={false}
@@ -116,10 +116,10 @@ const CouponCard: React.FC<Props> = ({ coupon }) => {
         {/* Copy Button */}
         <button
           onClick={handleCopy}
-          className={`w-full py-2.5 px-4 rounded-full text-xs font-black uppercase tracking-widest transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer ${
+          className={`w-full py-2.5 px-4 rounded-[10px] text-xs font-semibold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${
             copied
-              ? "bg-accent text-accent-text shadow-md scale-98"
-              : "bg-glass text-primary border border-glass-border hover:border-accent hover:text-accent"
+              ? "bg-accent text-accent-text border border-accent"
+              : "bg-surface text-primary border border-glass-border hover:border-accent hover:text-accent"
           }`}
         >
           {copied ? (

@@ -453,7 +453,7 @@ const EBillDownloadButton: React.FC<EBillDownloadButtonProps> = ({ order }) => {
       onClick={handleDownloadInvoice}
       loading={downloading}
       disabled={downloading}
-      className="flex items-center gap-2 px-6 py-4 bg-surface text-primary border border-strong hover:border-accent hover:text-accent transition-all text-xs font-black uppercase tracking-widest rounded-full shadow-sm h-auto"
+      className="commerce-secondary h-auto px-5 py-2.5 text-xs font-bold"
     >
       <IoCloudDownloadOutline size={18} />
       {downloading ? null : "Download PDF"}

@@ -1,8 +1,13 @@
 import { Product } from "@/interfaces/Product";
 
+interface PromotionCondition {
+  type?: string;
+}
+
 interface Promotion {
   type: "COMBO" | "BOGO" | "PERCENTAGE" | "FIXED" | "FREE_SHIPPING";
   actions?: Array<{ value?: number }>;
+  conditions?: PromotionCondition[];
 }
 
 /**
@@ -11,10 +16,14 @@ interface Promotion {
  */
 export function hasConditions(promotion?: Promotion | null): boolean {
   if (!promotion) return false;
-  // If promotion has conditions array and it's not empty, it has conditions.
-  // We're adding an explicit safe-check since Promotion's interface might not define it
-  const conditions = (promotion as any).conditions;
-  return Array.isArray(conditions) && conditions.length > 0;
+  const conditions = promotion.conditions;
+  if (!Array.isArray(conditions) || conditions.length === 0) return false;
+  return conditions.some((c) =>
+    typeof c?.type === "string" &&
+    ["MIN_AMOUNT", "MIN_ORDER_AMOUNT", "MIN_QUANTITY", "CUSTOMER_TAG"].includes(
+      c.type,
+    ),
+  );
 }
 
 export function calculateFinalPrice(
@@ -149,6 +158,27 @@ export function getDiscountColorClass(discountType: DiscountType): string {
   if (discountType === "item") return "text-error";
   if (discountType === "promotion") return "text-warning";
   return "";
+}
+
+/**
+ * Determine whether the currently selected product variant should display as sold out.
+ * Once live per-size stock has loaded, that live map overrides any stale product-level inStock flag.
+ */
+export function resolveVariantSoldOutState(params: {
+  inStock: boolean;
+  sizes: string[];
+  sizeStock: Record<string, number>;
+  stockLoading: boolean;
+  stockError: boolean;
+}): boolean {
+  const { inStock, sizes, sizeStock, stockLoading, stockError } = params;
+  if (stockLoading || stockError) {
+    return !inStock;
+  }
+  if (!sizes.length) {
+    return true;
+  }
+  return sizes.every((size) => (sizeStock[size] ?? 0) <= 0);
 }
 
 

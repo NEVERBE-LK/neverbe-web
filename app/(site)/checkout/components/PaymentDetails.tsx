@@ -412,11 +412,11 @@ const PaymentDetails: React.FC<PaymentDetailsProps> = ({
         type="primary"
         htmlType="submit"
         disabled={bagItems.length === 0 || !paymentType}
-        className="w-full h-14 rounded-full bg-accent! text-accent-text! font-black uppercase tracking-widest text-xs border-none flex items-center justify-between px-6 cursor-pointer shadow-lg hover:opacity-90 active:scale-95 transition-all"
+        className="w-full h-14 rounded-[10px] bg-accent! text-accent-text! font-bold uppercase tracking-wider text-xs border-none flex items-center justify-between px-6 cursor-pointer hover:bg-accent-dim! active:scale-99 transition-all"
       >
-        <span className="text-accent-text font-black">Complete Order</span>
-        <div className="w-8 h-8 rounded-full bg-accent-text text-accent flex items-center justify-center">
-          <IoArrowForward size={16} />
+        <span className="text-accent-text font-bold">Complete Order</span>
+        <div className="w-7 h-7 rounded-md bg-accent-text text-accent flex items-center justify-center">
+          <IoArrowForward size={15} />
         </div>
       </Button>
 

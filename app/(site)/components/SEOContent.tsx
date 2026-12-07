@@ -16,24 +16,31 @@ export default function SEOContent() {
       </div>
       <div>
         <p>
-          Discover sneakers, casual shoes, formal pairs, slides and everyday
-          clothing at neverbe.. Shop online from Colombo, Kandy, Galle, Jaffna
-          and across the island, with prices in Sri Lankan rupees and cash on
-          delivery available.
+          Discover running and jogging shoes, gym and sports trainers, everyday
+          sneakers, casual shoes, slides and wardrobe essentials at neverbe.
+          Shop online from Colombo, Gampaha, Kandy, Galle, Jaffna and across
+          Sri Lanka, with transparent prices in Sri Lankan rupees (LKR), Cash
+          on Delivery, PayHere card payments and KOKO 3-month instalments.
         </p>
         <p>
-          Explore the latest arrivals, find your fit, and check our delivery and
-          return policy before you order. Need a hand? Our team in Delgoda is
-          here to help.
+          Explore newly landed pairs, check each product&apos;s UK/EU size guide
+          and finish notes, and review our 7-day size exchange policy before
+          you order. Need fit help? Visit our Delgoda showroom or contact our
+          team directly.
         </p>
         <div className="sport-local-links">
-          <Link href="/collections/new-arrivals">New arrivals</Link>
+          <Link href="/collections/running-shoes">Running shoes</Link>
+          <Link href="/collections/sports-shoes">Sports &amp; gym shoes</Link>
           <Link href="/collections/sneakers">Sneakers</Link>
-          <Link href="/collections/mens-clothing">Clothing</Link>
           <Link href="/collections/slides-sandals">Slides &amp; sandals</Link>
+          <Link href="/collections/casual-shoes">Casual shoes</Link>
+          <Link href="/collections/boots">Boots</Link>
+          <Link href="/collections/mens-clothing">Clothing</Link>
+          <Link href="/collections/new-arrivals">New arrivals</Link>
+          <Link href="/collections/offers">Shoe deals &amp; offers</Link>
           <Link href="/collections/products">All shoes &amp; clothing</Link>
           <Link href="/policies/shipping-return-policy">
-            Delivery & returns
+            Delivery &amp; returns
           </Link>
           <Link href="/contact">Contact us</Link>
         </div>

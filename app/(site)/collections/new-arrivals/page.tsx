@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useState } from "react";
 import CollectionAdvice from "@/components/CollectionAdvice";
 import { catalogPageExists, catalogQuery, catalogSearchParams } from "@/utils/catalogQuery";
+import { buildBreadcrumbSchema, resolveRouteSeo } from "@/utils/routeSeo";
 import { collectionStructuredData } from "@/utils/collectionSeo";
 import { getCatalogPage, type CatalogPageData } from "@/actions/catalogPage";
 import { serializeJsonLd } from "@/utils/seo";
@@ -21,14 +22,14 @@ export default function NewArrivalsPage() {
   const searchParams = useSearchParams();
   const query = catalogQuery(catalogSearchParams(searchParams));
 
-  useDocumentHead({
-    title: "New Arrivals | Latest Shoes, Clothing & Apparel | neverbe. Sri Lanka",
-    description:
-      "Shop the latest shoes, clothing & everyday fashion at neverbe.. Explore new sneakers, casual wear, t-shirts, hoodies & accessories.",
-  });
-
   const [initialData, setInitialData] = useState<CatalogPageData>(emptyCatalog);
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
+
+  useDocumentHead(
+    resolveRouteSeo("/collections/new-arrivals", searchParams.toString(), {
+      empty: loadedKey === query.key && !initialData.error && initialData.products.length === 0,
+    }),
+  );
 
   useEffect(() => {
     let active = true;
@@ -54,20 +55,29 @@ export default function NewArrivalsPage() {
   const dataList = initialData.products;
   const structuredData = collectionStructuredData({
     name: "New arrivals in Sri Lanka",
-    description: "Explore the latest footwear and clothing added to neverbe..",
+    description: "Explore the latest footwear and clothing added to neverbe.",
     path: "/collections/new-arrivals",
     query,
     items: dataList,
   });
 
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "New Arrivals", path: "/collections/new-arrivals" },
+  ]);
+
   return (
-    <main className="commerce-legacy w-full min-h-screen bg-surface">
+    <div className="w-full min-h-screen bg-void text-primary">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
 
-      <div className="bg-surface border-b border-glass-border pt-28 pb-10 md:pt-36 md:pb-14">
+      <div className="bg-surface border-b border-glass-border py-12 md:py-16">
         <div className="max-w-[1400px] mx-auto px-4 md:px-8">
           <nav className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted mb-3">
             <Link href="/" className="hover:text-accent transition-colors">
@@ -103,6 +113,6 @@ export default function NewArrivalsPage() {
       </div>
 
       <CollectionAdvice collection="new-arrivals" />
-    </main>
+    </div>
   );
 }

@@ -53,17 +53,17 @@ const EBillView: React.FC<EBillViewProps> = ({ order }) => {
   const netTotal = order.netTotal ?? order.total ?? 0;
 
   return (
-    <div className="min-h-screen font-sans bg-surface text-primary-dark">
+    <div className="min-h-screen font-sans bg-void text-primary">
       {/* HEADER CONTROLS SECTION */}
-      <div className="w-full p-4 border-b border-default bg-surface">
+      <div className="w-full p-4 border-b border-glass-border bg-surface">
         <div className="max-w-4xl mx-auto flex justify-end items-center">
           <EBillDownloadButton order={order} />
         </div>
       </div>
 
       {/* INVOICE PAPER AREA */}
-      <div className="flex-1 w-full p-6 md:p-12 flex justify-center">
-        <div className="w-full max-w-4xl p-8 md:p-12 shadow-2xl rounded-sm bg-surface">
+      <div className="flex-1 w-full p-4 sm:p-6 md:p-12 flex justify-center">
+        <div className="w-full max-w-4xl p-6 sm:p-8 md:p-12 border border-glass-border rounded-2xl bg-card">
           {/* Header Branding */}
           <div className="flex justify-between items-start border-b-2 pb-8 mb-8 border-default">
             <div className="flex flex-col gap-3">
@@ -208,8 +208,8 @@ const EBillView: React.FC<EBillViewProps> = ({ order }) => {
           </div>
 
           {/* Line Items Table */}
-          <div className="mb-10 overflow-hidden rounded-xl border border-default">
-            <table className="w-full text-xs font-mono">
+          <div className="mb-10 overflow-x-auto rounded-xl border border-glass-border">
+            <table className="w-full min-w-[540px] text-xs font-mono">
               <thead className="border-b bg-surface border-default">
                 <tr>
                   <th className="text-left font-bold uppercase py-3 px-4 text-muted">Item Description</th>

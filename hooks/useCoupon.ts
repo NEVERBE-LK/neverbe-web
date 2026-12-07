@@ -64,7 +64,7 @@ interface UseCouponReturn {
 
   // Actions
   setCode: (code: string) => void;
-  validateCoupon: () => Promise<void>;
+  validateCoupon: (force?: boolean) => Promise<void>;
   applyCouponToCart: () => void;
   removeCouponFromCart: () => void;
   clearCoupon: () => void;
@@ -176,7 +176,7 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
   };
 
   // Validate coupon against API
-  const validateCoupon = useCallback(async () => {
+  const validateCoupon = useCallback(async (force = false) => {
     const code = couponState.code.trim().toUpperCase();
 
     if (!code) {
@@ -189,8 +189,8 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
       return;
     }
 
-    if (code === lastValidatedCode.current && couponState.isApplied) {
-      return; // Already validated and applied
+    if (!force && code === lastValidatedCode.current && couponState.isApplied) {
+      return; // Already validated and applied for unchanged bag
     }
 
     setCouponState((prev) => ({
@@ -214,6 +214,10 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
           quantity: item.quantity,
           price: item.price,
           discount: item.discount,
+          category: item.category,
+          brand: item.brand,
+          isComboItem: item.isComboItem,
+          comboId: item.comboId,
         })),
       };
 
@@ -226,11 +230,13 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
       lastValidatedCode.current = code;
 
       if (result.valid) {
+        const isFreeShipping = result.coupon?.discountType === "FREE_SHIPPING";
         // Auto-apply to Redux when valid
         dispatch(
           applyCoupon({
             code: code,
             discount: result.discount,
+            freeShipping: isFreeShipping,
           }),
         );
 
@@ -325,20 +331,22 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
 
   // Apply validated coupon to cart
   const applyCouponToCart = useCallback(() => {
-    if (couponState.discount > 0 && couponState.messageType === "success") {
+    const isFreeShipping = couponState.couponDetails?.discountType === "FREE_SHIPPING";
+    if ((couponState.discount > 0 || isFreeShipping) && couponState.messageType === "success") {
       dispatch(
         applyCoupon({
           code: couponState.code,
           discount: couponState.discount,
+          freeShipping: isFreeShipping,
         }),
       );
 
       setCouponState((prev) => ({
         ...prev,
         isApplied: true,
-        message: `Coupon "${
-          prev.code
-        }" applied! You save Rs. ${prev.discount.toLocaleString()}`,
+        message: isFreeShipping
+          ? `Coupon "${prev.code}" applied! Free shipping unlocked.`
+          : `Coupon "${prev.code}" applied! You save Rs. ${prev.discount.toLocaleString()}`,
       }));
     }
   }, [couponState, dispatch]);
@@ -426,7 +434,7 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
       !hasComboItems
     ) {
       const timer = setTimeout(() => {
-        validateCoupon();
+        void validateCoupon(true);
       }, 300);
       return () => clearTimeout(timer);
     }
@@ -454,7 +462,8 @@ export const useCoupon = (options: UseCouponOptions = {}): UseCouponReturn => {
   const canApply =
     !isBlocked &&
     !couponState.isApplied &&
-    couponState.discount > 0 &&
+    (couponState.discount > 0 ||
+      couponState.couponDetails?.discountType === "FREE_SHIPPING") &&
     couponState.messageType === "success" &&
     !couponState.isValidating;
 

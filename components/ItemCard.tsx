@@ -23,7 +23,12 @@ function ItemCard({
   const [variant, setVariant] = useState(item.variants?.[0]);
   const { getPromotionForProduct } = usePromotionsContext();
 
-  const promotion = getPromotionForProduct(item.id, variant?.variantId);
+  const promotion = getPromotionForProduct(
+    item.id,
+    variant?.variantId,
+    item.category,
+    item.brand,
+  );
   const price = calculateFinalPrice(item, promotion);
   const original = getOriginalPrice(item);
   const kokoInstallment = Math.round(price / 3);
@@ -35,8 +40,9 @@ function ItemCard({
     item.thumbnail?.url ||
     "/collection-placeholder.png";
 
-  const label = !item.inStock
-    ? "Sold out"
+  const isSoldOut = !item.inStock;
+  const label = isSoldOut
+    ? null
     : item.isRestockingSoon
     ? "Restock soon"
     : item.isNewArrival
@@ -45,7 +51,7 @@ function ItemCard({
       ((item.discount || 0) > 0 ? `${item.discount}% off` : null);
 
   return (
-    <article className="commerce-item-card">
+    <article className={`commerce-item-card ${isSoldOut ? "is-sold-out" : ""}`}>
       <div className="commerce-item-image">
         <Link href={`/collections/products/${encodeURIComponent(item.id)}`}>
           <Image
@@ -56,7 +62,11 @@ function ItemCard({
             preload={priority}
           />
         </Link>
-        {label && (
+        {isSoldOut ? (
+          <div className="commerce-sold-out-bar" aria-label="Sold out">
+            Sold out
+          </div>
+        ) : label ? (
           <span
             className={`commerce-item-badge ${
               discountType === "promotion" && label === promotion?.name
@@ -68,7 +78,7 @@ function ItemCard({
           >
             {label}
           </span>
-        )}
+        ) : null}
       </div>
 
       <div className="commerce-item-copy">
@@ -81,35 +91,41 @@ function ItemCard({
         </Link>
         <div
           className={`commerce-item-price ${
-            discountType === "item"
+            isSoldOut
+              ? "is-sold-out"
+              : discountType === "item"
               ? "has-item-discount has-discount"
               : discountType === "promotion"
               ? "has-promo-discount"
               : ""
           }`}
         >
-          <strong className={discountColorClass}>
+          <strong className={isSoldOut ? "" : discountColorClass}>
             LKR {price.toLocaleString("en-LK")}
           </strong>
-          {original > price && (
+          {!isSoldOut && original > price && (
             <del>LKR {original.toLocaleString("en-LK")}</del>
           )}
         </div>
 
-        {price > 0 && (
-          <div
-            className="commerce-item-koko"
-            aria-label={`or 3 installments of LKR ${kokoInstallment.toLocaleString("en-LK")} with Koko`}
-          >
-            <span>or 3 × LKR {kokoInstallment.toLocaleString("en-LK")} with</span>
-            <Image
-              src={KOKOLogo}
-              alt="Koko"
-              width={34}
-              height={15}
-              className="commerce-koko-logo"
-            />
-          </div>
+        {isSoldOut ? (
+          <p className="commerce-item-sold-note">Currently out of stock</p>
+        ) : (
+          price > 0 && (
+            <div
+              className="commerce-item-koko"
+              aria-label={`or 3 installments of LKR ${kokoInstallment.toLocaleString("en-LK")} with Koko`}
+            >
+              <span>or 3 × LKR {kokoInstallment.toLocaleString("en-LK")} with</span>
+              <Image
+                src={KOKOLogo}
+                alt="Koko"
+                width={34}
+                height={15}
+                className="commerce-koko-logo"
+              />
+            </div>
+          )
         )}
 
         {item.variants?.length > 1 && (

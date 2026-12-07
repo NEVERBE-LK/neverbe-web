@@ -8,12 +8,13 @@ import {
   ShoppingBag,
   Menu,
   Heart,
-  ArrowUpRight,
 } from "lucide-react";
 import { showBag } from "@/redux/bagSlice/bagSlice";
 import { toggleMenu } from "@/redux/headerSlice/headerSlice";
 import type { AppDispatch, RootState } from "@/redux/store";
 import type { NavigationItem } from "@/actions/websiteAction";
+import SeasonalBanner from "@/components/SeasonalBanner";
+import type { SeasonId } from "@/utils/getSeason";
 
 const defaults: NavigationItem[] = [
   { title: "New arrivals", link: "/collections/new-arrivals" },
@@ -24,9 +25,14 @@ const defaults: NavigationItem[] = [
 ];
 
 export default function Header({
+  season,
+  fxEnabled = true,
+  onToggleFx = () => {},
   mainNav = [],
 }: {
-  season: "christmas" | "newYear" | null;
+  season: SeasonId | null;
+  fxEnabled?: boolean;
+  onToggleFx?: () => void;
   mainNav?: NavigationItem[];
 }) {
   const dispatch = useDispatch<AppDispatch>();
@@ -38,12 +44,11 @@ export default function Header({
   const links = mainNav.length ? mainNav : defaults;
   return (
     <header className="sport-header">
-      <div className="sport-announcement">
-        <span>Shoes, clothing &amp; everyday essentials.</span>
-        <Link href="/policies/shipping-return-policy">
-          Island-wide delivery · Sri Lanka <ArrowUpRight size={12} />
-        </Link>
-      </div>
+      <SeasonalBanner
+        season={season}
+        fxEnabled={fxEnabled}
+        onToggleFx={onToggleFx}
+      />
       <div className="sport-nav">
         <Link href="/" className="sport-wordmark" aria-label="neverbe. home">
           <BrandLogo variant="short" />
@@ -66,7 +71,7 @@ export default function Header({
               type="search"
               name="q"
               aria-label="Search products"
-              placeholder="Search shoes, clothing &amp; more"
+              placeholder="Search products"
               required
             />
           </form>

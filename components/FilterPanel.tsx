@@ -30,16 +30,14 @@ function FilterGroup({
   values,
   selected,
   onToggle,
-  open = false,
 }: {
   title: string;
   values: string[];
   selected: string[];
   onToggle: (value: string) => void;
-  open?: boolean;
 }) {
   return (
-    <details className="commerce-filter-group" open={open}>
+    <details className="commerce-filter-group">
       <summary>
         {title}
         {selected.length > 0 && <span>{selected.length}</span>}
@@ -123,7 +121,6 @@ export default function FilterPanel(p: FilterPanelProps) {
           values={categories.map((c) => c.label)}
           selected={p.selectedCategories}
           onToggle={p.onCategoryToggle}
-          open
         />
       )}
 
@@ -132,10 +129,9 @@ export default function FilterPanel(p: FilterPanelProps) {
         values={brands.map((b) => b.label)}
         selected={p.selectedBrands}
         onToggle={p.onBrandToggle}
-        open
       />
 
-      <details className="commerce-filter-group" open>
+      <details className="commerce-filter-group">
         <summary>
           Size
           {p.selectedSizes.length > 0 && (

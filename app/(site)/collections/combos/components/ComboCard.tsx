@@ -38,19 +38,19 @@ const ComboCard: React.FC<ComboCardProps> = ({ combo }) => {
   return (
     <Badge.Ribbon
       text={hasSavings ? `Save ${savingsPercent}%` : getTypeLabel()}
-      color={hasSavings ? "var(--color-primary)" : "var(--color-accent)"}
+      color="var(--color-accent)"
       style={{
         padding: "0 12px",
-        fontSize: "11px",
+        fontSize: "10px",
         height: 24,
         display: "flex",
         alignItems: "center",
-        fontWeight: 800,
+        fontWeight: 700,
         textTransform: "uppercase",
-        color: hasSavings ? "var(--color-inverse)" : "var(--color-accent-text)",
+        color: "var(--color-accent-text)",
         letterSpacing: "0.05em",
         top: 12,
-        borderRadius: "0 4px 4px 24px",
+        borderRadius: "0 4px 4px 10px",
       }}
     >
       <Link
@@ -69,13 +69,13 @@ const ComboCard: React.FC<ComboCardProps> = ({ combo }) => {
             cover: { position: "relative" },
           }}
           cover={
-            <div className="relative aspect-square w-full overflow-hidden bg-void rounded-t-[24px]">
+            <div className="relative aspect-square w-full overflow-hidden bg-surface rounded-t-[13px]">
               {combo.previewThumbnail || combo.thumbnail?.url ? (
                 <Image
                   src={combo.previewThumbnail || combo.thumbnail?.url || ""}
                   alt={combo.name}
                   fill
-                  className="object-cover mix-blend-multiply transition-transform duration-700 group-hover:scale-105"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
                   sizes="(max-width: 768px) 100vw, 33vw"
                 />
               ) : (

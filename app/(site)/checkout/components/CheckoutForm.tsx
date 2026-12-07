@@ -130,6 +130,12 @@ const CheckoutForm = () => {
   ) || 0;
   const promotionDiscount =
     useSelector((state: RootState) => state.bag.promotionDiscount) || 0;
+  const couponFreeShipping = useSelector(
+    (state: RootState) => state.bag.couponFreeShipping,
+  );
+  const promoFreeShipping = useSelector(
+    (state: RootState) => state.bag.promoFreeShipping,
+  );
   const promotionIds = useSelector(
     (state: RootState) => state.bag.promotionIds,
   );
@@ -262,10 +268,14 @@ const CheckoutForm = () => {
   const [shippingRetry, setShippingRetry] = useState(0);
   const shippingCost = currentShippingCost(shippingQuote, shippingKey);
   const shippingError = shippingQuote.key === shippingKey && shippingQuote.status === "error";
-  const isQuotePending = shippingCost === null && !shippingError;
-  const shippingLabel = shippingCost === null
+  const hasFreeShipping = couponFreeShipping || promoFreeShipping;
+  const effectiveShippingCost = hasFreeShipping ? 0 : shippingCost;
+  const isQuotePending = effectiveShippingCost === null && !shippingError;
+  const shippingLabel = hasFreeShipping
+    ? "FREE"
+    : effectiveShippingCost === null
     ? shippingError ? "Unavailable" : "Calculating…"
-    : shippingCost === 0 ? "FREE" : `LKR ${shippingCost.toLocaleString("en-LK")}`;
+    : effectiveShippingCost === 0 ? "FREE" : `LKR ${effectiveShippingCost.toLocaleString("en-LK")}`;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -352,11 +362,11 @@ const CheckoutForm = () => {
     0,
     rawSubTotal - itemDiscount - couponDiscount - promotionDiscount,
   );
-  const taxableBase = netItemTotal + (shippingCost ?? 0);
+  const taxableBase = netItemTotal + (effectiveShippingCost ?? 0);
   const feePercent = paymentFee || 0;
   const fee = parseFloat((taxableBase * (feePercent / 100)).toFixed(2));
   const finalTotal = taxableBase + fee;
-  const totalLabel = shippingCost === null ? "Awaiting delivery quote" : `LKR ${finalTotal.toLocaleString("en-LK")}`;
+  const totalLabel = effectiveShippingCost === null ? "Awaiting delivery quote" : `LKR ${finalTotal.toLocaleString("en-LK")}`;
   const kokoInstallment = Math.round(finalTotal / 3);
 
   const totalQuantity = useMemo(
@@ -366,7 +376,7 @@ const CheckoutForm = () => {
 
   const handlePaymentSubmit = async () => {
     try {
-      if (shippingCost === null) {
+      if (effectiveShippingCost === null) {
         toast.error("Please wait for the delivery quote, or retry if it could not be loaded.");
         return;
       }
@@ -461,7 +471,7 @@ const CheckoutForm = () => {
         </p>
         <Link
           href="/collections/new-arrivals"
-          className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-accent text-accent-text font-black text-xs uppercase tracking-widest hover:opacity-90 transition-all shadow-md"
+          className="commerce-primary"
         >
           Explore New Arrivals <FiArrowRight size={16} />
         </Link>
@@ -526,7 +536,7 @@ const CheckoutForm = () => {
           </div>
           <span
             className={
-              shippingCost === null
+              effectiveShippingCost === null
                 ? `text-[11px] font-bold normal-case tracking-normal text-secondary shrink-0 pl-2 ${isQuotePending ? "animate-pulse" : ""}`
                 : "font-black text-sm text-primary shrink-0 pl-2"
             }
@@ -637,7 +647,7 @@ const CheckoutForm = () => {
                 <span className="text-xs font-black uppercase tracking-wider text-primary">Total</span>
                 <span
                   className={
-                    shippingCost === null
+                    effectiveShippingCost === null
                       ? `text-xs font-bold text-secondary ${isQuotePending ? "animate-pulse" : ""}`
                       : "text-xl font-black text-primary"
                   }
@@ -711,7 +721,7 @@ const CheckoutForm = () => {
                     ]}
                   >
                     <Input
-                      placeholder="e.g. alex@example.com"
+                      placeholder="Email address"
                       className="h-12 rounded-xl bg-void! border-glass-border! text-primary! font-medium text-xs"
                     />
                   </Form.Item>
@@ -730,7 +740,7 @@ const CheckoutForm = () => {
                     ]}
                   >
                     <Input
-                      placeholder="e.g. 077 123 4567"
+                      placeholder="077 123 4567"
                       onBlur={(e) => {
                         const formatted = formatSriLankanPhoneNumber(e.target.value);
                         form.setFieldsValue({ phone: formatted });
@@ -809,7 +819,7 @@ const CheckoutForm = () => {
                     rules={[{ required: true, message: "Street address is required" }]}
                   >
                     <Input
-                      placeholder="House / building number, street name"
+                      placeholder="Street address"
                       className="h-12 rounded-xl bg-void! border-glass-border! text-primary! font-medium text-xs"
                     />
                   </Form.Item>
@@ -826,7 +836,7 @@ const CheckoutForm = () => {
                     rules={[{ required: true, message: "City is required" }]}
                   >
                     <Input
-                      placeholder="e.g. Colombo, Kandy, Galle"
+                      placeholder="e.g. Colombo"
                       className="h-12 rounded-xl bg-void! border-glass-border! text-primary! font-medium text-xs"
                     />
                   </Form.Item>
@@ -842,7 +852,7 @@ const CheckoutForm = () => {
                     }
                   >
                     <Input
-                      placeholder="e.g. 00700"
+                      placeholder="00700"
                       className="h-12 rounded-xl bg-void! border-glass-border! text-primary! font-medium text-xs"
                     />
                   </Form.Item>
@@ -859,7 +869,7 @@ const CheckoutForm = () => {
                   >
                     <Input.TextArea
                       rows={2}
-                      placeholder="Special instructions for the courier (e.g. landmark, gate code, call before delivery)"
+                      placeholder="Delivery notes (landmark, gate)"
                       className="rounded-xl bg-void! border-glass-border! text-primary! font-medium text-xs p-3"
                     />
                   </Form.Item>
@@ -1024,7 +1034,7 @@ const CheckoutForm = () => {
                           name="shippingName"
                           label={<span className="text-[10px] font-bold uppercase text-secondary">Billing Name</span>}
                         >
-                          <Input placeholder="Full billing name" className="h-11 rounded-lg bg-surface text-xs" />
+                          <Input placeholder="Full name" className="h-11 rounded-lg bg-surface text-xs" />
                         </Form.Item>
                       </Col>
                       <Col xs={24}>
@@ -1032,7 +1042,7 @@ const CheckoutForm = () => {
                           name="shippingAddress"
                           label={<span className="text-[10px] font-bold uppercase text-secondary">Billing Address</span>}
                         >
-                          <Input placeholder="Billing street address" className="h-11 rounded-lg bg-surface text-xs" />
+                          <Input placeholder="Street address" className="h-11 rounded-lg bg-surface text-xs" />
                         </Form.Item>
                       </Col>
                       <Col xs={14}>
@@ -1062,7 +1072,7 @@ const CheckoutForm = () => {
               <button
                 type="submit"
                 disabled={isProcessing || bagItems.length === 0 || !paymentType || shippingCost === null}
-                className="w-full h-14 sm:h-15 rounded-full bg-accent text-accent-text font-black uppercase tracking-widest text-xs flex items-center justify-between px-4 sm:px-8 cursor-pointer shadow-xl hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed border-none"
+                className="w-full h-14 rounded-[10px] bg-accent text-accent-text font-bold uppercase tracking-wider text-xs flex items-center justify-between px-5 sm:px-7 cursor-pointer hover:bg-accent-dim active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed border-none"
               >
                 <span className="flex items-center gap-2">
                   <FiLock size={15} />
@@ -1265,7 +1275,7 @@ const CheckoutForm = () => {
                   </div>
                   <span
                     className={
-                      shippingCost === null
+                      effectiveShippingCost === null
                         ? `text-sm font-bold text-secondary text-right ${isQuotePending ? "animate-pulse" : ""}`
                         : "text-2xl font-black text-primary tracking-tight"
                     }
@@ -1276,7 +1286,7 @@ const CheckoutForm = () => {
 
                 {/* Koko Note */}
                 <div className="p-3 rounded-xl bg-void border border-glass-border flex items-center justify-between gap-2 text-[11px] text-secondary mt-3">
-                  <span>{shippingCost === null ? "Instalment total available after delivery quote" : <>or 3 payments of <strong>LKR {kokoInstallment.toLocaleString()}</strong> with</>}</span>
+                  <span>{effectiveShippingCost === null ? "Instalment total available after delivery quote" : <>or 3 payments of <strong>LKR {kokoInstallment.toLocaleString()}</strong> with</>}</span>
                   <Image src={KOKOLogo} alt="Koko" width={38} height={16} className="object-contain" />
                 </div>
               </div>
@@ -1297,17 +1307,17 @@ const CheckoutForm = () => {
         width={420}
         closeIcon={<FiX size={20} className="text-primary" />}
         maskClosable={false}
-        className="v2-modal"
+        className="commerce-modal"
         styles={{
           container: {
-            padding: "32px",
-            borderRadius: "24px",
-            background: "var(--color-surface)",
+            padding: "28px",
+            borderRadius: "16px",
+            background: "var(--v2-bg-card)",
             border: "1px solid var(--color-glass-border)",
             color: "var(--color-primary)",
           },
           mask: {
-            backdropFilter: "blur(16px)",
+            backdropFilter: "blur(12px)",
             background: "var(--v2-backdrop-bg)",
           },
         }}
@@ -1335,7 +1345,7 @@ const CheckoutForm = () => {
               type="button"
               onClick={() => handleOTPVerification(otp)}
               disabled={otpState.isVerifying}
-              className="w-full h-14 rounded-full bg-accent text-accent-text font-black uppercase tracking-widest text-xs transition-all hover:opacity-90 active:scale-95 border-none cursor-pointer shadow-lg"
+              className="commerce-primary w-full h-12 uppercase tracking-wider text-xs"
             >
               {otpState.isVerifying ? "Verifying..." : "Confirm Order"}
             </button>

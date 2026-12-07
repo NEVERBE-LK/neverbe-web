@@ -1,7 +1,10 @@
+import { resolveRouteSeo } from "@/utils/routeSeo";
+import { useDocumentHead } from "@/src/compat/seo";
 import { serializeJsonLd } from "@/utils/seo";
 import PrivacyPolicyClient from "./components/PrivacyPolicyClient";
 
 const Page = () => {
+  useDocumentHead(resolveRouteSeo("/policies/privacy-policy"));
   /* ✅ Structured Data: WebPage + Organization */
   const structuredData = [
     {

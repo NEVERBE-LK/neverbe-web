@@ -1,8 +1,11 @@
+import { resolveRouteSeo } from "@/utils/routeSeo";
+import { useDocumentHead } from "@/src/compat/seo";
 import { serializeJsonLd } from "@/utils/seo";
 import React from "react";
 import AboutUsClient from "./components/AboutUsClient";
 
 const AboutUs = () => {
+  useDocumentHead(resolveRouteSeo("/aboutUs"));
   /* ✅ Structured Data for AboutPage + Organization */
   const structuredData = {
     "@context": "https://schema.org",

@@ -33,5 +33,4 @@ export * from "./Message";
 
 // Navigation & UI
 export * from "./Type";
-export * from "./Slide";
 export * from "./FooterLink";

@@ -1,11 +1,9 @@
 import React from "react";
-import { Typography, Row, Col, Space } from "antd";
-
-const { Title, Paragraph, Text } = Typography;
+import { Row, Col, Space } from "antd";
 
 const AboutUsClient = () => {
   return (
-    <div className="commerce-legacy w-full bg-surface text-primary min-h-screen pt-28 md:pt-36 pb-20">
+    <div className="w-full bg-void text-primary min-h-screen py-12 md:py-16">
       {/* 1. HERO MANIFESTO */}
       <section className="w-full px-4 md:px-8 mb-16">
         <div className="max-w-[1400px] mx-auto">
@@ -87,7 +85,7 @@ const AboutUsClient = () => {
               },
             ].map((item, i) => (
               <Col xs={24} sm={12} lg={6} key={i}>
-                <div className="v2-glass p-8 rounded-3xl h-full flex flex-col justify-between border border-glass-border hover:border-accent transition-colors">
+                <div className="v2-glass p-7 rounded-2xl h-full flex flex-col justify-between border border-glass-border hover:border-accent transition-colors">
                   <h3 className="text-xl font-black uppercase tracking-tight text-primary mb-3">
                     {item.title}
                   </h3>

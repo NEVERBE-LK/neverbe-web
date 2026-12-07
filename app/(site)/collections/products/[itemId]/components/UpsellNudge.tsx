@@ -62,10 +62,10 @@ const UpsellNudge: React.FC<Props> = ({
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`p-4 rounded-xl border text-sm font-bold mb-4 ${
+      className={`p-4 rounded-xl border text-sm font-semibold mb-4 ${
         isMet
-          ? "bg-accent/10 border-accent text-dark"
-          : "bg-surface-2 border-default text-primary-dark"
+          ? "bg-accent/10 border-accent text-primary"
+          : "bg-card border-glass-border text-primary"
       }`}
     >
       <div className="flex items-center gap-2 mb-2">
@@ -87,7 +87,7 @@ const UpsellNudge: React.FC<Props> = ({
 
       {/* Progress Bar */}
       {!isMet && (
-        <div className="w-full h-1.5 bg-surface-3 rounded-full overflow-hidden">
+        <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">
           <motion.div
             className="h-full bg-accent"
             initial={{ width: 0 }}

@@ -7,11 +7,14 @@ import {
 } from "@/redux/wishlistSlice/wishlistSlice";
 import Link from "@/src/compat/Link";
 import Image from "@/src/compat/Image";
+import { useDocumentHead } from "@/src/compat/seo";
+import { resolveRouteSeo } from "@/utils/routeSeo";
 import { IoHeartDislike, IoTrashOutline } from "react-icons/io5";
 import { motion, AnimatePresence } from "framer-motion";
 import { Row, Col } from "antd";
 
 const WishlistPage = () => {
+  useDocumentHead(resolveRouteSeo("/wishlist"));
   const dispatch: AppDispatch = useDispatch();
   const wishlistItems = useSelector((state: RootState) => state.wishlist.items);
 
@@ -24,7 +27,7 @@ const WishlistPage = () => {
   };
 
   return (
-    <main className="commerce-legacy w-full min-h-screen bg-surface text-primary pt-28 pb-20">
+    <div className="w-full min-h-screen bg-void text-primary py-12 md:py-16">
       {/* Header */}
       <div className="max-w-[1400px] mx-auto px-4 md:px-8 mb-10">
         <span className="v2-section-label mb-2">SAVED FAVORITES</span>
@@ -55,7 +58,7 @@ const WishlistPage = () => {
             </p>
             <Link
               href="/collections/products"
-              className="inline-block px-8 py-3.5 rounded-full bg-accent text-accent-text font-black uppercase tracking-widest text-xs shadow-lg hover:opacity-90 transition-all"
+              className="commerce-primary"
             >
               Start Shopping
             </Link>
@@ -76,12 +79,12 @@ const WishlistPage = () => {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.9 }}
-                    className="v2-glass rounded-3xl p-3 border border-glass-border hover:border-accent transition-all group relative flex flex-col justify-between h-full"
+                    className="v2-glass rounded-2xl p-3 border border-glass-border hover:border-glass-border-hover transition-all group relative flex flex-col justify-between h-full"
                   >
                     <div>
                       {/* Image Container */}
                       <Link href={`/collections/products/${item.productId}`}>
-                        <div className="relative aspect-square bg-accent-text overflow-hidden rounded-2xl mb-3">
+                        <div className="relative aspect-square bg-surface overflow-hidden rounded-xl mb-3">
                           <Image
                             src={item.thumbnail || "/collection-placeholder.png"}
                             alt={item.name}
@@ -111,13 +114,13 @@ const WishlistPage = () => {
                     <div className="flex gap-2 pt-2 border-t border-glass-border">
                       <Link
                         href={`/collections/products/${item.productId}`}
-                        className="flex-1 py-2.5 rounded-full bg-accent text-accent-text font-black uppercase tracking-wider text-[10px] text-center hover:opacity-90 transition-all"
+                        className="flex-1 py-2.5 rounded-[10px] bg-accent text-accent-text font-semibold text-xs text-center hover:bg-accent-dim transition-colors"
                       >
                         View Product
                       </Link>
                       <button
                         onClick={() => handleRemove(item.productId, item.variantId)}
-                        className="w-9 h-9 rounded-full bg-glass hover:bg-error/20 text-muted hover:text-error border border-glass-border flex items-center justify-center transition-all cursor-pointer"
+                        className="w-10 h-10 rounded-[10px] bg-surface hover:bg-error/10 text-secondary hover:text-error border border-glass-border flex items-center justify-center transition-colors cursor-pointer"
                         aria-label="Remove item"
                       >
                         <IoTrashOutline size={16} />
@@ -130,7 +133,7 @@ const WishlistPage = () => {
           </Row>
         )}
       </div>
-    </main>
+    </div>
   );
 };
 

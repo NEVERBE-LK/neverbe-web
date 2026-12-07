@@ -9,5 +9,6 @@ export default function SearchResultCard({item,onClick,variant="list"}:{item:Pro
  const price=calculateFinalPrice(item,promo);
  const discountType=getDiscountType(item,promo);
  const discountColorClass=getDiscountColorClass(discountType);
- return <Link href={`/collections/products/${item.id}`} onClick={onClick} className={`commerce-search-result ${variant==="card"?"is-card":""}`}><div><Image src={item.thumbnail?.url||"/collection-placeholder.png"} alt={item.name} fill sizes={variant==="card"?"180px":"64px"}/></div><section><p>{item.category?.replaceAll("-"," ")}</p><h3>{item.name}</h3><strong className={discountColorClass}>LKR {price.toLocaleString("en-LK")}</strong></section></Link>;
+ const isSoldOut=!item.inStock;
+ return <Link href={`/collections/products/${item.id}`} onClick={onClick} className={`commerce-search-result ${variant==="card"?"is-card":""} ${isSoldOut?"is-sold-out":""}`}><div><Image src={item.thumbnail?.url||"/collection-placeholder.png"} alt={item.name} fill sizes={variant==="card"?"180px":"64px"}/>{isSoldOut&&<span className="commerce-sold-out-bar">Sold out</span>}</div><section><p>{item.category?.replaceAll("-"," ")}</p><h3>{item.name}</h3><strong className={isSoldOut?"text-muted":discountColorClass}>{isSoldOut?`Sold out · LKR ${price.toLocaleString("en-LK")}`:`LKR ${price.toLocaleString("en-LK")}`}</strong></section></Link>;
 }

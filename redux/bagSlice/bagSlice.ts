@@ -12,20 +12,34 @@ interface BagSlice {
   showBag: boolean;
   couponCode: string | null;
   couponDiscount: number;
+  couponFreeShipping: boolean;
   promotionId: string | null; // Primary (backward compat)
   promotionIds: string[]; // All stacked promotion IDs
   promotionDiscount: number; // Total combined discount
+  promoFreeShipping: boolean;
   appliedPromotions: AppliedPromotion[]; // Detailed breakdown
 }
+
+const isSameBagLine = (
+  a: Pick<BagItem, "itemId" | "variantId" | "size" | "isComboItem" | "comboId">,
+  b: Pick<BagItem, "itemId" | "variantId" | "size" | "isComboItem" | "comboId">,
+) =>
+  a.itemId === b.itemId &&
+  a.variantId === b.variantId &&
+  a.size === b.size &&
+  Boolean(a.isComboItem) === Boolean(b.isComboItem) &&
+  (a.comboId || "") === (b.comboId || "");
 
 const initialState: BagSlice = {
   bag: [],
   showBag: false,
   couponCode: null,
   couponDiscount: 0,
+  couponFreeShipping: false,
   promotionId: null,
   promotionIds: [],
   promotionDiscount: 0,
+  promoFreeShipping: false,
   appliedPromotions: [],
 };
 
@@ -38,6 +52,8 @@ const bagSlice = createSlice({
       const couponCode = window.localStorage.getItem("NEVERBECouponCode");
       const couponDiscount = window.localStorage.getItem("NEVERBEDiscount");
 
+      const couponFreeShipping = window.localStorage.getItem("NEVERBECouponFreeShipping") === "true";
+
       if (bag) {
         state.bag = JSON.parse(bag);
       } else {
@@ -47,31 +63,43 @@ const bagSlice = createSlice({
 
       if (couponCode) state.couponCode = couponCode;
       if (couponDiscount) state.couponDiscount = Number(couponDiscount);
+      state.couponFreeShipping = couponCode ? couponFreeShipping : false;
       // Note: promotions are session-only, not persisted
     },
-    applyCoupon(state, action) {
+    applyCoupon(
+      state,
+      action: PayloadAction<{ code: string; discount: number; freeShipping?: boolean }>,
+    ) {
       state.couponCode = action.payload.code;
       state.couponDiscount = action.payload.discount;
+      state.couponFreeShipping = Boolean(action.payload.freeShipping);
       window.localStorage.setItem("NEVERBECouponCode", action.payload.code);
       window.localStorage.setItem(
         "NEVERBEDiscount",
         action.payload.discount.toString()
       );
+      window.localStorage.setItem(
+        "NEVERBECouponFreeShipping",
+        String(state.couponFreeShipping),
+      );
     },
     removeCoupon(state) {
       state.couponCode = null;
       state.couponDiscount = 0;
+      state.couponFreeShipping = false;
       window.localStorage.removeItem("NEVERBECouponCode");
       window.localStorage.removeItem("NEVERBEDiscount");
+      window.localStorage.removeItem("NEVERBECouponFreeShipping");
     },
     applyPromotion(
       state,
-      action: PayloadAction<{ id: string; name?: string; discount: number }>
+      action: PayloadAction<{ id: string; name?: string; discount: number; isFreeShipping?: boolean }>
     ) {
       // Single promotion - backward compatibility
       state.promotionId = action.payload.id;
       state.promotionIds = [action.payload.id];
       state.promotionDiscount = action.payload.discount;
+      state.promoFreeShipping = Boolean(action.payload.isFreeShipping);
       state.appliedPromotions = [
         {
           id: action.payload.id,
@@ -83,13 +111,14 @@ const bagSlice = createSlice({
     // New action for applying multiple stacked promotions
     applyPromotions(
       state,
-      action: PayloadAction<{ id: string; name: string; discount: number }[]>
+      action: PayloadAction<{ id: string; name: string; discount: number; isFreeShipping?: boolean }[]>
     ) {
       const promotions = action.payload;
       if (promotions.length === 0) {
         state.promotionId = null;
         state.promotionIds = [];
         state.promotionDiscount = 0;
+        state.promoFreeShipping = false;
         state.appliedPromotions = [];
         return;
       }
@@ -100,49 +129,46 @@ const bagSlice = createSlice({
         (sum, p) => sum + p.discount,
         0
       );
-      state.appliedPromotions = promotions;
+      state.promoFreeShipping = promotions.some((p) => Boolean(p.isFreeShipping));
+      state.appliedPromotions = promotions.map(({ id, name, discount }) => ({
+        id,
+        name,
+        discount,
+      }));
     },
     removePromotion(state) {
       state.promotionId = null;
       state.promotionIds = [];
       state.promotionDiscount = 0;
+      state.promoFreeShipping = false;
       state.appliedPromotions = [];
     },
 
-    addToBag(state, action) {
-      let itemBag: any = window.localStorage.getItem("NEVERBEBag");
-      if (itemBag) {
-        itemBag = JSON.parse(itemBag) as BagItem[];
-        let doesExist = false;
-        state.bag = itemBag.map((item: BagItem) => {
-          if (
-            item.itemId === action.payload.itemId &&
-            item.variantId === action.payload.variantId &&
-            item.size === action.payload.size
-          ) {
-            item.quantity += action.payload.quantity;
-            item.discount += action.payload.discount;
-            doesExist = true;
-            return item;
-          }
+    addToBag(state, action: PayloadAction<BagItem>) {
+      const rawBag = window.localStorage.getItem("NEVERBEBag");
+      const itemBag: BagItem[] = rawBag ? JSON.parse(rawBag) : [...state.bag];
+      let doesExist = false;
+      state.bag = itemBag.map((item: BagItem) => {
+        if (isSameBagLine(item, action.payload)) {
+          item.quantity += action.payload.quantity;
+          item.discount += action.payload.discount;
+          doesExist = true;
           return item;
-        });
-        if (!doesExist) {
-          state.bag.push(action.payload);
         }
+        return item;
+      });
+      if (!doesExist) {
+        state.bag.push(action.payload);
       }
       window.localStorage.setItem("NEVERBEBag", JSON.stringify(state.bag));
     },
     addMultipleToBag(state, action: PayloadAction<BagItem[]>) {
       const newItems = action.payload;
-      let currentBag: BagItem[] = [...state.bag];
+      const currentBag: BagItem[] = [...state.bag];
 
       newItems.forEach((newItem) => {
-        const existingIndex = currentBag.findIndex(
-          (item) =>
-            item.itemId === newItem.itemId &&
-            item.variantId === newItem.variantId &&
-            item.size === newItem.size
+        const existingIndex = currentBag.findIndex((item) =>
+          isSameBagLine(item, newItem),
         );
 
         if (existingIndex > -1) {
@@ -157,18 +183,16 @@ const bagSlice = createSlice({
       window.localStorage.setItem("NEVERBEBag", JSON.stringify(state.bag));
     },
     removeFromBag(state, action) {
-      const items = window.localStorage.getItem("NEVERBEBag");
-      state.bag = JSON.parse(<string>items).filter(
-        (item: BagItem) =>
-          item.itemId !== action.payload.itemId ||
-          item.variantId !== action.payload.variantId ||
-          item.size !== action.payload.size
-      );
+      const raw = window.localStorage.getItem("NEVERBEBag");
+      const parsed: BagItem[] = raw ? JSON.parse(raw) : [...state.bag];
+      state.bag = parsed.filter((item: BagItem) => !isSameBagLine(item, action.payload));
       window.localStorage.setItem("NEVERBEBag", JSON.stringify(state.bag));
     },
     updateQuantity(state, action) {
-      const { itemId, variantId, size, quantity } = action.payload;
-      const item = state.bag.find((item) => item.itemId === itemId && item.variantId === variantId && item.size === size);
+      const { itemId, variantId, size, quantity, isComboItem, comboId } = action.payload;
+      const item = state.bag.find((bagItem) =>
+        isSameBagLine(bagItem, { itemId, variantId, size, isComboItem, comboId }),
+      );
       if (item && Number.isInteger(quantity) && quantity >= 1 && quantity <= (item.maxQuantity || 10) && !item.isComboItem) {
         item.discount = item.quantity > 0 ? Math.round((item.discount / item.quantity) * quantity) : 0;
         item.quantity = quantity;
@@ -183,7 +207,18 @@ const bagSlice = createSlice({
     },
     clearBag(state) {
       state.bag = [];
+      state.couponCode = null;
+      state.couponDiscount = 0;
+      state.couponFreeShipping = false;
+      state.promotionId = null;
+      state.promotionIds = [];
+      state.promotionDiscount = 0;
+      state.promoFreeShipping = false;
+      state.appliedPromotions = [];
       window.localStorage.setItem("NEVERBEBag", JSON.stringify([]));
+      window.localStorage.removeItem("NEVERBECouponCode");
+      window.localStorage.removeItem("NEVERBEDiscount");
+      window.localStorage.removeItem("NEVERBECouponFreeShipping");
     },
     // Remove all items from a specific combo
     removeComboFromBag(state, action: PayloadAction<string>) {

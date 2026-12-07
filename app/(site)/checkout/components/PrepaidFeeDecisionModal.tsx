@@ -24,13 +24,13 @@ export default function PrepaidFeeDecisionModal({
       footer={null}
       closable={false}
       centered
-      className="v2-modal prepaid-fee-modal"
+      className="commerce-modal prepaid-fee-modal"
       width={460}
       styles={{
         container: {
-          backgroundColor: "var(--color-surface)",
+          backgroundColor: "var(--v2-bg-card)",
           border: "1px solid var(--color-glass-border)",
-          borderRadius: "24px",
+          borderRadius: "16px",
           padding: "24px",
           color: "var(--color-primary)",
         },

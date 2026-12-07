@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { resolveComboRouteSeo } from "@/utils/routeSeo";
 import { absoluteUrl, plainDescription, serializeJsonLd } from "@/utils/seo";
 import { useParams } from "@/src/compat/navigation";
 import { getComboById } from "@/actions/promotionAction";
@@ -39,10 +40,16 @@ export default function ComboDetailPage() {
     };
   }, [comboId]);
 
-  useDocumentHead({
-    title: combo ? `${combo.name} | neverbe.` : "Bundle Deal | neverbe.",
-    description: combo ? plainDescription(combo.description || combo.name) : undefined,
-  });
+  useDocumentHead(
+    combo
+      ? resolveComboRouteSeo(combo)
+      : {
+          skip: loading,
+          title: "Bundle Deal Not Found | neverbe.",
+          noindex: true,
+          nofollow: true,
+        },
+  );
 
   if (loading) {
     return <ComponentLoader fullScreen />;
@@ -61,8 +68,9 @@ export default function ComboDetailPage() {
       ? {
           offers: {
             "@type": "Offer",
-            price: combo.comboPrice,
+            price: Number(combo.comboPrice).toFixed(2),
             priceCurrency: "LKR",
+            availability: "https://schema.org/InStock",
             url: absoluteUrl(`/collections/combos/${encodeURIComponent(combo.id)}`),
           },
         }
@@ -75,18 +83,18 @@ export default function ComboDetailPage() {
   ];
 
   return (
-    <main className="commerce-legacy w-full relative bg-void text-primary">
+    <div className="w-full relative bg-void text-primary">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
 
-      <div className="max-w-text mx-auto pt-[100px] md:pt-[140px] px-6 md:px-12 pb-20">
+      <div className="max-w-[1400px] mx-auto pt-8 px-4 md:px-8 pb-20">
         <div className="pb-4">
           <Breadcrumbs items={breadcrumbItems} />
         </div>
         <ComboHero combo={combo} />
       </div>
-    </main>
+    </div>
   );
 }

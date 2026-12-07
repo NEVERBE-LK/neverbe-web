@@ -3,6 +3,7 @@ import designTokens from "./design-tokens.json";
 /** The only resolved color values are in design-tokens.json. */
 export { designTokens };
 export const printPalette = designTokens.print;
+export const seasonalPalettes = designTokens.seasonal;
 
 const aliases: Record<string, string> = {
   "status-error": "var(--color-error)",
@@ -34,10 +35,20 @@ const aliases: Record<string, string> = {
   "v2-shadow-card": "0 8px 24px color-mix(in srgb, var(--color-shadow) 5%, transparent)",
   "v2-backdrop-bg": "color-mix(in srgb, var(--color-black) 55%, transparent)",
   "v2-gradient-accent": "linear-gradient(135deg, var(--v2-accent), var(--v2-accent-dim))",
-  "v2-radius-card": "4px",
-  "v2-radius-pill": "30px",
+  "v2-radius-card": "14px",
+  "v2-radius-pill": "10px",
   "v2-transition-smooth": "cubic-bezier(0.4, 0, 0.2, 1)",
 };
-const declarations = (tokens: Record<string, string>) =>
-  Object.entries(tokens).map(([name, value]) => `--${name}:${value}`).join(";");
-export const themeCss = `:root{color-scheme:light;${declarations({ ...designTokens.fixed, ...aliases, ...designTokens.light })}}`;
+const declarations = (tokens: Record<string, string>, prefix = "--") =>
+  Object.entries(tokens)
+    .map(([name, value]) => `${prefix}${name}:${value}`)
+    .join(";");
+
+const seasonalRules = Object.entries(designTokens.seasonal)
+  .map(
+    ([season, tokens]) =>
+      `[data-season="${season}"]{${declarations(tokens, "--season-")}}`,
+  )
+  .join("");
+
+export const themeCss = `:root{color-scheme:light;${declarations({ ...designTokens.fixed, ...aliases, ...designTokens.light })}}${seasonalRules}`;

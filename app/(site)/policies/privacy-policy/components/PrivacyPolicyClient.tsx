@@ -2,12 +2,12 @@ import PrivacyPolicyContent from "./PrivacyPolicyContent";
 
 const PrivacyPolicyClient = () => {
   return (
-    <div className="commerce-legacy w-full bg-surface text-primary min-h-screen pt-28 md:pt-36 pb-20">
+    <div className="w-full bg-void text-primary min-h-screen py-12 md:py-16">
       {/* 1. HERO SECTION */}
-      <section className="w-full px-4 md:px-8 mb-12">
+      <section className="w-full px-4 md:px-8 mb-10">
         <div className="max-w-[1200px] mx-auto">
           <span className="v2-section-label mb-3">LEGAL &amp; COMPLIANCE</span>
-          <h1 className="text-[clamp(2.5rem,7vw,5rem)] font-black uppercase tracking-tight text-primary mb-4 m-0 leading-tight">
+          <h1 className="v2-section-title text-[clamp(2.25rem,6vw,4.25rem)] font-bold tracking-tight text-primary mb-4 m-0 leading-tight">
             Privacy Policy
           </h1>
 

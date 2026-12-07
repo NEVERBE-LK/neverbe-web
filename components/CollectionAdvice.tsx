@@ -1,5 +1,6 @@
 import Link from "@/src/compat/Link";
 import { FEATURED_COLLECTION_SLUGS, getCategoryBySlug } from "@/utils/categorySlug";
+import { serializeJsonLd } from "@/utils/seo";
 
 const guides: Record<string, { title: string; body: string; questions?: { title: string; answer: string }[] }> = {
   sneakers: {
@@ -20,16 +21,49 @@ const guides: Record<string, { title: string; body: string; questions?: { title:
     ],
   },
   "slides-sandals": {
-    title: "Choose your everyday slides or sandals",
-    body: "Compare the available sizes, strap shape and coverage in the product photos. Think about how you plan to wear the pair, and check the size guide instead of assuming all brands fit alike.",
+    title: "Choose your everyday slides, slippers or sandals",
+    body: "Compare the available sizes, strap shape and coverage in the product photos. Think about indoor wear, poolside grip or daily errands, and check the size guide instead of assuming all brands fit alike.",
     questions: [
       { title: "What is the difference between slides and sandals?", answer: "Slides usually have an open back and a band across the foot; sandals can have additional straps or a heel fastening. Compare the actual product photos for coverage and fastening, as designs vary." },
-      { title: "How do I check slide and slipper sizes?", answer: "Choose a style and colour to see its size options. Compare the size guide with your foot measurement and contact us if you need dimensions. Do not assume your sneaker size will fit every slide." },
+      { title: "How do I check slide and slipper sizes in Sri Lanka?", answer: "Choose a style and colour to see its size options and price in LKR. Compare the size guide with your foot measurement and contact us if you need dimensions. Do not assume your sneaker size will fit every slide." },
+      { title: "Is Cash on Delivery available for slides and slippers?", answer: "Yes, Cash on Delivery, KOKO instalments and card payments via PayHere are available across Sri Lanka, with exact delivery charges shown at checkout." },
+    ],
+  },
+  "sports-shoes": {
+    title: "Choose the right sports & gym shoes",
+    body: "Match your shoe to your routine: flat, stable bases suit weight training and gym circuits, while breathable mesh trainers support cardio and agility sessions. Compare current prices in LKR and check UK/EU sizing before ordering.",
+    questions: [
+      { title: "What shoes are best for the gym in Sri Lanka?", answer: "Look for stable soles with firm heel support for gym workouts, or versatile cross-trainers if you mix weights with treadmill sessions. Check each product description for cushioning and upper construction." },
+      { title: "Are men's and women's gym shoe sizes listed in EU or UK?", answer: "Open any product page to view its exact available sizes and open the Size Guide to match centimetre foot measurements." },
+      { title: "How much are sports shoes at neverbe.?", answer: "Every product lists its current price in Sri Lankan rupees (LKR). Regular-priced shoes also include a 7-day size exchange window subject to our exchange policy." },
+    ],
+  },
+  "casual-shoes": {
+    title: "Find comfortable casual shoes for daily wear",
+    body: "Look for versatile low-top and everyday silhouettes that pair cleanly with jeans, chinos or shorts. Compare colourways, upper materials and size stock across brands in LKR.",
+    questions: [
+      { title: "How do I pick the right casual shoe size online?", answer: "Measure your longer foot in centimetres and match it against the product size guide before ordering. If you are between sizes, reach out on WhatsApp for model-specific fit guidance." },
+      { title: "Can I pay Cash on Delivery for casual shoes?", answer: "Yes. Choose Cash on Delivery, card payment or KOKO 3-month instalments at checkout anywhere in Sri Lanka." },
     ],
   },
   boots: {
     title: "Check the fit before choosing boots",
-    body: "Consider ankle coverage, fastening and the socks you plan to wear. Review the product photos and available sizes, and ask our team about any construction details that aren't listed.",
+    body: "Consider ankle coverage, fastening and the socks you plan to wear. Review the product photos and available sizes in LKR, and ask our team about any construction details that aren't listed.",
+    questions: [
+      { title: "Should I size up when buying boots online?", answer: "Check the size chart in centimetres and leave slight room if you plan to wear thicker socks. Regular-priced boots qualify for size exchanges within 7 days if unworn." },
+    ],
+  },
+  "formal-shoes": {
+    title: "Select formal & office shoes with the right fit",
+    body: "Compare toe shapes, leather-look finishes and sole profiles for office wear, weddings and formal occasions across Sri Lanka. Review listed LKR prices and size charts before ordering.",
+  },
+  "chunky-shoes": {
+    title: "Compare chunky sneakers & statement soles",
+    body: "Chunky silhouettes combine layered uppers with bold midsoles. Check heel height, weight and available sizes on each product page before placing your order.",
+  },
+  "outdoor-hiking-shoes": {
+    title: "Choose outdoor & trail footwear for Sri Lankan terrain",
+    body: "Look for grippy lug outsoles and protective uppers designed for wet trails, hill-country hikes and rough surfaces. Compare listed sizes and LKR prices before ordering.",
   },
   "mens-clothing": {
     title: "Build your everyday wardrobe",
@@ -70,11 +104,33 @@ export default function CollectionAdvice({
     title: "Find your next everyday essential",
     body: "Browse footwear, clothing and accessories by category, size and current availability. Compare product details and prices in Sri Lankan rupees. Check the size guide or contact our team if you need help choosing a fit.",
   };
+  const faqSchema =
+    guide.questions && guide.questions.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: guide.questions.map((question) => ({
+            "@type": "Question",
+            name: question.title,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: question.answer,
+            },
+          })),
+        }
+      : null;
+
   return (
     <section
       className="collection-advice"
       aria-labelledby="collection-advice-title"
     >
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
+        />
+      )}
       <div>
         <h2 id="collection-advice-title">{guide.title}</h2>
         <p>{guide.body}</p>

@@ -8,6 +8,8 @@ export interface BagItem extends BaseItem {
   itemType: string;
   maxQuantity: number;
   variantName?: string;
+  category?: string;
+  brand?: string;
 
   // Combo-specific properties
   comboId?: string;
