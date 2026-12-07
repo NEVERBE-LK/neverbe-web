@@ -65,7 +65,7 @@ export default function Footer({
           {/* Column 1: Featured & Resources (Bold Uppercase) */}
           <div className="sport-footer-col sport-footer-featured">
             <Link href="/" className="sport-footer-brand-logo" aria-label="neverbe. Home">
-              <BrandLogo variant="short" />
+              <BrandLogo variant="short" tone="light" />
             </Link>
             <p className="sport-footer-motto">
               Shoes, clothing, and everyday wardrobe essentials curated for style, comfort, and daily wear.

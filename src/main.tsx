@@ -26,7 +26,7 @@ if (typeof document !== "undefined" && !document.getElementById("neverbe-theme")
       "@id": "https://neverbe.lk/#organization",
       name: "neverbe.",
       url: "https://neverbe.lk",
-      logo: "https://neverbe.lk/brand/neverbe-logo-black.svg",
+      logo: "https://neverbe.lk/logo.png",
       contactPoint: [
         {
           "@type": "ContactPoint",
