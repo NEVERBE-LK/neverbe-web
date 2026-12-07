@@ -4,7 +4,7 @@ import Link from "@/src/compat/Link";
 import { ComboProduct } from "@/interfaces/ComboProduct";
 
 // ComboCard with Antd Fluid Design
-import { Card, Typography, Badge, Tag } from "antd";
+import { Card, Typography, Badge } from "antd";
 
 const { Text, Title, Paragraph } = Typography;
 
@@ -85,19 +85,9 @@ const ComboCard: React.FC<ComboCardProps> = ({ combo }) => {
               )}
               {hasSavings && (
                 <div className="absolute bottom-3 left-3 z-10">
-                  <Tag
-                    color="var(--color-accent)"
-                    style={{
-                      color: "var(--color-accent-text)",
-                      fontWeight: 800,
-                      letterSpacing: "0.05em",
-                      textTransform: "uppercase",
-                      padding: "4px 8px",
-                      border: "none",
-                    }}
-                  >
+                  <span className="inline-flex items-center rounded-md bg-accent px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.06em] text-accent-text shadow-sm">
                     {getTypeLabel()}
-                  </Tag>
+                  </span>
                 </div>
               )}
             </div>
