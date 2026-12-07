@@ -39,18 +39,18 @@ const CampaignCarousel: React.FC<CampaignCarouselProps> = ({ promotions }) => {
         <p className="text-[11px] font-black uppercase tracking-[0.1em] text-primary m-0">
           Active Campaigns
         </p>
-        <Flex align="center" gap={8} className="hidden md:flex">
+        <Flex align="center" gap={12} className="hidden md:flex">
           <Button
             ref={prevRef}
             shape="circle"
-            icon={<LeftOutlined style={{ fontSize: 12 }} />}
-            className="w-8 h-8 flex items-center justify-center hover:border-accent! hover:text-accent!"
+            icon={<LeftOutlined style={{ fontSize: 13 }} />}
+            className="w-9 h-9 flex items-center justify-center hover:border-accent! hover:text-accent!"
           />
           <Button
             ref={nextRef}
             shape="circle"
-            icon={<RightOutlined style={{ fontSize: 12 }} />}
-            className="w-8 h-8 flex items-center justify-center hover:border-accent! hover:text-accent!"
+            icon={<RightOutlined style={{ fontSize: 13 }} />}
+            className="w-9 h-9 flex items-center justify-center hover:border-accent! hover:text-accent!"
           />
         </Flex>
       </Flex>

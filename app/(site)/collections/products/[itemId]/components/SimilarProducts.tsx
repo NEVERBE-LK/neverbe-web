@@ -20,7 +20,7 @@ const SimilarProducts = ({ items }: { items: Product[] }) => {
           You Might Also Like
         </h2>
 
-        <div className="flex gap-2">
+        <div className="flex gap-3">
           <button
             ref={prevRef}
             className="w-10 h-10 rounded-[10px] border border-glass-border bg-card flex items-center justify-center text-primary hover:border-accent hover:text-accent transition-colors cursor-pointer"

@@ -70,7 +70,7 @@ input {
 
 .sport-desktop-nav {
   display: flex;
-  gap: 26px;
+  gap: 36px;
   align-items: center;
 }
 
@@ -94,7 +94,7 @@ input {
 .sport-nav-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
 }
 
 .sport-icon {
@@ -143,7 +143,7 @@ input {
   padding: 0 14px;
   height: 40px;
   width: 210px;
-  margin-right: 8px;
+  margin-right: 12px;
 }
 
 .sport-search input {
@@ -978,7 +978,7 @@ a.sport-button-accent svg {
     display: inline-flex;
   }
   .sport-desktop-nav {
-    gap: 20px;
+    gap: 26px;
   }
   .sport-nav {
     gap: 15px;
@@ -1068,7 +1068,7 @@ a.sport-button-accent svg {
     font-size: 24px;
   }
   .sport-nav-actions {
-    gap: 0;
+    gap: 4px;
   }
   .sport-icon {
     width: 40px;
