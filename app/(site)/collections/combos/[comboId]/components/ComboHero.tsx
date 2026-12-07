@@ -450,11 +450,11 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
   }, [activeSlot, activeSelection, activeVariant, stockLoading]);
 
   return (
-    <section className="max-w-content mx-auto px-4 md:px-10 py-6 flex flex-col lg:flex-row gap-10 lg:gap-16">
+    <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
       {/* --- LEFT: VISUALS --- */}
-      <div className="flex-1 lg:w-3/5 flex flex-col gap-4">
+      <div className="lg:col-span-6 flex flex-col gap-4">
         {/* Main Image */}
-        <div className="relative aspect-square bg-card border border-glass-border rounded-2xl overflow-hidden group">
+        <div className="relative aspect-square sm:aspect-[4/3] w-full max-h-[500px] bg-card border border-glass-border rounded-2xl overflow-hidden group">
           <AnimatePresence mode="wait">
             <motion.div
               key={
@@ -505,18 +505,18 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
         </div>
 
         {/* Slot Thumbnails */}
-        <div className="grid grid-cols-4 gap-2.5">
+        <div className="flex flex-wrap items-center gap-3">
           {slots.map((slot, idx) => {
             const isActive = idx === activeSlotIndex;
             const selection = selections[slot.slotId];
             const hasSize = selection?.isValid;
 
             return (
-              <Button
-                type="text"
+              <button
+                type="button"
                 key={slot.slotId}
                 onClick={() => setActiveSlotIndex(idx)}
-                className={`relative aspect-square bg-card border-2 rounded-xl overflow-hidden transition-all p-0 h-auto ${isActive
+                className={`relative w-20 h-20 shrink-0 bg-card border-2 rounded-xl overflow-hidden transition-all p-0 cursor-pointer ${isActive
                     ? "border-accent hover:border-accent focus:border-accent"
                     : "border-glass-border hover:border-glass-border-hover"
                   } ${slot.isFreeUnit ? "ring-2 ring-accent ring-offset-2" : ""}`}
@@ -551,13 +551,13 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
                 {slot.required && !hasSize && !isActive && (
                   <div className="absolute top-1.5 right-1.5 rounded-full bg-error w-2 h-2" />
                 )}
-              </Button>
+              </button>
             );
           })}
         </div>
 
         {/* Desktop List View */}
-        <div className="hidden lg:block border-t border-glass-border pt-6">
+        <div className="hidden lg:block border-t border-glass-border pt-4">
           <h3 className="font-mono font-bold uppercase tracking-widest text-xs text-secondary mb-4">
             Configuration ({slots.length} Items)
           </h3>
@@ -611,8 +611,8 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
       </div>
 
       {/* --- RIGHT: ACTIONS --- */}
-      <div className="lg:w-2/5 relative">
-        <div className="sticky top-28 flex flex-col gap-6">
+      <div className="lg:col-span-6 relative">
+        <div className="lg:sticky lg:top-36 flex flex-col gap-5">
           {/* Header */}
           <header>
             <div className="flex items-center gap-2 mb-2">
@@ -668,8 +668,8 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
                   : "border-glass-border bg-card"
                 }`}
             >
-              <div className="flex justify-between items-start mb-4">
-                <div>
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
+                <div className="min-w-0">
                   <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-secondary block mb-1">
                     Selection {activeSlotIndex + 1} of {slots.length}
                   </span>
@@ -691,29 +691,30 @@ const ComboHero: React.FC<ComboHeroProps> = ({ combo }) => {
                   if (allowedVariants.length <= 1) return null;
 
                   return (
-                    <div className="flex gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                       {allowedVariants.map((v) => (
-                        <Button
-                          type="text"
+                        <button
+                          type="button"
                           key={v.variantId}
                           title={formatVariantName(v.variantName)}
                           aria-label={formatVariantName(v.variantName) || "Product option"}
+                          aria-pressed={activeSelection?.variantId === v.variantId}
                           onClick={() =>
                             handleVariantSelect(activeSlot.slotId, v.variantId)
                           }
-                          className={`w-10 h-10 border-2 rounded-lg overflow-hidden p-0 ${activeSelection?.variantId === v.variantId
-                              ? "border-accent hover:border-accent focus:border-accent"
-                              : "border-glass-border"
+                          className={`relative w-12 h-12 shrink-0 border-2 rounded-lg overflow-hidden p-0 bg-card transition-all cursor-pointer ${activeSelection?.variantId === v.variantId
+                              ? "border-accent ring-1 ring-accent"
+                              : "border-glass-border hover:border-glass-border-hover"
                             }`}
                         >
                           <Image
-                            src={v.images?.[0]?.url || ""}
-                            alt=""
-                            width={40}
-                            height={40}
-                            className="w-full h-full object-cover"
+                            src={v.images?.[0]?.url || activeProduct.thumbnail?.url || ""}
+                            alt={formatVariantName(v.variantName) || activeProduct.name}
+                            fill
+                            sizes="48px"
+                            className="object-cover"
                           />
-                        </Button>
+                        </button>
                       ))}
                     </div>
                   );

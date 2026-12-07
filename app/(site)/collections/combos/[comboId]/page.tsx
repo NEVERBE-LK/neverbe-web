@@ -89,10 +89,13 @@ export default function ComboDetailPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
 
-      <div className="max-w-[1400px] mx-auto pt-8 px-4 md:px-8 pb-20">
-        <div className="pb-4">
+      <div className="w-full bg-surface border-b border-glass-border py-3.5">
+        <div className="max-w-[1400px] mx-auto px-4 md:px-8">
           <Breadcrumbs items={breadcrumbItems} />
         </div>
+      </div>
+
+      <div className="max-w-[1400px] mx-auto px-4 md:px-8 pt-6 pb-16">
         <ComboHero combo={combo} />
       </div>
     </div>
