@@ -183,76 +183,7 @@ const CheckoutForm = () => {
       observer.observe(summaryRef.current);
     }
 
-    const renderCostBreakdown = (compact = false) => (
-    <div className={`${compact ? "pt-3 space-y-2" : "pt-4 space-y-2.5"} border-t border-glass-border text-xs font-medium`}>
-      <div className="flex justify-between text-secondary">
-        <span>Subtotal</span>
-        <span className="font-bold text-primary">LKR {rawSubTotal.toLocaleString()}</span>
-      </div>
-
-      {itemDiscount > 0 && (
-        <div className="flex justify-between text-error font-bold">
-          <span>Product Savings</span>
-          <span>- LKR {itemDiscount.toLocaleString()}</span>
-        </div>
-      )}
-
-      {promotionDiscount > 0 && (
-        <div className="flex justify-between text-warning font-bold">
-          <span>Promotional Discount</span>
-          <span>- LKR {promotionDiscount.toLocaleString()}</span>
-        </div>
-      )}
-
-      {couponDiscount > 0 && (
-        <div className="flex justify-between text-accent font-bold">
-          <span>Coupon Applied</span>
-          <span>- LKR {couponDiscount.toLocaleString()}</span>
-        </div>
-      )}
-
-      <div className="flex justify-between text-secondary">
-        <span>Shipping</span>
-        <span className={`font-bold text-primary ${isQuotePending ? "animate-pulse" : ""}`}>
-          {shippingLabel}
-        </span>
-      </div>
-
-      {fee > 0 && (
-        <div className="flex justify-between text-secondary">
-          <span>Payment Fee</span>
-          <span className="font-bold text-primary">+ LKR {fee.toFixed(2)}</span>
-        </div>
-      )}
-
-      <div className={`${compact ? "pt-3" : "pt-4"} border-t border-glass-border flex justify-between items-baseline`}>
-        <div>
-          <span className="text-xs font-black uppercase tracking-widest text-primary block">
-            Total Due
-          </span>
-          <span className="text-[10px] text-muted">Including taxes &amp; delivery</span>
-        </div>
-        <span
-          className={
-            effectiveShippingCost === null
-              ? `${compact ? "text-xs" : "text-sm"} font-bold text-secondary text-right ${isQuotePending ? "animate-pulse" : ""}`
-              : `${compact ? "text-xl" : "text-2xl"} font-black text-primary tracking-tight`
-          }
-        >
-          {totalLabel}
-        </span>
-      </div>
-
-      {!compact && (
-        <div className="p-3 rounded-xl bg-void border border-glass-border flex items-center justify-between gap-2 text-[11px] text-secondary mt-3">
-          <span>{effectiveShippingCost === null ? "Instalment total available after delivery quote" : <>or 3 payments of <strong>LKR {kokoInstallment.toLocaleString()}</strong> with</>}</span>
-          <Image src={KOKOLogo} alt="Koko" width={38} height={16} className="object-contain" />
-        </div>
-      )}
-    </div>
-  );
-
-  return () => {
+    return () => {
       window.removeEventListener("resize", updateSummaryPosition);
       observer?.disconnect();
     };
@@ -362,76 +293,8 @@ const CheckoutForm = () => {
       }
     };
     void fetchShipping();
-    const renderCostBreakdown = (compact = false) => (
-    <div className={`${compact ? "pt-3 space-y-2" : "pt-4 space-y-2.5"} border-t border-glass-border text-xs font-medium`}>
-      <div className="flex justify-between text-secondary">
-        <span>Subtotal</span>
-        <span className="font-bold text-primary">LKR {rawSubTotal.toLocaleString()}</span>
-      </div>
 
-      {itemDiscount > 0 && (
-        <div className="flex justify-between text-error font-bold">
-          <span>Product Savings</span>
-          <span>- LKR {itemDiscount.toLocaleString()}</span>
-        </div>
-      )}
-
-      {promotionDiscount > 0 && (
-        <div className="flex justify-between text-warning font-bold">
-          <span>Promotional Discount</span>
-          <span>- LKR {promotionDiscount.toLocaleString()}</span>
-        </div>
-      )}
-
-      {couponDiscount > 0 && (
-        <div className="flex justify-between text-accent font-bold">
-          <span>Coupon Applied</span>
-          <span>- LKR {couponDiscount.toLocaleString()}</span>
-        </div>
-      )}
-
-      <div className="flex justify-between text-secondary">
-        <span>Shipping</span>
-        <span className={`font-bold text-primary ${isQuotePending ? "animate-pulse" : ""}`}>
-          {shippingLabel}
-        </span>
-      </div>
-
-      {fee > 0 && (
-        <div className="flex justify-between text-secondary">
-          <span>Payment Fee</span>
-          <span className="font-bold text-primary">+ LKR {fee.toFixed(2)}</span>
-        </div>
-      )}
-
-      <div className={`${compact ? "pt-3" : "pt-4"} border-t border-glass-border flex justify-between items-baseline`}>
-        <div>
-          <span className="text-xs font-black uppercase tracking-widest text-primary block">
-            Total Due
-          </span>
-          <span className="text-[10px] text-muted">Including taxes &amp; delivery</span>
-        </div>
-        <span
-          className={
-            effectiveShippingCost === null
-              ? `${compact ? "text-xs" : "text-sm"} font-bold text-secondary text-right ${isQuotePending ? "animate-pulse" : ""}`
-              : `${compact ? "text-xl" : "text-2xl"} font-black text-primary tracking-tight`
-          }
-        >
-          {totalLabel}
-        </span>
-      </div>
-
-      {!compact && (
-        <div className="p-3 rounded-xl bg-void border border-glass-border flex items-center justify-between gap-2 text-[11px] text-secondary mt-3">
-          <span>{effectiveShippingCost === null ? "Instalment total available after delivery quote" : <>or 3 payments of <strong>LKR {kokoInstallment.toLocaleString()}</strong> with</>}</span>
-          <Image src={KOKOLogo} alt="Koko" width={38} height={16} className="object-contain" />
-        </div>
-      )}
-    </div>
-  );
-
-  return () => controller.abort();
+    return () => controller.abort();
   }, [shippingKey, shippingRetry]);
 
   const {
@@ -494,9 +357,15 @@ const CheckoutForm = () => {
     () => bagItems.reduce((acc, item) => acc + item.discount, 0),
     [bagItems],
   );
+  const netAfterItemDiscount = Math.max(0, rawSubTotal - itemDiscount);
+  const effectiveCouponDiscount = Math.min(couponDiscount, netAfterItemDiscount);
+  const effectivePromotionDiscount = Math.min(
+    promotionDiscount,
+    Math.max(0, netAfterItemDiscount - effectiveCouponDiscount),
+  );
   const netItemTotal = Math.max(
     0,
-    rawSubTotal - itemDiscount - couponDiscount - promotionDiscount,
+    netAfterItemDiscount - effectiveCouponDiscount - effectivePromotionDiscount,
   );
   const taxableBase = netItemTotal + (effectiveShippingCost ?? 0);
   const feePercent = paymentFee || 0;
@@ -693,17 +562,17 @@ const CheckoutForm = () => {
         </div>
       )}
 
-      {promotionDiscount > 0 && (
+      {effectivePromotionDiscount > 0 && (
         <div className="flex justify-between text-warning font-bold">
           <span>Promotional Discount</span>
-          <span>- LKR {promotionDiscount.toLocaleString()}</span>
+          <span>- LKR {effectivePromotionDiscount.toLocaleString()}</span>
         </div>
       )}
 
-      {couponDiscount > 0 && (
+      {effectiveCouponDiscount > 0 && (
         <div className="flex justify-between text-accent font-bold">
           <span>Coupon Applied</span>
-          <span>- LKR {couponDiscount.toLocaleString()}</span>
+          <span>- LKR {effectiveCouponDiscount.toLocaleString()}</span>
         </div>
       )}
 

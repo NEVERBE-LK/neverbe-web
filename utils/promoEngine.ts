@@ -142,14 +142,17 @@ export function getEligibleItemsForPromo(
     (Array.isArray(promo.applicableBrands) && promo.applicableBrands.length > 0)
   ) {
     if (promo.applicableCategories?.length) {
+      const allowedCats = promo.applicableCategories.map((c) => c.trim().toLowerCase());
       eligible = eligible.filter(
         (item) =>
-          Boolean(item.category && promo.applicableCategories!.includes(item.category)),
+          Boolean(item.category && allowedCats.includes(item.category.trim().toLowerCase())),
       );
     }
     if (promo.applicableBrands?.length) {
+      const allowedBrands = promo.applicableBrands.map((b) => b.trim().toLowerCase());
       eligible = eligible.filter(
-        (item) => Boolean(item.brand && promo.applicableBrands!.includes(item.brand)),
+        (item) =>
+          Boolean(item.brand && allowedBrands.includes(item.brand.trim().toLowerCase())),
       );
     }
     if (eligible.length === 0) return [];
@@ -296,12 +299,16 @@ export function checkPromoEligibility(
     switch (condType) {
       case "MIN_QUANTITY":
         return eligibleQty >= Number(condition.value);
-      case "CATEGORY":
+      case "CATEGORY": {
+        const targetCat = String(condition.value || "").trim().toLowerCase();
+        const allowedCats = promo.applicableCategories?.map((c) => c.trim().toLowerCase()) || [];
         return items.some(
-          (item) =>
-            item.category === condition.value ||
-            promo.applicableCategories?.includes(item.category || ""),
+          (item) => {
+            const cat = (item.category || "").trim().toLowerCase();
+            return Boolean(cat) && (cat === targetCat || allowedCats.includes(cat));
+          },
         );
+      }
       case "CUSTOMER_TAG":
       case "SPECIFIC_PRODUCT":
       default:
@@ -434,28 +441,35 @@ export function evaluateCartPromotions(
 
   const winners: CartPromoWinner[] = [];
   let runningDiscount = 0;
+  let hasMonetaryPromo = false;
+  let monetaryLocked = false;
+  let hasFreeShipping = false;
 
   for (const p of processed) {
     if (!p.isEligible) continue;
-    if (!p.stackable && winners.length > 0) continue;
 
     if (p.isFreeShipping) {
+      if (!p.stackable && (hasMonetaryPromo || hasFreeShipping)) continue;
+      hasFreeShipping = true;
       winners.push({
         id: p.id,
         name: p.name,
         discount: 0,
         isFreeShipping: true,
       });
-      if (!p.stackable) break;
+      if (!p.stackable) monetaryLocked = true;
       continue;
     }
+
+    if (monetaryLocked || (!p.stackable && hasMonetaryPromo)) continue;
 
     const remainingNet = round2(Math.max(0, cartNetTotal - runningDiscount));
     const capped = round2(Math.min(p.savings || 0, remainingNet));
     if (capped > 0) {
       runningDiscount = round2(runningDiscount + capped);
       winners.push({ id: p.id, name: p.name, discount: capped });
-      if (!p.stackable) break;
+      hasMonetaryPromo = true;
+      if (!p.stackable) monetaryLocked = true;
     }
   }
 
