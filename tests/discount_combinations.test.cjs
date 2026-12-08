@@ -460,3 +460,60 @@ test("server-parity: all 3 discounts + clamping + mixed combo suppression", () =
   assert.equal(mixedPromo.freeShipping, false);
   assert.deepEqual(mixedPromo.appliedPromoIds, []);
 });
+
+test("bagSlice: adding or hydrating a combo item clears persisted coupon state", () => {
+  const store = setupLocalStorageMock();
+  const mod = loadTs("redux/bagSlice/bagSlice.ts");
+  const reducer = mod.default;
+  const { applyCoupon, addMultipleToBag, addToBag, initializeBag } = mod;
+
+  let state = reducer(undefined, { type: "@@INIT" });
+  state = reducer(
+    state,
+    addToBag({
+      itemId: "p-1",
+      variantId: "v-1",
+      size: "42",
+      quantity: 1,
+      price: 8000,
+      discount: 0,
+      name: "Dunk",
+    }),
+  );
+  state = reducer(
+    state,
+    applyCoupon({ code: "XMAS10", discount: 800, freeShipping: true }),
+  );
+  assert.equal(state.couponCode, "XMAS10");
+  assert.equal(store.get("NEVERBECouponCode"), "XMAS10");
+
+  // Adding a bundle item clears persisted coupon state so checkout never submits a blocked coupon
+  state = reducer(
+    state,
+    addMultipleToBag([
+      {
+        itemId: "p-2",
+        variantId: "v-1",
+        size: "42",
+        quantity: 1,
+        price: 6000,
+        discount: 1000,
+        name: "Bundle Shoe",
+        isComboItem: true,
+        comboId: "CMB-1",
+      },
+    ]),
+  );
+  assert.equal(state.couponCode, null);
+  assert.equal(state.couponDiscount, 0);
+  assert.equal(state.couponFreeShipping, false);
+  assert.equal(store.has("NEVERBECouponCode"), false);
+
+  // Initializing bag from localStorage when combo items + stale coupon exist also clears coupon
+  store.set("NEVERBECouponCode", "STALE10");
+  store.set("NEVERBEDiscount", "500");
+  const rehydrated = reducer(undefined, initializeBag());
+  assert.equal(rehydrated.couponCode, null);
+  assert.equal(rehydrated.couponDiscount, 0);
+  assert.equal(store.has("NEVERBECouponCode"), false);
+});

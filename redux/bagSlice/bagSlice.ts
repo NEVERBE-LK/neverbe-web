@@ -30,6 +30,18 @@ const isSameBagLine = (
   Boolean(a.isComboItem) === Boolean(b.isComboItem) &&
   (a.comboId || "") === (b.comboId || "");
 
+const clearPersistedCouponState = (state: BagSlice) => {
+  state.couponCode = null;
+  state.couponDiscount = 0;
+  state.couponFreeShipping = false;
+  window.localStorage.removeItem("NEVERBECouponCode");
+  window.localStorage.removeItem("NEVERBEDiscount");
+  window.localStorage.removeItem("NEVERBECouponFreeShipping");
+};
+
+const bagContainsComboItem = (items: BagItem[]) =>
+  items.some((item) => Boolean(item.isComboItem) || Boolean(item.comboId));
+
 const initialState: BagSlice = {
   bag: [],
   showBag: false,
@@ -61,9 +73,13 @@ const bagSlice = createSlice({
         window.localStorage.setItem("NEVERBEBag", JSON.stringify([]));
       }
 
-      if (couponCode) state.couponCode = couponCode;
-      if (couponDiscount) state.couponDiscount = Number(couponDiscount);
-      state.couponFreeShipping = couponCode ? couponFreeShipping : false;
+      if (bagContainsComboItem(state.bag)) {
+        clearPersistedCouponState(state);
+      } else {
+        if (couponCode) state.couponCode = couponCode;
+        if (couponDiscount) state.couponDiscount = Number(couponDiscount);
+        state.couponFreeShipping = couponCode ? couponFreeShipping : false;
+      }
       // Note: promotions are session-only, not persisted
     },
     applyCoupon(
@@ -84,12 +100,7 @@ const bagSlice = createSlice({
       );
     },
     removeCoupon(state) {
-      state.couponCode = null;
-      state.couponDiscount = 0;
-      state.couponFreeShipping = false;
-      window.localStorage.removeItem("NEVERBECouponCode");
-      window.localStorage.removeItem("NEVERBEDiscount");
-      window.localStorage.removeItem("NEVERBECouponFreeShipping");
+      clearPersistedCouponState(state);
     },
     applyPromotion(
       state,
@@ -160,6 +171,9 @@ const bagSlice = createSlice({
       if (!doesExist) {
         state.bag.push(action.payload);
       }
+      if (bagContainsComboItem(state.bag)) {
+        clearPersistedCouponState(state);
+      }
       window.localStorage.setItem("NEVERBEBag", JSON.stringify(state.bag));
     },
     addMultipleToBag(state, action: PayloadAction<BagItem[]>) {
@@ -180,6 +194,9 @@ const bagSlice = createSlice({
       });
 
       state.bag = currentBag;
+      if (bagContainsComboItem(state.bag)) {
+        clearPersistedCouponState(state);
+      }
       window.localStorage.setItem("NEVERBEBag", JSON.stringify(state.bag));
     },
     removeFromBag(state, action) {

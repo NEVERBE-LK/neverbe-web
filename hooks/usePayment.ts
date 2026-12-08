@@ -190,6 +190,9 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
       deliveryInstructions?: string,
     ): WebCheckoutOrderPayload => {
       const finalOrderId = customOrderId || activeOrderId || "PENDING";
+      const hasComboItems = bagItems.some(
+        (item) => Boolean(item.isComboItem) || Boolean(item.comboId),
+      );
       return {
         orderId: finalOrderId,
         userId: userId || getGuestId() || "guest",
@@ -206,7 +209,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
         })),
         paymentMethod: options.paymentMethodName,
         paymentMethodId: options.paymentMethodId,
-        couponCode: couponCode || undefined,
+        couponCode: !hasComboItems && couponCode ? couponCode : undefined,
         from: "Website",
         sourceName: getDeviceSystem(),
       };
