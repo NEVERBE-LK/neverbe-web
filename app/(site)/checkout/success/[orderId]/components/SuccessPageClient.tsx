@@ -17,7 +17,11 @@ export default function SuccessPageClient({ order }: { order: Order }) {
     (order?.paymentMethod || "").toLowerCase().includes("cod") ||
     (order?.paymentMethod || "").toLowerCase().includes("cash on delivery");
   const [feePaid, setFeePaid] = useState(order?.deliveryFeePrepaid || false);
-  const isHighRiskPending = isCOD && order?.riskStatus === "HIGH_RISK" && !feePaid;
+  const isHighRiskPending =
+    isCOD &&
+    order?.riskStatus === "HIGH_RISK" &&
+    !feePaid &&
+    Number(order?.shippingFee || 0) > 0;
   const [showModal, setShowModal] = useState<boolean>(isHighRiskPending);
   const [isDismissed, setIsDismissed] = useState<boolean>(false);
   const pollCountRef = useRef(0);

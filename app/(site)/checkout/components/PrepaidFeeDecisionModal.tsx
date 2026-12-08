@@ -16,7 +16,7 @@ export default function PrepaidFeeDecisionModal({
   onPayNow,
   onDismiss,
 }: PrepaidFeeDecisionModalProps) {
-  if (!order) return null;
+  if (!order || Number(order.shippingFee || 0) <= 0) return null;
 
   return (
     <Modal

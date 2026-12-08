@@ -21,7 +21,7 @@ import {
   calculateTotal,
   calculateTotalDiscount,
 } from "@/utils/bagCalculations";
-import { getGuestId } from "@/utils/guestSession";
+import { getGuestId, addRecentOrderId } from "@/utils/guestSession";
 
 // Payment method IDs
 const PAYMENT_METHOD_IDS = {
@@ -407,11 +407,15 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
 
         const createRes = await addNewOrder(otpState.pendingOrder);
         const serverOrder: Order = createRes?.data || (otpState.pendingOrder as any);
-        const isHighRisk = serverOrder.riskStatus === "HIGH_RISK";
+        const isHighRisk =
+          serverOrder.riskStatus === "HIGH_RISK" &&
+          Number(serverOrder.shippingFee || 0) > 0;
 
+        addRecentOrderId(serverOrder.orderId);
         dispatch(clearBag());
 
         if (isHighRisk) {
+          const feeCustomer = serverOrder.customer || otpState.pendingOrder.customer;
           toast(`Order registered! Rs. ${serverOrder.shippingFee} Delivery Fee Prepayment is required for dispatch.`, {
             duration: 6000,
             icon: 'ℹ️',
@@ -419,7 +423,7 @@ export const usePayment = (options: UsePaymentOptions): UsePaymentReturn => {
           setOtpState((prev) => ({ ...prev, showModal: false }));
           setPrepaidFeeState({
             showModal: true,
-            order: serverOrder,
+            order: { ...serverOrder, customer: feeCustomer },
             isDismissed: false,
           });
         } else {

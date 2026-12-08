@@ -463,6 +463,56 @@ const CheckoutForm = () => {
   };
 
   if (bagItems.length === 0) {
+    if (prepaidFeeState.order) {
+      return (
+        <div className="w-full max-w-2xl mx-auto py-8 sm:py-12 space-y-6">
+          {prepaidFeeState.isDismissed && (
+            <PrepaidFeeBanner
+              order={prepaidFeeState.order}
+              onPayNow={() => payPrepaidFeeNow(prepaidFeeState.order!)}
+            />
+          )}
+
+          <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-glass-border text-center space-y-4">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-warning/10 border border-warning/30 flex items-center justify-center text-warning">
+              <FiAlertTriangle size={26} />
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-primary m-0">
+              Delivery Prepayment Required
+            </h2>
+            <p className="text-xs sm:text-sm text-secondary max-w-md mx-auto leading-relaxed m-0">
+              Order <strong className="text-primary">#{prepaidFeeState.order.orderId}</strong> is registered. Please prepay the delivery fee of{" "}
+              <strong className="text-warning">LKR {(prepaidFeeState.order.shippingFee || 0).toLocaleString()}</strong>{" "}
+              online so our team can dispatch your Cash on Delivery parcel.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => payPrepaidFeeNow(prepaidFeeState.order!)}
+                className="commerce-primary h-12 px-6 text-xs uppercase tracking-wider"
+              >
+                Pay LKR {(prepaidFeeState.order.shippingFee || 0).toLocaleString()} Now
+              </button>
+              <button
+                type="button"
+                onClick={dismissPrepaidFeeModal}
+                className="commerce-secondary h-12 px-6 text-xs uppercase tracking-wider"
+              >
+                View Order &amp; Pay Later
+              </button>
+            </div>
+          </div>
+
+          <PrepaidFeeDecisionModal
+            isOpen={prepaidFeeState.showModal}
+            order={prepaidFeeState.order}
+            onPayNow={() => payPrepaidFeeNow(prepaidFeeState.order!)}
+            onDismiss={dismissPrepaidFeeModal}
+          />
+        </div>
+      );
+    }
+
     return (
       <div className="w-full max-w-xl mx-auto py-16 text-center">
         <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-surface flex items-center justify-center border border-glass-border">

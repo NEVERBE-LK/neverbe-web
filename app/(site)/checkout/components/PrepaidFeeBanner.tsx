@@ -12,7 +12,7 @@ export default function PrepaidFeeBanner({ order, onPayNow }: PrepaidFeeBannerPr
     (order?.paymentMethod || "").toLowerCase().includes("cod") ||
     (order?.paymentMethod || "").toLowerCase().includes("cash on delivery");
 
-  if (!order || !isCOD || order.riskStatus !== "HIGH_RISK" || order.deliveryFeePrepaid) {
+  if (!order || !isCOD || order.riskStatus !== "HIGH_RISK" || order.deliveryFeePrepaid || Number(order.shippingFee || 0) <= 0) {
     return null;
   }
 
