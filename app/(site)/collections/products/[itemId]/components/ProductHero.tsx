@@ -70,6 +70,7 @@ const ProductHero = ({
   } | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
   const [sizeStock, setSizeStock] = useState<Record<string, number>>({});
+  const [variantStockMap, setVariantStockMap] = useState<Record<string, Record<string, number>>>({});
 
   useEffect(() => {
     return () => {
@@ -106,7 +107,47 @@ const ProductHero = ({
   const discountColorClass = getDiscountColorClass(discountType);
 
   useEffect(() => {
+    const variants = item.variants || [];
+    if (!variants.length) return;
+    const controller = new AbortController();
+    Promise.allSettled(
+      variants
+        .filter((v) => v.variantId && v.sizes?.length)
+        .map(async (v) => {
+          const params = new URLSearchParams({
+            productId: item.id,
+            variantId: v.variantId,
+            sizes: v.sizes.join(","),
+          });
+          const res = await axiosInstance.get(`/web/inventory/batch?${params}`, {
+            signal: controller.signal,
+          });
+          return { variantId: v.variantId, stock: (res.data?.stock || {}) as Record<string, number> };
+        }),
+    ).then((results) => {
+      if (controller.signal.aborted) return;
+      const next: Record<string, Record<string, number>> = {};
+      for (const r of results) {
+        if (r.status === "fulfilled") {
+          next[r.value.variantId] = r.value.stock;
+        }
+      }
+      if (Object.keys(next).length > 0) {
+        setVariantStockMap((prev) => ({ ...prev, ...next }));
+      }
+    });
+    return () => controller.abort();
+  }, [item.id, item.variants]);
+
+  useEffect(() => {
     if (!selectedVariant.variantId || !selectedVariant.sizes?.length) {
+      return;
+    }
+    const cached = variantStockMap[selectedVariant.variantId];
+    if (cached) {
+      setSizeStock(cached);
+      setStockLoading(false);
+      setStockError(false);
       return;
     }
     const controller = new AbortController();
@@ -118,7 +159,11 @@ const ProductHero = ({
     axiosInstance
       .get(`/web/inventory/batch?${params}`, { signal: controller.signal })
       .then((res) => {
-        if (!controller.signal.aborted) setSizeStock(res.data.stock || {});
+        if (!controller.signal.aborted) {
+          const stock = res.data.stock || {};
+          setSizeStock(stock);
+          setVariantStockMap((prev) => ({ ...prev, [selectedVariant.variantId]: stock }));
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setStockError(true);
@@ -127,7 +172,7 @@ const ProductHero = ({
         if (!controller.signal.aborted) setStockLoading(false);
       });
     return () => controller.abort();
-  }, [selectedVariant.variantId, selectedVariant.sizes, item.id]);
+  }, [selectedVariant.variantId, selectedVariant.sizes, item.id, variantStockMap]);
 
   const availableStock = selectedSize ? sizeStock[selectedSize] ?? 0 : 0;
   const bagQty =
@@ -159,14 +204,15 @@ const ProductHero = ({
   const handleVariantChange = (variant: ProductVariant) => {
     // A repeated tap must preserve the loaded stock, selected size and quantity.
     if (variant.variantId === selectedVariant.variantId) return;
+    const cached = variantStockMap[variant.variantId];
     setSelectedVariant(variant);
     setSelectedImage(variant.images?.[0] || item.thumbnail);
     setSelectedSize("");
     setQty(1);
     setAddedToBagFeedback(false);
     setButtonFeedback(null);
-    setSizeStock({});
-    setStockLoading(Boolean(variant.variantId && variant.sizes?.length));
+    setSizeStock(cached || {});
+    setStockLoading(!cached && Boolean(variant.variantId && variant.sizes?.length));
     setStockError(false);
   };
 
@@ -239,7 +285,7 @@ const ProductHero = ({
   return <section className="commerce-product-detail">
     <div className="commerce-product-gallery"><div className={`commerce-product-main-image ${isProductSoldOut?"is-sold-out":""}`}><Image src={selectedImage?.url || item.thumbnail?.url || "/collection-placeholder.png"} alt={item.name} fill preload sizes="(max-width:900px) 100vw, 58vw"/>{isProductSoldOut ? <div className="commerce-sold-out-bar">Sold out</div> : item.isNewArrival && <span className="commerce-product-badge">Just landed</span>}</div>{galleryImages.length > 1 && <div className="commerce-product-thumbnails" role="group" aria-label="Product images">{galleryImages.map((image,index)=><button type="button" key={`${image.url}-${index}`} onClick={()=>setSelectedImage(image)} aria-label={`View image ${index+1} of ${item.name}`} aria-pressed={selectedImage?.url===image.url}><Image src={image.url||"/collection-placeholder.png"} alt={`${item.name}, view ${index+1}`} fill sizes="90px"/></button>)}</div>}</div>
     <div className="commerce-product-info"><p className="sport-eyebrow">{item.brand?.replaceAll("-"," ")||"THE neverbe. COLLECTION"}</p><h1>{item.name}</h1><p className="commerce-product-category">{item.category?.replaceAll("-"," ")}</p><div className={`commerce-product-price ${isProductSoldOut ? "is-sold-out" : discountType === "item" ? "has-item-discount has-discount" : discountType === "promotion" ? "has-promo-discount" : ""}`}><strong className={isProductSoldOut ? "text-muted" : discountColorClass}>LKR {discountedPrice.toLocaleString("en-LK")}</strong>{!isProductSoldOut && originalPrice>discountedPrice&&<del>LKR {originalPrice.toLocaleString("en-LK")}</del>}</div>{!isProductSoldOut && discountedPrice>0&&<div className="commerce-product-koko" aria-label={`or 3 installments of LKR ${Math.round(discountedPrice/3).toLocaleString("en-LK")} with Koko`}><span>or 3 interest-free payments of <strong>LKR {Math.round(discountedPrice/3).toLocaleString("en-LK")}</strong> with</span><Image src={KOKOLogo} alt="Koko" width={38} height={17} className="commerce-koko-logo"/></div>}{!isProductSoldOut && activePromo&&<div className="commerce-product-promo">{activePromo.name}</div>}
-    <div className="commerce-product-selection"><div className="commerce-label-row"><h2>Choose your colour</h2><span>{formatVariantName(selectedVariant.variantName)}</span></div><div className="commerce-product-variants">{item.variants?.map(variant=><button key={variant.variantId} type="button" title={formatVariantName(variant.variantName)} aria-label={formatVariantName(variant.variantName)||"Product option"} aria-pressed={selectedVariant.variantId===variant.variantId} onClick={()=>handleVariantChange(variant)}><Image src={variant.images?.[0]?.url||item.thumbnail?.url||"/collection-placeholder.png"} alt={formatVariantName(variant.variantName)||item.name} fill sizes="64px"/></button>)}</div></div>
+    <div className="commerce-product-selection"><div className="commerce-label-row"><h2>Choose your colour</h2><span>{formatVariantName(selectedVariant.variantName)}</span></div><div className="commerce-product-variants">{item.variants?.map(variant=>{const vSizes=variant.sizes||[];const cached=variantStockMap[variant.variantId];const isVariantSoldOut=vSizes.length===0||(cached?resolveVariantSoldOutState({inStock:item.inStock,sizes:vSizes,sizeStock:cached,stockLoading:false,stockError:false}):variant.variantId===selectedVariant.variantId&&isProductSoldOut);const vName=formatVariantName(variant.variantName);return <button key={variant.variantId} type="button" className={isVariantSoldOut?"is-sold-out":undefined} title={isVariantSoldOut?`${vName} (Sold out)`:vName} aria-label={`${vName||"Product option"}${isVariantSoldOut?", sold out":""}`} aria-pressed={selectedVariant.variantId===variant.variantId} onClick={()=>handleVariantChange(variant)}><Image src={variant.images?.[0]?.url||item.thumbnail?.url||"/collection-placeholder.png"} alt={vName||item.name} fill sizes="64px"/></button>;})}</div></div>
     <div className="commerce-product-selection"><div className="commerce-label-row"><h2>Select size</h2><button type="button" onClick={()=>setShowSizeGuide(true)}>Size guide</button></div><SizeGrid sizes={sizes} selectedSize={selectedSize} onSelectSize={size=>{setSelectedSize(size);setQty(1);setAddedToBagFeedback(false);setButtonFeedback(null);}} stockMap={sizeStock} stockLoading={stockLoading} disabled={stockError}/>{stockLoading&&<div className="commerce-stock-loading"><Spinner/></div>}{stockError&&<p className="commerce-error" role="alert">Availability couldn’t be checked. Please refresh or contact us before ordering.</p>}{!sizes.length&&<p className="commerce-muted">This option is currently unavailable.</p>}</div>
     <div className="commerce-label-row"><h2>Quantity</h2><div className="commerce-quantity"><button type="button" aria-label="Decrease quantity" disabled={qty<=1} onClick={()=>setQty(n=>Math.max(1,n-1))}><Minus size={15}/></button><span>{qty}</span><button type="button" aria-label="Increase quantity" disabled={!selectedSize||qty>=Math.min(10,availableStock-bagQty)} onClick={()=>setQty(n=>Math.min(10,availableStock-bagQty,n+1))}><Plus size={15}/></button></div></div>
     <div className="commerce-product-buy"><button type="button" className={`commerce-primary ${buttonFeedback?.kind==="success"?"is-added":""}`} disabled={!canAdd} onClick={handleAddToBag}>{buttonFeedback?.kind==="success"?<><Check size={18}/> {buttonFeedback.text}</>:isProductSoldOut?<>Sold out</>:<>Add to bag <ArrowRight size={18}/></>}</button><button type="button" className="commerce-save" aria-label={isInWishlist?"Remove from favourites":"Save to favourites"} aria-pressed={isInWishlist} onClick={handleToggleWishlist}><Heart size={21} fill={isInWishlist?"currentColor":"none"}/></button></div>

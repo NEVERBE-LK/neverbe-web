@@ -1321,6 +1321,30 @@ button.commerce-primary.is-added:disabled {
   border-color: var(--v2-accent);
 }
 
+.commerce-product-variants button.is-sold-out {
+  background: var(--v2-bg-surface);
+}
+
+.commerce-product-variants button.is-sold-out img {
+  filter: grayscale(100%) contrast(0.92);
+  opacity: 0.42;
+}
+
+.commerce-product-variants button.is-sold-out::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    var(--v2-text-muted) 50%,
+    transparent calc(50% + 1px)
+  );
+  opacity: 0.85;
+}
+
 .commerce-size-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
