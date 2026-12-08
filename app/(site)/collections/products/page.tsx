@@ -120,6 +120,7 @@ export default function ProductsPage() {
               items={productList}
               initialData={initialData}
               initialKey={query.key}
+              embedded
             />
           </Suspense>
         )}

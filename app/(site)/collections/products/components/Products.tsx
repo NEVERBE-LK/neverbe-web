@@ -17,12 +17,14 @@ export default function Products({
   defaultCategory,
   initialData,
   initialKey,
+  embedded = false,
 }: {
   items: Product[];
   apiEndpoint?: string;
   defaultCategory?: string;
   initialData?: CatalogPageData;
   initialKey?: string;
+  embedded?: boolean;
 }) {
   const listing = useProductListing({
     apiEndpoint,
@@ -85,7 +87,12 @@ export default function Products({
   const display =
     loading && !hasQueryFilters && products.length === 0 ? items : products;
   return (
-    <section className="commerce-catalog" aria-label="Shop products">
+    <section
+      className={
+        embedded ? "commerce-catalog commerce-catalog--embedded" : "commerce-catalog"
+      }
+      aria-label="Shop products"
+    >
       <div className="commerce-catalog-toolbar">
         <p role="status" aria-live="polite">
           {loading ? <Spinner /> : `${total} products`}

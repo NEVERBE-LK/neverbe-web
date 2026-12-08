@@ -160,7 +160,7 @@ export default function OffersPage() {
         )}
 
         <section>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 md:gap-4 mb-4 md:mb-6">
             <div>
               <h2 className="font-display font-black text-2xl uppercase tracking-tight text-primary mb-1">
                 Markdown Deals
@@ -186,6 +186,7 @@ export default function OffersPage() {
                 apiEndpoint="/web/products/deals"
                 initialData={initialData}
                 initialKey={query.key}
+                embedded
               />
             </Suspense>
           )}
