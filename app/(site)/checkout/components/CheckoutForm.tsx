@@ -15,7 +15,6 @@ import {
   FiCheckCircle,
   FiLock,
   FiShoppingBag,
-  FiChevronDown,
   FiTruck,
   FiShield,
   FiRefreshCw,
@@ -150,7 +149,6 @@ const CheckoutForm = () => {
 
   const [shippingSameAsBilling, setShippingSameAsBilling] = useState(true);
   const [saveAddress, setSaveAddress] = useState(true);
-  const [showMobileSummary, setShowMobileSummary] = useState(false);
 
   // Fraud Risk Check State
   const [riskResult, setRiskResult] = useState<CompositeRiskResult | null>(null);
@@ -596,76 +594,7 @@ const CheckoutForm = () => {
   };
 
   if (bagItems.length === 0) {
-    const renderCostBreakdown = (compact = false) => (
-    <div className={`${compact ? "pt-3 space-y-2" : "pt-4 space-y-2.5"} border-t border-glass-border text-xs font-medium`}>
-      <div className="flex justify-between text-secondary">
-        <span>Subtotal</span>
-        <span className="font-bold text-primary">LKR {rawSubTotal.toLocaleString()}</span>
-      </div>
-
-      {itemDiscount > 0 && (
-        <div className="flex justify-between text-error font-bold">
-          <span>Product Savings</span>
-          <span>- LKR {itemDiscount.toLocaleString()}</span>
-        </div>
-      )}
-
-      {promotionDiscount > 0 && (
-        <div className="flex justify-between text-warning font-bold">
-          <span>Promotional Discount</span>
-          <span>- LKR {promotionDiscount.toLocaleString()}</span>
-        </div>
-      )}
-
-      {couponDiscount > 0 && (
-        <div className="flex justify-between text-accent font-bold">
-          <span>Coupon Applied</span>
-          <span>- LKR {couponDiscount.toLocaleString()}</span>
-        </div>
-      )}
-
-      <div className="flex justify-between text-secondary">
-        <span>Shipping</span>
-        <span className={`font-bold text-primary ${isQuotePending ? "animate-pulse" : ""}`}>
-          {shippingLabel}
-        </span>
-      </div>
-
-      {fee > 0 && (
-        <div className="flex justify-between text-secondary">
-          <span>Payment Fee</span>
-          <span className="font-bold text-primary">+ LKR {fee.toFixed(2)}</span>
-        </div>
-      )}
-
-      <div className={`${compact ? "pt-3" : "pt-4"} border-t border-glass-border flex justify-between items-baseline`}>
-        <div>
-          <span className="text-xs font-black uppercase tracking-widest text-primary block">
-            Total Due
-          </span>
-          <span className="text-[10px] text-muted">Including taxes &amp; delivery</span>
-        </div>
-        <span
-          className={
-            effectiveShippingCost === null
-              ? `${compact ? "text-xs" : "text-sm"} font-bold text-secondary text-right ${isQuotePending ? "animate-pulse" : ""}`
-              : `${compact ? "text-xl" : "text-2xl"} font-black text-primary tracking-tight`
-          }
-        >
-          {totalLabel}
-        </span>
-      </div>
-
-      {!compact && (
-        <div className="p-3 rounded-xl bg-void border border-glass-border flex items-center justify-between gap-2 text-[11px] text-secondary mt-3">
-          <span>{effectiveShippingCost === null ? "Instalment total available after delivery quote" : <>or 3 payments of <strong>LKR {kokoInstallment.toLocaleString()}</strong> with</>}</span>
-          <Image src={KOKOLogo} alt="Koko" width={38} height={16} className="object-contain" />
-        </div>
-      )}
-    </div>
-  );
-
-  return (
+    return (
       <div className="w-full max-w-xl mx-auto py-16 text-center">
         <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-surface flex items-center justify-center border border-glass-border">
           <FiShoppingBag size={32} className="text-secondary" />
@@ -685,6 +614,70 @@ const CheckoutForm = () => {
       </div>
     );
   }
+
+  const renderOrderItemsList = () => (
+    <div className="space-y-3.5 max-h-[260px] xl:max-h-[320px] overflow-y-auto pr-1">
+      {bundles.map((bundle) => (
+        <div
+          key={bundle.comboId}
+          className="p-3.5 rounded-xl border border-glass-border bg-void space-y-2.5"
+        >
+          <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-accent">
+            <span>Bundle Deal</span>
+            <span className="text-primary font-bold">{bundle.comboName}</span>
+          </div>
+          {bundle.items.map((item, idx) => (
+            <div key={idx} className="flex items-center gap-3">
+              <div className="relative w-12 h-14 rounded-lg bg-surface border border-glass-border overflow-hidden shrink-0">
+                <Image src={item.thumbnail || "/collection-placeholder.png"} alt={item.name} fill className="object-cover" />
+                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] rounded-full bg-accent text-accent-text text-[9px] font-black flex items-center justify-center px-1">
+                  {item.quantity}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-bold text-primary truncate m-0">{item.name}</p>
+                <p className="text-[10px] text-secondary m-0">Size: {item.size}</p>
+              </div>
+            </div>
+          ))}
+          <div className="pt-2 border-t border-glass-border flex justify-between text-xs font-bold">
+            <span className="text-secondary text-[11px]">Bundle Price</span>
+            <span className="text-accent font-black">
+              LKR {(bundle.totalPrice - bundle.totalDiscount).toLocaleString()}
+            </span>
+          </div>
+        </div>
+      ))}
+
+      {regularItems.map((item, idx) => (
+        <div key={idx} className="flex items-center gap-3.5">
+          <div className="relative w-16 h-18 rounded-xl bg-void border border-glass-border overflow-hidden shrink-0">
+            <Image src={item.thumbnail || "/collection-placeholder.png"} alt={item.name} fill className="object-cover" />
+            <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] rounded-full bg-accent text-accent-text text-[10px] font-black flex items-center justify-center px-1 shadow-sm">
+              {item.quantity}
+            </span>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-black text-primary truncate m-0 leading-snug">{item.name}</p>
+            <p className="text-[11px] text-secondary font-medium m-0 mt-0.5">Size: {item.size}</p>
+            {item.variantName && item.variantName !== item.size && (
+              <p className="text-[10px] text-muted m-0">{formatVariantName(item.variantName)}</p>
+            )}
+          </div>
+          <div className="text-right shrink-0">
+            <p className={`text-xs font-black m-0 ${item.discount > 0 ? "text-error" : "text-primary"}`}>
+              LKR {Math.max(0, item.price * item.quantity - item.discount).toLocaleString()}
+            </p>
+            {item.discount > 0 && (
+              <p className="text-[10px] text-muted line-through m-0">
+                LKR {(item.price * item.quantity).toLocaleString()}
+              </p>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 
   const renderCostBreakdown = (compact = false) => (
     <div className={`${compact ? "pt-3 space-y-2" : "pt-4 space-y-2.5"} border-t border-glass-border text-xs font-medium`}>
@@ -790,104 +783,6 @@ const CheckoutForm = () => {
           </Link>
         </div>
       </header>
-
-      {/* Mobile Collapsible Order Summary Bar */}
-      <div className="lg:hidden mb-6 rounded-2xl border border-glass-border overflow-hidden bg-surface transition-all">
-        <button
-          type="button"
-          onClick={() => setShowMobileSummary(!showMobileSummary)}
-          className="w-full py-3.5 px-4 sm:py-4 sm:px-5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-primary cursor-pointer hover:bg-surface-2 transition-colors"
-        >
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <FiShoppingBag size={17} className="text-secondary shrink-0" />
-            <span className="text-primary font-black truncate">
-              {showMobileSummary ? "Hide order summary" : `Order summary (${totalQuantity})`}
-            </span>
-            <FiChevronDown
-              size={15}
-              className={`text-secondary shrink-0 transition-transform duration-300 ${
-                showMobileSummary ? "rotate-180" : ""
-              }`}
-            />
-          </div>
-          <span
-            className={
-              effectiveShippingCost === null
-                ? `text-[11px] font-bold normal-case tracking-normal text-secondary shrink-0 pl-2 ${isQuotePending ? "animate-pulse" : ""}`
-                : "font-black text-sm text-primary shrink-0 pl-2"
-            }
-          >
-            {totalLabel}
-          </span>
-        </button>
-
-        {showMobileSummary && (
-          <div className="p-5 border-t border-glass-border space-y-5 bg-void/50">
-            {/* Items */}
-            <div className="space-y-3.5 max-h-[320px] overflow-y-auto pr-1">
-              {bundles.map((bundle) => (
-                <div
-                  key={bundle.comboId}
-                  className="p-3 rounded-xl border border-glass-border bg-surface space-y-2"
-                >
-                  <div className="flex justify-between items-center text-[10px] font-black uppercase text-accent">
-                    <span>Bundle Deal</span>
-                    <span className="text-primary">{bundle.comboName}</span>
-                  </div>
-                  {bundle.items.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-3">
-                      <div className="relative w-12 h-12 rounded-lg bg-surface border border-glass-border overflow-hidden shrink-0">
-                        <Image src={item.thumbnail || "/collection-placeholder.png"} alt={item.name} fill className="object-cover" />
-                        <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] rounded-full bg-accent text-accent-text text-[9px] font-black flex items-center justify-center px-1">
-                          {item.quantity}
-                        </span>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold text-primary truncate m-0">{item.name}</p>
-                        <p className="text-[11px] text-secondary m-0">Size: {item.size}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ))}
-
-              {regularItems.map((item, idx) => (
-                <div key={idx} className="flex items-center gap-3.5">
-                  <div className="relative w-14 h-16 rounded-xl bg-surface border border-glass-border overflow-hidden shrink-0">
-                    <Image src={item.thumbnail || "/collection-placeholder.png"} alt={item.name} fill className="object-cover" />
-                    <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] rounded-full bg-accent text-accent-text text-[10px] font-black flex items-center justify-center px-1 shadow-sm">
-                      {item.quantity}
-                    </span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-black text-primary truncate m-0">{item.name}</p>
-                    <p className="text-[11px] text-secondary font-medium m-0">Size: {item.size}</p>
-                    {item.variantName && item.variantName !== item.size && (
-                      <p className="text-[10px] text-muted m-0">{formatVariantName(item.variantName)}</p>
-                    )}
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p className={`text-xs font-black m-0 ${item.discount > 0 ? "text-error" : "text-primary"}`}>
-                      LKR {Math.max(0, item.price * item.quantity - item.discount).toLocaleString()}
-                    </p>
-                    {item.discount > 0 && (
-                      <p className="text-[10px] text-muted line-through m-0">
-                        LKR {(item.price * item.quantity).toLocaleString()}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Promo Code */}
-            <CouponInput />
-
-            {/* Cost Breakdown */}
-            {renderCostBreakdown(true)}
-          </div>
-        )}
-      </div>
 
       {/* Main Two-Column Layout */}
       <Form
@@ -1296,19 +1191,23 @@ const CheckoutForm = () => {
               </div>
             </div>
 
-            {/* Mobile Coupon & Payment Summary Above Complete Order */}
-            <div className="lg:hidden p-4 rounded-2xl bg-surface border border-glass-border space-y-4">
+            {/* Mobile Order & Payment Summary Above Complete Order */}
+            <div className="lg:hidden p-4 sm:p-5 rounded-2xl bg-surface border border-glass-border space-y-4">
               <div className="flex items-center justify-between border-b border-glass-border pb-3">
-                <span className="text-xs font-black uppercase tracking-wider text-primary flex items-center gap-2">
+                <h3 className="text-xs font-black uppercase tracking-wider text-primary m-0 flex items-center gap-2">
                   <FiShoppingBag size={15} />
-                  <span>Payment Summary ({totalQuantity})</span>
-                </span>
-                <span className="text-[11px] font-bold text-secondary">
-                  {totalLabel}
+                  <span>Order Summary</span>
+                </h3>
+                <span className="px-2.5 py-0.5 rounded-full bg-void border border-glass-border text-[11px] font-bold text-secondary">
+                  {totalQuantity} {totalQuantity === 1 ? "item" : "items"}
                 </span>
               </div>
 
-              <div>
+              <PromotionBanner variant="inline" />
+
+              {renderOrderItemsList()}
+
+              <div className="pt-2 border-t border-glass-border">
                 <span className="text-[10px] font-black uppercase tracking-wider text-secondary block mb-2">
                   Discount Code
                 </span>
@@ -1404,67 +1303,7 @@ const CheckoutForm = () => {
               <PromotionBanner variant="inline" />
 
               {/* Items List */}
-              <div className="space-y-3.5 max-h-[260px] xl:max-h-[320px] overflow-y-auto pr-1">
-                {bundles.map((bundle) => (
-                  <div
-                    key={bundle.comboId}
-                    className="p-3.5 rounded-xl border border-glass-border bg-void space-y-2.5"
-                  >
-                    <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-accent">
-                      <span>Bundle Deal</span>
-                      <span className="text-primary font-bold">{bundle.comboName}</span>
-                    </div>
-                    {bundle.items.map((item, idx) => (
-                      <div key={idx} className="flex items-center gap-3">
-                        <div className="relative w-12 h-14 rounded-lg bg-surface border border-glass-border overflow-hidden shrink-0">
-                          <Image src={item.thumbnail || "/collection-placeholder.png"} alt={item.name} fill className="object-cover" />
-                          <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] rounded-full bg-accent text-accent-text text-[9px] font-black flex items-center justify-center px-1">
-                            {item.quantity}
-                          </span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-bold text-primary truncate m-0">{item.name}</p>
-                          <p className="text-[10px] text-secondary m-0">Size: {item.size}</p>
-                        </div>
-                      </div>
-                    ))}
-                    <div className="pt-2 border-t border-glass-border flex justify-between text-xs font-bold">
-                      <span className="text-secondary text-[11px]">Bundle Price</span>
-                      <span className="text-accent font-black">
-                        LKR {(bundle.totalPrice - bundle.totalDiscount).toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-
-                {regularItems.map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-3.5">
-                    <div className="relative w-16 h-18 rounded-xl bg-void border border-glass-border overflow-hidden shrink-0">
-                      <Image src={item.thumbnail || "/collection-placeholder.png"} alt={item.name} fill className="object-cover" />
-                      <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] rounded-full bg-accent text-accent-text text-[10px] font-black flex items-center justify-center px-1 shadow-sm">
-                        {item.quantity}
-                      </span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-black text-primary truncate m-0 leading-snug">{item.name}</p>
-                      <p className="text-[11px] text-secondary font-medium m-0 mt-0.5">Size: {item.size}</p>
-                      {item.variantName && item.variantName !== item.size && (
-                        <p className="text-[10px] text-muted m-0">{formatVariantName(item.variantName)}</p>
-                      )}
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className={`text-xs font-black m-0 ${item.discount > 0 ? "text-error" : "text-primary"}`}>
-                        LKR {Math.max(0, item.price * item.quantity - item.discount).toLocaleString()}
-                      </p>
-                      {item.discount > 0 && (
-                        <p className="text-[10px] text-muted line-through m-0">
-                          LKR {(item.price * item.quantity).toLocaleString()}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {renderOrderItemsList()}
 
               {/* Promo Code Box */}
               <div className="pt-2 border-t border-glass-border">
