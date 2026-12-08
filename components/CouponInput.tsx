@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import useCoupon from "@/hooks/useCoupon";
 import Spinner from "./Spinner";
@@ -40,6 +40,7 @@ export default function CouponInput({
   className?: string;
   onDiscountChange?: (discount: number) => void;
 }) {
+  const inputId = useId();
   const bagItems = useSelector((state: RootState) => state.bag.bag);
   const {
     couponState,
@@ -160,11 +161,11 @@ export default function CouponInput({
         </p>
       )}
       <div className="commerce-coupon-inner flex items-center gap-2.5">
-        <label className="sr-only" htmlFor="promo-code">
+        <label className="sr-only" htmlFor={inputId}>
           Promo code
         </label>
         <input
-          id="promo-code"
+          id={inputId}
           value={couponState.code}
           onChange={(event) => setCode(event.target.value)}
           onKeyDown={handleKeyDown}
@@ -210,55 +211,57 @@ export default function CouponInput({
           <span className="commerce-coupon-list-label">
             Available Coupons ({supportedCount} ready)
           </span>
-          {evaluatedCoupons.map(({ coupon, eligibility, isApplied }) => (
-            <button
-              key={coupon.id || coupon.code}
-              type="button"
-              disabled={!eligibility.supported || couponState.isValidating}
-              onClick={() => handleChipClick(coupon.code, isApplied)}
-              title={
-                eligibility.supported
-                  ? `Apply ${coupon.code}: ${coupon.description || eligibility.benefitLabel}`
-                  : eligibility.reason
-              }
-              className={`commerce-coupon-chip ${
-                isApplied
-                  ? "is-applied"
-                  : eligibility.supported
-                  ? "is-supported"
-                  : "is-unsupported"
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="commerce-coupon-code-pill">{coupon.code}</span>
-                <div className="min-w-0">
-                  <span className="block text-[11px] font-bold truncate">
-                    {eligibility.benefitLabel}
-                  </span>
-                  {eligibility.conditionHint && (
-                    <span className="block text-[10px] text-secondary truncate">
-                      {eligibility.conditionHint}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <span
-                className={`text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+          <div className="commerce-coupon-items">
+            {evaluatedCoupons.map(({ coupon, eligibility, isApplied }) => (
+              <button
+                key={coupon.id || coupon.code}
+                type="button"
+                disabled={!eligibility.supported || couponState.isValidating}
+                onClick={() => handleChipClick(coupon.code, isApplied)}
+                title={
+                  eligibility.supported
+                    ? `Apply ${coupon.code}: ${coupon.description || eligibility.benefitLabel}`
+                    : eligibility.reason
+                }
+                className={`commerce-coupon-chip ${
                   isApplied
-                    ? "text-accent"
+                    ? "is-applied"
                     : eligibility.supported
-                    ? "text-accent"
-                    : "text-muted"
+                    ? "is-supported"
+                    : "is-unsupported"
                 }`}
               >
-                {isApplied
-                  ? "Applied"
-                  : eligibility.supported
-                  ? "Apply"
-                  : eligibility.reason || "Unavailable"}
-              </span>
-            </button>
-          ))}
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="commerce-coupon-code-pill">{coupon.code}</span>
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-bold truncate">
+                      {eligibility.benefitLabel}
+                    </span>
+                    {eligibility.conditionHint && (
+                      <span className="block text-[10px] text-secondary truncate">
+                        {eligibility.conditionHint}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <span
+                  className={`text-[10px] font-bold uppercase tracking-wider shrink-0 ${
+                    isApplied
+                      ? "text-accent"
+                      : eligibility.supported
+                      ? "text-accent"
+                      : "text-muted"
+                  }`}
+                >
+                  {isApplied
+                    ? "Applied"
+                    : eligibility.supported
+                    ? "Apply"
+                    : eligibility.reason || "Unavailable"}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>

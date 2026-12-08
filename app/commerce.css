@@ -1939,6 +1939,21 @@ button.commerce-primary.is-added:disabled {
   gap: 6px;
 }
 
+.commerce-coupon-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 184px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.commerce-coupon-items::-webkit-scrollbar {
+  display: none;
+}
+
 .commerce-coupon-list-label {
   font-size: 10px;
   font-weight: 700;
