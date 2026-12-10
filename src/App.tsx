@@ -34,6 +34,16 @@ const TermsConditionsPage = lazy(
 const EBillPage = lazy(() => import("@/app/ebill/[orderId]/page"));
 const MaintenancePage = lazy(() => import("@/app/maintenance/page"));
 
+const GOOGLE_REVIEW_URL =
+  "https://search.google.com/local/writereview?placeid=ChIJ2TyZoff_4joRgDt7is46uRk";
+
+function GoogleReviewRedirect() {
+  useEffect(() => {
+    window.location.replace(GOOGLE_REVIEW_URL);
+  }, []);
+  return null;
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -109,6 +119,8 @@ export default function App() {
           path="/account/register"
           element={<Navigate to="/" replace />}
         />
+        <Route path="/review" element={<GoogleReviewRedirect />} />
+        <Route path="/review/*" element={<GoogleReviewRedirect />} />
         <Route
           path="/ebill/:orderId"
           element={

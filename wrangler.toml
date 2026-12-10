@@ -12,6 +12,8 @@ directory = "./dist"
 binding = "ASSETS"
 run_worker_first = [
   "/",
+  "/review",
+  "/review/*",
   "/sitemap.xml",
   "/robots.txt",
   "/collections/*",

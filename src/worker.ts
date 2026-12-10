@@ -23,6 +23,8 @@ interface WorkerExecutionContext {
 
 const DEFAULT_API_BASE_URL = "https://api.neverbe.lk/api/v1";
 const SITEMAP_CACHE_TTL_SECONDS = 1800;
+const GOOGLE_REVIEW_URL =
+  "https://search.google.com/local/writereview?placeid=ChIJ2TyZoff_4joRgDt7is46uRk";
 
 function isLocalHostname(hostname: string): boolean {
   return (
@@ -198,6 +200,13 @@ export default {
     if (hostname === "www.neverbe.lk") {
       const target = new URL(url.pathname + url.search, SITE_URL);
       return Response.redirect(target.toString(), 301);
+    }
+
+    if (url.pathname === "/review" || url.pathname === "/review/") {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return new Response("Method Not Allowed", { status: 405 });
+      }
+      return Response.redirect(GOOGLE_REVIEW_URL, 302);
     }
 
     const previewHost = !isProductionCanonicalHost(hostname) && !isLocalHostname(hostname);

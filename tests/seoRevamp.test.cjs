@@ -217,6 +217,25 @@ test("Cloudflare Worker handles www 301 redirect, preview noindex, sitemap, and 
   assert.equal(wwwRes.status, 301);
   assert.equal(wwwRes.headers.get("location"), "https://neverbe.lk/collections/running-shoes?page=2");
 
+  // 1b. /review shortlink redirects 302 directly to Google review URL
+  const reviewRes = await worker.fetch(new Request("https://neverbe.lk/review"), mockEnv, ctx);
+  assert.equal(reviewRes.status, 302);
+  assert.equal(
+    reviewRes.headers.get("location"),
+    "https://search.google.com/local/writereview?placeid=ChIJ2TyZoff_4joRgDt7is46uRk",
+  );
+
+  const reviewSlashHead = await worker.fetch(
+    new Request("https://neverbe.lk/review/", { method: "HEAD" }),
+    mockEnv,
+    ctx,
+  );
+  assert.equal(reviewSlashHead.status, 302);
+  assert.equal(
+    reviewSlashHead.headers.get("location"),
+    "https://search.google.com/local/writereview?placeid=ChIJ2TyZoff_4joRgDt7is46uRk",
+  );
+
   // 2. Preview host blocks robots and sets X-Robots-Tag
   const previewRobots = await worker.fetch(new Request("https://dev.neverbe.lk/robots.txt"), mockEnv, ctx);
   assert.match(await previewRobots.text(), /Disallow: \//);
