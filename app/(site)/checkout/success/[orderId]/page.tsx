@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import SuccessPageClient from "./components/SuccessPageClient";
-import { getOrderById } from "@/actions/orderAction";
+import { getOrderById, verifyKOKOPayment } from "@/actions/orderAction";
 import { useParams } from "@/src/compat/navigation";
 import { useDocumentHead } from "@/src/compat/seo";
 import ComponentLoader from "@/components/ComponentLoader";
@@ -24,7 +24,7 @@ export default function CheckoutSuccessPage() {
 
     let active = true;
     getOrderById(orderId)
-      .then((res) => {
+      .then(async (res) => {
         if (!active) return;
         if (
           !res ||
@@ -32,9 +32,33 @@ export default function CheckoutSuccessPage() {
           res.status?.toUpperCase() === "CANCELED"
         ) {
           setFailed(true);
-        } else {
-          setOrder(res);
+          setLoading(false);
+          return;
         }
+
+        const isKoko = (res.paymentMethod || "").toLowerCase().includes("koko");
+        const isPaid = (res.paymentStatus || "").toLowerCase() === "paid";
+        let resolvedOrder = res;
+
+        if (isKoko && !isPaid) {
+          try {
+            const verifyRes = await verifyKOKOPayment(orderId);
+            if (!active) return;
+            if (verifyRes?.paid) {
+              const refreshed = await getOrderById(orderId);
+              if (!active) return;
+              if (refreshed) resolvedOrder = refreshed;
+            } else if ((verifyRes?.paymentStatus || "").toLowerCase() === "failed") {
+              setFailed(true);
+              setLoading(false);
+              return;
+            }
+          } catch (verifyErr) {
+            console.warn("Koko verify fallback error:", verifyErr);
+          }
+        }
+
+        setOrder(resolvedOrder);
         setLoading(false);
       })
       .catch((error) => {

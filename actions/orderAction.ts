@@ -57,6 +57,20 @@ export const initiateKOKOPayment = async (payload: any) => {
 };
 
 /**
+ * Verify KOKO Payment via server-side orderView API fallback
+ */
+export const verifyKOKOPayment = async (orderId: string) => {
+  const response = await axiosInstance.post(
+    "/web/ipg/koko/verify",
+    { orderId },
+    {
+      headers: guestHeaders(),
+    },
+  );
+  return response.data?.data || response.data;
+};
+
+/**
  * Initiate PayHere Payment
  */
 export const initiatePayHerePayment = async (payload: any) => {
