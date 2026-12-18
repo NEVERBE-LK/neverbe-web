@@ -427,11 +427,41 @@ const EBillDownloadButton: React.FC<EBillDownloadButtonProps> = ({ order }) => {
         doc.text(`Rs ${netTotal.toLocaleString()}`, valueX, currentY, { align: "right" });
       }
 
-      // 5. FOOTER
+      // 5. TERMS & CONDITIONS + FOOTER
+      if (currentY > 246) {
+        doc.addPage();
+        currentY = 20;
+      }
+      const termsY = Math.max(currentY + 12, 254);
+      doc.setDrawColor(printPalette.surface); // slate-100
+      doc.line(14, termsY - 4, 196, termsY - 4);
+      doc.setFontSize(7.5);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(printPalette.ink);
+      doc.text("TERMS & CONDITIONS", 14, termsY);
+
+      doc.setFontSize(6.8);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(printPalette.secondary);
+      doc.text(
+        "- Promotional, discounted, and coupon items are final sale (no exchange or refund).",
+        14,
+        termsY + 4.5,
+      );
+      doc.text(
+        "- Eligible exchanges require unworn items with original packaging and tags intact.",
+        14,
+        termsY + 8.5,
+      );
+      doc.text(
+        "- No cash refunds. Original eBill or receipt is required for all exchanges and service.",
+        14,
+        termsY + 12.5,
+      );
+
       doc.setFontSize(7);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(printPalette.muted); // slate-400
-      doc.setDrawColor(printPalette.surface); // slate-100
       doc.line(14, 280, 196, 280);
       doc.text(
         "Thank you for choosing neverbe.! For support queries, contact info@neverbe.lk",

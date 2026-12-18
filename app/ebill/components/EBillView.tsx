@@ -349,6 +349,22 @@ const EBillView: React.FC<EBillViewProps> = ({ order }) => {
             </div>
           )}
 
+          {/* Terms & Conditions */}
+          <div className="mb-6 p-4 rounded-xl border border-default bg-surface font-mono text-[11px] space-y-1 text-muted">
+            <div className="font-bold uppercase tracking-wider text-primary-dark mb-1.5">
+              Terms &amp; Conditions
+            </div>
+            <p className="m-0">
+              • Promotional, discounted, and coupon items are final sale — no exchanges or refunds.
+            </p>
+            <p className="m-0">
+              • Eligible exchanges are accepted only for unworn items with original box and tags intact.
+            </p>
+            <p className="m-0">
+              • No cash refunds. Original eBill or receipt is required for all exchanges and service.
+            </p>
+          </div>
+
           {/* Footer Notice */}
           <div className="pt-6 border-t text-center font-mono text-[10px] border-default text-muted">
             Thank you for choosing neverbe.! For support queries, contact info@neverbe.lk
