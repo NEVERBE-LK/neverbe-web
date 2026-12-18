@@ -297,6 +297,84 @@ test("Cloudflare Worker handles www 301 redirect, preview noindex, sitemap, and 
     const sitemapBody = await sitemapRes.text();
     assert.ok(sitemapBody.includes("https://neverbe.lk/collections/products/nik-67cc9"));
     assert.ok(sitemapBody.includes("https://neverbe.lk/collections/sneakers"));
+
+    // 4. Edge API caching proxy only serves cacheable public GET routes
+    const { isCacheableEdgeApiPath } = loadTs("src/worker.ts");
+    assert.equal(isCacheableEdgeApiPath("/api/v1/web/products"), true);
+    assert.equal(isCacheableEdgeApiPath("/api/v1/web/brands/dropdown"), true);
+    assert.equal(isCacheableEdgeApiPath("/api/v1/web/inventory/batch"), false);
+    assert.equal(isCacheableEdgeApiPath("/api/v1/web/orders"), false);
+
+    const apiMiss = await worker.fetch(
+      new Request("https://neverbe.lk/api/v1/web/products?page=2&size=12"),
+      mockEnv,
+      ctx,
+    );
+    assert.equal(apiMiss.status, 200);
+    assert.equal(apiMiss.headers.get("x-edge-cache"), "MISS");
+    const apiBody = await apiMiss.json();
+    assert.equal(apiBody.total, 1);
+
+    const apiMethodRejected = await worker.fetch(
+      new Request("https://neverbe.lk/api/v1/web/products", { method: "POST" }),
+      mockEnv,
+      ctx,
+    );
+    assert.equal(apiMethodRejected.status, 405);
+
+    // 5. Geo-restriction: allow Sri Lanka + overseas SL hubs + SEO/social crawlers; block other regions
+    const allowedAeRes = await worker.fetch(
+      new Request("https://neverbe.lk/collections/products", {
+        headers: { Accept: "text/html", "CF-IPCountry": "AE" },
+      }),
+      mockEnv,
+      ctx,
+    );
+    assert.equal(allowedAeRes.status, 200);
+
+    const blockedPageRes = await worker.fetch(
+      new Request("https://neverbe.lk/collections/products", {
+        headers: { Accept: "text/html", "CF-IPCountry": "RU", "User-Agent": "Mozilla/5.0" },
+      }),
+      mockEnv,
+      ctx,
+    );
+    assert.equal(blockedPageRes.status, 403);
+    assert.equal(blockedPageRes.headers.get("x-robots-tag"), "noindex, nofollow");
+    assert.match(await blockedPageRes.text(), /not available in your region/i);
+
+    const blockedApiRes = await worker.fetch(
+      new Request("https://neverbe.lk/api/v1/web/products", {
+        headers: { "CF-IPCountry": "BR", "User-Agent": "Mozilla/5.0" },
+      }),
+      mockEnv,
+      ctx,
+    );
+    assert.equal(blockedApiRes.status, 403);
+    const blockedApiJson = await blockedApiRes.json();
+    assert.equal(blockedApiJson.code, "REGION_BLOCKED");
+
+    const botFromBlockedCountryRes = await worker.fetch(
+      new Request("https://neverbe.lk/collections/products/nik-67cc9", {
+        headers: {
+          Accept: "text/html",
+          "CF-IPCountry": "IE",
+          "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+        },
+      }),
+      mockEnv,
+      ctx,
+    );
+    assert.equal(botFromBlockedCountryRes.status, 200);
+
+    const sitemapFromBlockedCountryRes = await worker.fetch(
+      new Request("https://neverbe.lk/sitemap.xml", {
+        headers: { "CF-IPCountry": "IN" },
+      }),
+      mockEnv,
+      ctx,
+    );
+    assert.equal(sitemapFromBlockedCountryRes.status, 200);
   } finally {
     global.fetch = origFetch;
   }

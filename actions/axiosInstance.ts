@@ -7,9 +7,30 @@ export const axiosInstance = axios.create({
   headers: {},
 });
 
-interface RateLimitRequestConfig extends InternalAxiosRequestConfig {
+interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   __rateLimitRetried?: boolean;
+  __networkRetried?: boolean;
 }
+
+const EDGE_CACHEABLE_WEB_PREFIXES = [
+  "/web/products",
+  "/web/brands",
+  "/web/categories/",
+  "/web/sizes/",
+  "/web/combos",
+  "/web/coupons",
+  "/web/promotions",
+  "/web/payment-methods",
+  "/web/storefront-media",
+  "/web/config/navigation",
+  "/web/settings",
+];
+
+export const isPublicCacheableWebGet = (url?: string, method?: string): boolean => {
+  if ((method || "get").toLowerCase() !== "get" || !url) return false;
+  const clean = url.split("?")[0];
+  return EDGE_CACHEABLE_WEB_PREFIXES.some((p) => clean === p || clean.startsWith(p));
+};
 
 const parseRetryAfterSeconds = (headerVal: unknown): number | null => {
   if (headerVal === undefined || headerVal === null) return null;
@@ -35,9 +56,18 @@ const sleepWithAbort = (ms: number, signal?: AbortSignal) =>
   });
 
 // Bound catalog reads without cutting off order or payment submissions.
+// Route public cacheable GETs through the same-origin Cloudflare Edge Worker in browser production.
 axiosInstance.interceptors.request.use((config) => {
-  if ((config.method || "get").toLowerCase() === "get" && !config.timeout) {
-    config.timeout = 10000;
+  const method = (config.method || "get").toLowerCase();
+  if (method === "get" && !config.timeout) {
+    config.timeout = 12000;
+  }
+  if (
+    typeof window !== "undefined" &&
+    import.meta.env.PROD &&
+    isPublicCacheableWebGet(config.url, method)
+  ) {
+    config.baseURL = "/api/v1";
   }
   return config;
 });
@@ -45,11 +75,24 @@ axiosInstance.interceptors.request.use((config) => {
 axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
+    const config = error?.config as RetryableRequestConfig | undefined;
+    const isGet = (config?.method || "get").toLowerCase() === "get";
+    const isCancelled = error?.code === "ERR_CANCELED" || (config?.signal as AbortSignal | undefined)?.aborted;
+
+    if (!error?.response && config && isGet && !config.__networkRetried && !isCancelled) {
+      config.__networkRetried = true;
+      return axiosInstance(config);
+    }
+
     const status = error?.response?.status;
+    if (status === 403 && error?.response?.data?.code === "REGION_BLOCKED") {
+      error.isRegionBlocked = true;
+      error.message =
+        error.response?.data?.message ||
+        "Service is currently available only in Sri Lanka and supported overseas regions.";
+    }
     if (status === 429) {
-      const config = error.config as RateLimitRequestConfig | undefined;
       const retryAfter = parseRetryAfterSeconds(error.response?.headers?.["retry-after"]);
-      const isGet = (config?.method || "get").toLowerCase() === "get";
       const waitSeconds = retryAfter ?? 1;
 
       if (
