@@ -33,3 +33,11 @@ export function useSearchParams(): URLSearchParams {
 }
 
 export { useParams };
+
+/** Jumps immediately to the top of the document, bypassing smooth-scroll CSS. */
+export function scrollToTopInstant(): void {
+  if (typeof window === "undefined") return;
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}

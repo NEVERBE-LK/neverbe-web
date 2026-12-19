@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { resolveProductRouteSeo } from "@/utils/routeSeo";
 import {
   absoluteUrl,
@@ -8,7 +8,7 @@ import {
 import { categoryLabelToSlug, getCategoryBySlug } from "@/utils/categorySlug";
 import ProductHero from "@/app/(site)/collections/products/[itemId]/components/ProductHero";
 import SimilarProducts from "@/app/(site)/collections/products/[itemId]/components/SimilarProducts";
-import { useParams } from "@/src/compat/navigation";
+import { scrollToTopInstant, useParams } from "@/src/compat/navigation";
 import { getProductById, getSimilarItems } from "@/actions/productAction";
 import { Product } from "@/interfaces/Product";
 import ProductFAQ from "./components/ProductFAQ";
@@ -40,6 +40,12 @@ export default function ProductDetailPage() {
       active = false;
     };
   }, [itemId]);
+
+  useLayoutEffect(() => {
+    if (!loading && !window.location.hash) {
+      scrollToTopInstant();
+    }
+  }, [itemId, loading]);
 
   useDocumentHead(
     item

@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { resolveComboRouteSeo } from "@/utils/routeSeo";
 import { absoluteUrl, plainDescription, serializeJsonLd } from "@/utils/seo";
-import { useParams } from "@/src/compat/navigation";
+import { scrollToTopInstant, useParams } from "@/src/compat/navigation";
 import { getComboById } from "@/actions/promotionAction";
 import ComboHero from "./components/ComboHero";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -39,6 +39,12 @@ export default function ComboDetailPage() {
       active = false;
     };
   }, [comboId]);
+
+  useLayoutEffect(() => {
+    if (!loading && !window.location.hash) {
+      scrollToTopInstant();
+    }
+  }, [comboId, loading]);
 
   useDocumentHead(
     combo

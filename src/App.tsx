@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { scrollToTopInstant } from "@/src/compat/navigation";
 import ComponentLoader from "@/components/ComponentLoader";
 import SiteLayout from "@/app/(site)/layout";
 import HomePage from "@/app/(site)/page";
@@ -45,10 +46,21 @@ function GoogleReviewRedirect() {
 }
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    if (hash) return;
+    scrollToTopInstant();
+    const rafId = window.requestAnimationFrame(scrollToTopInstant);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [pathname, hash]);
+
   return null;
 }
 

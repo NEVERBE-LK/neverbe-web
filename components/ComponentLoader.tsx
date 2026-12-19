@@ -5,12 +5,17 @@ export default function ComponentLoader({
 }: {
   fullScreen?: boolean;
 }) {
+  if (fullScreen) {
+    return (
+      <div className="min-h-screen w-full" aria-busy="true">
+        <div className="commerce-loader commerce-loader-overlay">
+          <Spinner />
+        </div>
+      </div>
+    );
+  }
   return (
-    <div
-      className={
-        fullScreen ? "commerce-loader commerce-loader-overlay" : "commerce-loader"
-      }
-    >
+    <div className="commerce-loader">
       <Spinner />
     </div>
   );

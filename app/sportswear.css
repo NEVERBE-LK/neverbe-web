@@ -716,6 +716,7 @@ a.sport-button-accent svg {
    -------------------------------------------------------------------------- */
 .sport-footer {
   position: relative;
+  overflow-anchor: none;
   background: var(--sport-footer);
   color: var(--color-white);
   border-top: 1px solid color-mix(in srgb, var(--color-white) 8%, transparent);
